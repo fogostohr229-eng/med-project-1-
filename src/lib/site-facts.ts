@@ -42,6 +42,26 @@ export const siteFacts = {
    * differs from the trading name.
    */
   legalName: TODO,
+
+  /**
+   * Company details.
+   *
+   * swiss's business is an agency that helps medicine companies grow — it does
+   * not dispense or sell medicines directly, so no drug licence or registered
+   * pharmacist applies to us. These are the ordinary company registrations a
+   * B2B partner checks before signing.
+   *
+   * Every one must come from the actual registration documents. Never type a
+   * plausible-looking number here.
+   */
+  business: {
+    /** Registered company / firm number, exactly as issued. */
+    companyRegistrationNumber: TODO,
+    /** GST or equivalent tax registration. */
+    gstNumber: TODO,
+    /** Year the business started trading. */
+    foundedYear: TODO,
+  },
 } as const;
 
 /** Every unconfirmed fact, so the build and the preview page can list them. */

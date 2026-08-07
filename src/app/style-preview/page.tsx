@@ -94,9 +94,11 @@ export default function StylePreview() {
         note="Sizes scale with the viewport. Body copy is capped at a 68-character measure so it never runs the full width of a desktop screen."
       >
         <div className="flex flex-col gap-6">
-          <h1>Heading one sets the page</h1>
-          <h2>Heading two opens a section</h2>
-          <h3>Heading three groups a few paragraphs</h3>
+          {/* Rendered as divs, not real headings: this is a type specimen, and
+              a second <h1> would corrupt the page's heading outline. */}
+          <div className="as-h1">Heading one sets the page</div>
+          <div className="as-h2">Heading two opens a section</div>
+          <div className="as-h3">Heading three groups a few paragraphs</div>
           <p className="prose-measure">
             This is body text at 17px with 1.7 line-height. It stops at a
             comfortable reading measure rather than stretching across the whole

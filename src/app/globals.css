@@ -113,24 +113,33 @@
   h1,
   h2,
   h3,
-  h4 {
+  h4,
+  .as-h1,
+  .as-h2,
+  .as-h3 {
     color: var(--text);
     font-weight: 600;
     letter-spacing: -0.021em;
     text-wrap: balance;
   }
 
-  h1 {
+  /* The `.as-h1` variants exist so a page can show heading STYLING without
+     adding a second <h1> to the document outline — used by the type specimen
+     on /style-preview. One definition, two selectors: never a second copy. */
+  h1,
+  .as-h1 {
     font-size: clamp(2.125rem, 1.4rem + 2.9vw, 3.25rem);
     line-height: 1.1;
   }
 
-  h2 {
+  h2,
+  .as-h2 {
     font-size: clamp(1.625rem, 1.25rem + 1.5vw, 2.125rem);
     line-height: 1.2;
   }
 
-  h3 {
+  h3,
+  .as-h3 {
     font-size: clamp(1.1875rem, 1.05rem + 0.6vw, 1.375rem);
     line-height: 1.35;
   }
