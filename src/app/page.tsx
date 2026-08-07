@@ -1,38 +1,28 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { outstandingFacts } from "@/lib/site-facts";
+import { ProductCard } from "./_components/ProductCard";
+import { ReviewCarousel } from "./_components/ReviewCarousel";
+import {
+  catalogue,
+  catalogueCategories,
+  categorySlug,
+} from "./_data/catalogue";
 
 export const metadata: Metadata = {
   description:
-    "Medicines from many companies brought together in one place, so you can find what you need without a trip to the pharmacy.",
+    "Medicines and health products from trusted companies, brought together in one place so you can find what you need without a trip to the pharmacy.",
   alternates: { canonical: "/" },
 };
 
-/**
- * Homepage.
- *
- * The only claims made here are the ones swiss stated himself: the site brings
- * many companies' medicines into one place so a customer does not have to go
- * to a pharmacy in person. Nothing else is asserted — no delivery times, no
- * product counts, no company names, no savings — because none of that is
- * confirmed.
- */
 export default function Home() {
-  const outstanding = outstandingFacts();
+  const featured = catalogue().slice(0, 6);
+  const categories = catalogueCategories();
 
   return (
     <>
+      {/* Hero */}
       <section className="container-page pt-16 pb-14 sm:pt-24 sm:pb-20">
-        <p
-          className="mb-4 text-sm font-medium tracking-wide uppercase"
-          style={{ color: "var(--accent)" }}
-        >
-          In build
-        </p>
-
-        <h1 className="prose-measure">
-          Everything you need, in one place
-        </h1>
+        <h1 className="prose-measure">Everything you need, in one place</h1>
 
         <p
           className="prose-measure mt-5 text-lg"
@@ -53,47 +43,55 @@ export default function Home() {
         </div>
       </section>
 
-      <section
-        className="border-t"
-        style={{
-          borderColor: "var(--border)",
-          backgroundColor: "var(--surface)",
-        }}
-      >
-        <div className="container-page py-14">
-          <h2 className="text-xl">Still needed before this page goes public</h2>
-          <p
-            className="prose-measure mt-2 text-sm"
-            style={{ color: "var(--text-muted)" }}
-          >
-            Each item below is a value the site references but nobody has
-            confirmed. They render as marked gaps rather than invented text, and
-            this panel disappears once they are filled in.
-          </p>
+      {/* Categories — real links into the catalogue, not decorative tiles */}
+      {categories.length > 0 ? (
+        <section
+          className="border-t"
+          style={{
+            borderColor: "var(--border)",
+            backgroundColor: "var(--surface)",
+          }}
+        >
+          <div className="container-page py-14">
+            <h2 className="text-2xl">Shop by category</h2>
 
-          <ul className="mt-6 grid gap-2 sm:grid-cols-2">
-            {outstanding.map((path) => (
-              <li
-                key={path}
-                className="rounded-[var(--radius)] border px-3.5 py-2.5 font-mono text-sm"
-                style={{
-                  borderColor: "var(--border)",
-                  backgroundColor: "var(--surface-raised)",
-                  color: "var(--text-muted)",
-                }}
-              >
-                {path}
+            <ul className="mt-7 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
+              {categories.map((category) => (
+                <li key={category}>
+                  <Link
+                    href={`/products#${categorySlug(category)}`}
+                    className="card card-interactive flex min-h-[5.5rem] items-center text-base font-semibold"
+                  >
+                    {category}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
+      ) : null}
+
+      {/* Featured products */}
+      {featured.length > 0 ? (
+        <section className="container-page py-16">
+          <div className="flex flex-wrap items-baseline justify-between gap-4">
+            <h2 className="text-2xl">Popular right now</h2>
+            <Link href="/products" className="link text-sm font-medium">
+              See all products
+            </Link>
+          </div>
+
+          <ul className="mt-7 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            {featured.map((product) => (
+              <li key={product.slug}>
+                <ProductCard product={product} />
               </li>
             ))}
           </ul>
+        </section>
+      ) : null}
 
-          <p className="mt-8">
-            <Link href="/style-preview" className="link">
-              View the design system
-            </Link>
-          </p>
-        </div>
-      </section>
+      <ReviewCarousel />
     </>
   );
 }

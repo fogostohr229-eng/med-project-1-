@@ -416,6 +416,57 @@
     transform: translateY(0);
   }
 
+  /* --- Marquee: the continuously scrolling review row ------------------ */
+  /* The track holds the list twice, so translating it exactly -50% lands on
+     an identical frame and the loop is seamless. */
+
+  .marquee {
+    overflow: hidden;
+    -webkit-mask-image: linear-gradient(
+      90deg,
+      transparent,
+      #000 5%,
+      #000 95%,
+      transparent
+    );
+    mask-image: linear-gradient(
+      90deg,
+      transparent,
+      #000 5%,
+      #000 95%,
+      transparent
+    );
+  }
+
+  /* No `gap` here on purpose. The spacing lives on each card as margin-right
+     instead, so the track's total width is exactly 2 x (cards + their gaps).
+     With a flex gap the two halves would be separated by one extra gap, and a
+     -50% shift would land half a gap out — the loop would visibly jump. */
+  .marquee-track {
+    display: flex;
+    width: max-content;
+    animation: marquee-scroll 60s linear infinite;
+  }
+
+  .marquee-track > * {
+    margin-right: 1.25rem;
+  }
+
+  /* Pause when someone is reading it, or tabbing through it. */
+  .marquee:hover .marquee-track,
+  .marquee:focus-within .marquee-track {
+    animation-play-state: paused;
+  }
+
+  @keyframes marquee-scroll {
+    from {
+      transform: translateX(0);
+    }
+    to {
+      transform: translateX(-50%);
+    }
+  }
+
   /* --- Notice: honest labelling for unfinished work -------------------- */
 
   .notice {
@@ -490,5 +541,28 @@
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
+  }
+}
+
+/* ==========================================================================
+   MARQUEE UNDER REDUCED MOTION
+
+   This block must come AFTER the global reduced-motion reset above. That reset
+   forces `animation-duration: 0.01ms !important`, which would make the marquee
+   snap straight to its end frame rather than stop. Overriding it here — later
+   in the file, same !important — makes the row genuinely still and turns it
+   into a normal horizontal scroller, so every review is still reachable.
+   ========================================================================== */
+
+@media (prefers-reduced-motion: reduce) {
+  .marquee {
+    overflow-x: auto;
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+
+  .marquee-track {
+    animation: none !important;
+    transform: none !important;
   }
 }

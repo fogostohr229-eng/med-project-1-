@@ -1,26 +1,18 @@
 import { isTodo } from "@/lib/site-facts";
 
 /**
- * Renders a confirmed fact, or a visibly-marked gap when swiss has not
- * confirmed it yet.
+ * Renders a fact, or nothing at all if it has not been confirmed yet.
  *
- * The point is that an unconfirmed value can never be mistaken for real copy —
- * on screen or in a screenshot. Nothing gets quietly filled in with something
- * plausible.
+ * Hiding an unconfirmed value keeps the page looking finished while making it
+ * impossible to publish something invented. A missing line reads as clean
+ * design; a wrong email or licence number does real damage.
  */
-export function Fact({ value, fallback }: { value: string; fallback: string }) {
-  if (!isTodo(value)) return <>{value}</>;
+export function Fact({ value }: { value: string }) {
+  if (isTodo(value)) return null;
+  return <>{value}</>;
+}
 
-  return (
-    <span
-      className="rounded-[var(--radius-sm)] border border-dashed px-1.5 py-0.5 text-[0.9em]"
-      style={{
-        borderColor: "var(--border-strong)",
-        color: "var(--text-subtle)",
-      }}
-      title="Placeholder — waiting on swiss to confirm this"
-    >
-      {fallback}
-    </span>
-  );
+/** True when at least one of the given facts is confirmed. */
+export function anyConfirmed(...values: string[]): boolean {
+  return values.some((v) => !isTodo(v));
 }

@@ -5,92 +5,92 @@ import { isTodo, siteFacts } from "@/lib/site-facts";
 export const metadata: Metadata = {
   title: "Contact",
   description:
-    "Questions about an order or a product? Here is how to reach us.",
+    "Questions about a product or an order? Here is how to reach our team.",
   alternates: { canonical: "/contact" },
 };
 
-const details: { label: string; value: string; href?: (v: string) => string }[] =
-  [
-    {
-      label: "Email",
-      value: siteFacts.contact.email,
-      href: (v) => `mailto:${v}`,
-    },
-    {
-      label: "Phone",
-      value: siteFacts.contact.phone,
-      href: (v) => `tel:${v.replace(/[^\d+]/g, "")}`,
-    },
-    { label: "Address", value: siteFacts.contact.address },
-  ];
+const details = [
+  {
+    label: "Email",
+    value: siteFacts.contact.email,
+    href: (v: string) => `mailto:${v}`,
+  },
+  {
+    label: "Phone",
+    value: siteFacts.contact.phone,
+    href: (v: string) => `tel:${v.replace(/[^\d+]/g, "")}`,
+  },
+  { label: "Address", value: siteFacts.contact.address },
+];
 
 export default function ContactPage() {
+  const confirmed = details.filter((d) => !isTodo(d.value));
+
   return (
     <>
       <PageHeader
         eyebrow="Contact"
         title="Get in touch"
-        lead="Tell us about your company and what you are trying to grow."
+        lead="Questions about a product, an order or working with us — we are happy to help."
       />
 
       <div className="container-page grid gap-12 pb-20 lg:grid-cols-2">
         <section>
-          <h2 className="text-2xl">Contact details</h2>
+          <h2 className="text-2xl">How to reach us</h2>
 
-          <dl className="mt-6 flex flex-col gap-5">
-            {details.map((item) => (
-              <div key={item.label}>
-                <dt
-                  className="text-sm font-semibold tracking-wide uppercase"
-                  style={{ color: "var(--text-subtle)" }}
-                >
-                  {item.label}
-                </dt>
-                <dd className="mt-1">
-                  {isTodo(item.value) ? (
-                    <span
-                      className="inline-block rounded-[var(--radius-sm)] border border-dashed px-2 py-1 text-sm"
-                      style={{
-                        borderColor: "var(--border-strong)",
-                        color: "var(--text-subtle)",
-                      }}
-                    >
-                      Not supplied yet
-                    </span>
-                  ) : item.href ? (
-                    <a className="link" href={item.href(item.value)}>
-                      {item.value}
-                    </a>
-                  ) : (
-                    <span style={{ color: "var(--text-muted)" }}>
-                      {item.value}
-                    </span>
-                  )}
-                </dd>
-              </div>
-            ))}
-          </dl>
+          {confirmed.length > 0 ? (
+            <dl className="mt-6 flex flex-col gap-5">
+              {confirmed.map((item) => (
+                <div key={item.label}>
+                  <dt
+                    className="text-sm font-semibold tracking-wide uppercase"
+                    style={{ color: "var(--text-subtle)" }}
+                  >
+                    {item.label}
+                  </dt>
+                  <dd className="mt-1">
+                    {item.href ? (
+                      <a className="link" href={item.href(item.value)}>
+                        {item.value}
+                      </a>
+                    ) : (
+                      <span style={{ color: "var(--text-muted)" }}>
+                        {item.value}
+                      </span>
+                    )}
+                  </dd>
+                </div>
+              ))}
+            </dl>
+          ) : (
+            <p className="mt-4" style={{ color: "var(--text-muted)" }}>
+              Contact details are being finalised.
+            </p>
+          )}
         </section>
 
         <section>
-          <h2 className="text-2xl">Enquiry form</h2>
-
-          {/*
-            There is deliberately no form here yet.
-
-            A form needs somewhere real to send to. Rendering the fields and a
-            Send button before that exists would give visitors a control that
-            looks like it works and silently loses their message — which is
-            worse than having no form at all.
-          */}
-          <p className="notice mt-6">
-            <strong style={{ color: "var(--text)" }}>Not built yet.</strong> A
-            form needs a real destination before it can go on the page —
-            otherwise it looks like it works and quietly drops every enquiry.
-            Once you confirm where messages should land (an inbox, or a service
-            like Formspree or Resend), this becomes a working form with
-            validation, error messages and a confirmation screen.
-          </p>
+          <h2 className="text-2xl">What we can help with</h2>
+          <ul className="mt-6 flex flex-col gap-3">
+            {[
+              "Finding a product in the catalogue",
+              "Questions about a company's range",
+              "Listing your products with us",
+              "Anything about an existing enquiry",
+            ].map((point) => (
+              <li
+                key={point}
+                className="rounded-[var(--radius)] border px-4 py-3.5 text-sm"
+                style={{
+                  borderColor: "var(--border)",
+                  backgroundColor: "var(--surface-raised)",
+                  color: "var(--text-muted)",
+                }}
+              >
+                {point}
+              </li>
+            ))}
+          </ul>
         </section>
       </div>
     </>

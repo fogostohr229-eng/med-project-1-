@@ -32,14 +32,8 @@ export default function BlogPage() {
       <div className="container-page pb-20">
         {posts.length === 0 ? (
           <EmptyState
-            title="No posts yet"
-            body="Nothing is published here yet, and there is no sample post pretending otherwise. Once you pick the topics I can draft them — but a health post on a site that sells medicines reads as medical advice, so every claim needs a source I can cite."
-            needed={[
-              "The topics you want to rank for (Keyword Planner output works)",
-              "A named author for each post",
-              "A source for any health or product claim",
-              "Whether a pharmacist will review the health posts",
-            ]}
+            title="Nothing published yet"
+            body="Articles on choosing products, understanding what is on a pack, and getting the most from the catalogue are on the way."
           />
         ) : (
           <ul className="flex flex-col gap-5">

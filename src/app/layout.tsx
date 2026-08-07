@@ -3,6 +3,7 @@ import { Geist } from "next/font/google";
 import "./globals.css";
 import { SiteHeader } from "./_components/SiteHeader";
 import { SiteFooter } from "./_components/SiteFooter";
+import { FloatingContact } from "./_components/FloatingContact";
 import { INDEXING_ENABLED, SITE_URL } from "@/lib/env";
 import { isTodo, siteFacts } from "@/lib/site-facts";
 
@@ -49,6 +50,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           {children}
         </main>
         <SiteFooter />
+        <FloatingContact />
       </body>
     </html>
   );

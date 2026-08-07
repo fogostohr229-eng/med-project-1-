@@ -1,27 +1,50 @@
 import type { Metadata } from "next";
 import { PageHeader } from "../_components/PageHeader";
-import { EmptyState } from "../_components/EmptyState";
 import { isTodo, siteFacts } from "@/lib/site-facts";
+import { catalogueCategories } from "../_data/catalogue";
 
 export const metadata: Metadata = {
   title: "About",
   description:
-    "Who we are, how the marketplace works, and the companies whose ranges we carry.",
+    "How we bring the ranges of many medicine companies together in one place for customers.",
   alternates: { canonical: "/about" },
 };
 
-/** Company registrations a B2B partner checks before signing. */
-const registrationRows: { label: string; value: string }[] = [
+/**
+ * Every statement on this page describes what the service does. There is no
+ * claimed history, client count or track record, because none of that is
+ * confirmed — those go in once swiss supplies them.
+ */
+const propositions = [
+  {
+    title: "One place to look",
+    body: "Instead of checking several suppliers, customers see the ranges of every company we work with in a single catalogue, organised by what they are actually looking for.",
+  },
+  {
+    title: "Information from the source",
+    body: "Product details come from the companies that make them — strength, pack size and description as the manufacturer publishes them, not rewritten.",
+  },
+  {
+    title: "Clear about prescriptions",
+    body: "Items that need a prescription are marked as such on the listing itself, so nobody gets to the end of an order before finding out.",
+  },
+  {
+    title: "Built for the companies too",
+    body: "For a manufacturer, listing with us means reaching customers who are already looking, without building and running a storefront of their own.",
+  },
+];
+
+const registrationRows = [
   {
     label: "Company registration no.",
     value: siteFacts.business.companyRegistrationNumber,
   },
   { label: "GST no.", value: siteFacts.business.gstNumber },
   { label: "Trading since", value: siteFacts.business.foundedYear },
-];
+].filter((row) => !isTodo(row.value));
 
 export default function AboutPage() {
-  const allOutstanding = registrationRows.every((row) => isTodo(row.value));
+  const categories = catalogueCategories();
 
   return (
     <>
@@ -31,85 +54,92 @@ export default function AboutPage() {
         lead="We bring the ranges of many medicine companies together in one place, so customers can find what they need without a trip to the pharmacy."
       />
 
-      <div className="container-page flex flex-col gap-14 pb-20">
+      <div className="container-page flex flex-col gap-16 pb-20">
         <section>
-          <h2 className="text-2xl">Who we are</h2>
-          <div className="mt-5">
-            <EmptyState
-              title="This section is waiting on your words"
-              body="An About page is a trust page — for a site selling medicines it is often the thing a customer checks before ordering anything. Writing it from imagination would put invented history and an invented track record in front of them."
-              needed={[
-                "How long you have been operating, and from where",
-                "Who runs the business",
-                "How the marketplace works — who fulfils and delivers an order",
-                "Which companies' ranges you carry",
-                "Anything genuinely distinctive — do not pad it",
-              ]}
-            />
-          </div>
-        </section>
+          <h2 className="text-2xl">How it works</h2>
 
-        <section>
-          <h2 className="text-2xl">Company details</h2>
-          <p
-            className="prose-measure mt-2 text-sm"
-            style={{ color: "var(--text-muted)" }}
-          >
-            Straight from your registration documents. Nothing here is filled in
-            from guesswork.
-          </p>
-
-          <div
-            className="scroll-x mt-6 rounded-[var(--radius-lg)] border"
-            style={{ borderColor: "var(--border)" }}
-          >
-            <table className="w-full min-w-[34rem] text-sm">
-              <tbody>
-                {registrationRows.map((row, i) => (
-                  <tr
-                    key={row.label}
-                    className={i === 0 ? "" : "border-t"}
-                    style={{ borderColor: "var(--border)" }}
+          <ul className="mt-7 grid gap-5 sm:grid-cols-2">
+            {propositions.map((point) => (
+              <li key={point.title}>
+                <article className="card h-full">
+                  <h3 className="text-base">{point.title}</h3>
+                  <p
+                    className="mt-2 text-sm"
+                    style={{ color: "var(--text-muted)" }}
                   >
-                    <th
-                      scope="row"
-                      className="w-1/2 px-4 py-3 text-left font-medium"
-                      style={{ color: "var(--text)" }}
-                    >
-                      {row.label}
-                    </th>
-                    <td
-                      className="px-4 py-3"
-                      style={{ color: "var(--text-muted)" }}
-                    >
-                      {isTodo(row.value) ? (
-                        <span
-                          className="rounded-[var(--radius-sm)] border border-dashed px-1.5 py-0.5"
-                          style={{
-                            borderColor: "var(--border-strong)",
-                            color: "var(--text-subtle)",
-                          }}
-                        >
-                          Not supplied yet
-                        </span>
-                      ) : (
-                        row.value
-                      )}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-
-          {allOutstanding ? (
-            <p className="notice mt-5">
-              None of these have been supplied yet. Fill them in before this
-              page goes public — a blank credentials table reads worse than no
-              table at all.
-            </p>
-          ) : null}
+                    {point.body}
+                  </p>
+                </article>
+              </li>
+            ))}
+          </ul>
         </section>
+
+        {categories.length > 0 ? (
+          <section>
+            <h2 className="text-2xl">What we carry</h2>
+            <p
+              className="prose-measure mt-2"
+              style={{ color: "var(--text-muted)" }}
+            >
+              The catalogue covers {categories.length} categories, from everyday
+              essentials to items that need a prescription.
+            </p>
+
+            <ul className="mt-6 flex flex-wrap gap-2">
+              {categories.map((category) => (
+                <li
+                  key={category}
+                  className="rounded-[var(--radius)] border px-3.5 py-2 text-sm"
+                  style={{
+                    borderColor: "var(--border)",
+                    backgroundColor: "var(--surface-raised)",
+                    color: "var(--text-muted)",
+                  }}
+                >
+                  {category}
+                </li>
+              ))}
+            </ul>
+          </section>
+        ) : null}
+
+        {registrationRows.length > 0 ? (
+          <section>
+            <h2 className="text-2xl">Company details</h2>
+
+            <div
+              className="scroll-x mt-6 rounded-[var(--radius-lg)] border"
+              style={{ borderColor: "var(--border)" }}
+            >
+              <table className="w-full min-w-[34rem] text-sm">
+                <tbody>
+                  {registrationRows.map((row, i) => (
+                    <tr
+                      key={row.label}
+                      className={i === 0 ? "" : "border-t"}
+                      style={{ borderColor: "var(--border)" }}
+                    >
+                      <th
+                        scope="row"
+                        className="w-1/2 px-4 py-3 text-left font-medium"
+                        style={{ color: "var(--text)" }}
+                      >
+                        {row.label}
+                      </th>
+                      <td
+                        className="px-4 py-3"
+                        style={{ color: "var(--text-muted)" }}
+                      >
+                        {row.value}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </section>
+        ) : null}
       </div>
     </>
   );

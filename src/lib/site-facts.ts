@@ -17,12 +17,44 @@ export function isTodo(value: string): value is Todo {
   return value === TODO;
 }
 
-export const siteFacts = {
-  /** Trading name shown in the header, footer, page titles and OG cards. */
-  name: TODO,
+/**
+ * Fields are typed as plain strings rather than inferred literals. Without
+ * this, TypeScript narrows an unset field to the TODO literal and then treats
+ * the "it has been filled in" branch as unreachable — which broke the floating
+ * contact buttons at build time.
+ */
+export type SiteFacts = {
+  name: string;
+  tagline: string;
+  description: string;
+  contact: {
+    email: string;
+    phone: string;
+    address: string;
+    whatsapp: string;
+    signal: string;
+  };
+  social: Record<string, string>;
+  legalName: string;
+  business: {
+    companyRegistrationNumber: string;
+    gstNumber: string;
+    foundedYear: string;
+  };
+};
+
+export const siteFacts: SiteFacts = {
+  /**
+   * Trading name shown in the header, footer, page titles and OG cards.
+   *
+   * PLACEHOLDER — this is a working name so nothing renders broken. Replace it
+   * with the real one and it changes everywhere in a single edit.
+   */
+  name: "MediMarket",
 
   /** One line describing what is sold. Used as the default meta description. */
-  tagline: TODO,
+  tagline:
+    "Medicines and health products from trusted companies, all in one place.",
 
   /** Longer description for the homepage hero. */
   description: TODO,
@@ -32,6 +64,21 @@ export const siteFacts = {
     phone: TODO,
     /** Full postal address, or TODO if the business does not publish one. */
     address: TODO,
+
+    /**
+     * WhatsApp number in full international format, digits only, no plus or
+     * spaces — e.g. "31612345678". Used to build the wa.me link.
+     *
+     * Must be the real number. A wrong one sends customers' messages to a
+     * stranger, so the floating button stays hidden until this is set.
+     */
+    whatsapp: TODO,
+
+    /**
+     * Signal number in full international format including the plus,
+     * e.g. "+31612345678". Same rule as above.
+     */
+    signal: TODO,
   },
 
   /** Social profiles. Only add a URL swiss has confirmed exists. */
@@ -62,7 +109,7 @@ export const siteFacts = {
     /** Year the business started trading. */
     foundedYear: TODO,
   },
-} as const;
+};
 
 /** Every unconfirmed fact, so the build and the preview page can list them. */
 export function outstandingFacts(): string[] {
