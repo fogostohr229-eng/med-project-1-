@@ -9,7 +9,11 @@ export const en = {
     products: "Products",
     about: "About",
     blog: "Blog",
+    faq: "FAQ",
     contact: "Contact",
+    imprint: "Imprint",
+    privacy: "Privacy",
+    terms: "Terms",
   },
 
   common: {
@@ -86,6 +90,100 @@ export const en = {
     categoriesNav: "Categories",
     emptyTitle: "No products listed yet",
     emptyBody: "The catalogue is being prepared and will be online shortly.",
+    searchLabel: "Search the catalogue",
+    searchPlaceholder: "Product, company or what it is for",
+    filterAll: "All categories",
+    scriptAll: "Any",
+    scriptNo: "No prescription",
+    scriptYes: "Prescription only",
+    clearFilters: "Clear filters",
+    /** {count} is replaced at render time. */
+    resultCount: "{count} products",
+    resultOne: "1 product",
+    noResultsTitle: "Nothing matched that",
+    noResultsBody:
+      "Try a shorter word, or clear the filters and browse the categories instead.",
+  },
+
+  /** Questions about how the site works. Nothing here is a business policy. */
+  faq: {
+    title: "Frequently asked questions",
+    metaDescription:
+      "How the catalogue works, what prescription marking means, and how to send an enquiry.",
+    eyebrow: "Help",
+    lead: "How the catalogue works, and what to expect when you get in touch.",
+    stillStuck: "Not answered here?",
+    stillStuckBody: "Send us the question and we will answer it directly.",
+    contactUs: "Contact us",
+  },
+
+  legal: {
+    /** Shown on any legal page whose details are not confirmed yet. */
+    incomplete:
+      "This page is incomplete. The company details it needs have not been confirmed yet, and it must be finished and checked by a lawyer before this site is made public.",
+    lastReviewed: "Last reviewed",
+    imprint: {
+      title: "Imprint",
+      metaDescription:
+        "Legal information about the operator of this website.",
+      eyebrow: "Legal",
+      lead: "Who is responsible for this website.",
+      operatorHeading: "Site operator",
+      contactHeading: "Contact",
+      registrationHeading: "Registration",
+      responsibleHeading: "Responsible for content",
+      pendingBody:
+        "The trading name, legal entity, registered address and company numbers are not confirmed yet. They are deliberately left blank rather than filled in with something plausible.",
+    },
+    privacy: {
+      title: "Privacy",
+      metaDescription:
+        "What this website stores, what it does not, and where that data lives.",
+      eyebrow: "Legal",
+      lead: "What this website stores, what it does not, and where it lives.",
+      summaryHeading: "The short version",
+      summaryBody:
+        "This site has no accounts, no analytics, no advertising and no tracking. It sets no cookies. Nothing you do here is sent to us unless you choose to send it.",
+      storedHeading: "What is stored on your device",
+      storedBody:
+        "Three small settings are saved in your browser's local storage. They stay on your device, are readable only by this site, and are never transmitted anywhere. Clearing your browser data removes them.",
+      storedItems: [
+        "Your light or dark preference, so the page does not change appearance every time you open it.",
+        "Whether you dismissed the German language prompt, so it stops asking.",
+        "The products you added to an enquiry, so the list survives a reload.",
+      ],
+      thirdPartyHeading: "Other companies",
+      thirdPartyBody:
+        "The page fonts are served with the site itself rather than fetched from another company, so loading a page contacts no one but this site. If you choose to send an enquiry, it opens your own email app or WhatsApp — at that point their terms apply to the message you send, not ours.",
+      hostingHeading: "Hosting",
+      hostingBody:
+        "The site is hosted on Vercel, which records ordinary server request logs, including IP addresses, in order to serve pages and resist abuse.",
+      rightsHeading: "Your rights",
+      rightsBody:
+        "Under the GDPR you may ask what personal data is held about you, ask for it to be corrected or deleted, and complain to your data protection authority. Since this site collects nothing, a request would only concern anything you have sent us directly.",
+    },
+    terms: {
+      title: "Terms",
+      metaDescription:
+        "The terms that apply to using this website and sending an enquiry.",
+      eyebrow: "Legal",
+      lead: "What using this site does and does not commit either of us to.",
+      enquiryHeading: "An enquiry is not an order",
+      enquiryBody:
+        "Adding products to the enquiry list and sending it is a request for information. It reserves nothing, charges nothing and forms no contract. Nothing is dispatched on the basis of an enquiry.",
+      productHeading: "Product information",
+      productBody:
+        "Product details are supplied by the manufacturer and reproduced as published. They are not medical advice and are no substitute for a pharmacist or a doctor. Always read the packaging and the leaflet supplied with a product.",
+      prescriptionHeading: "Prescription items",
+      prescriptionBody:
+        "Items marked as requiring a prescription can only be supplied against a valid one. Marking is taken from the manufacturer's classification.",
+      availabilityHeading: "Availability and pricing",
+      availabilityBody:
+        "The catalogue may be incomplete or out of date, and a listing is not an offer to sell. Prices shown include no delivery cost.",
+      liabilityHeading: "Liability",
+      liabilityBody:
+        "We take care that the site is accurate, but we do not warrant that it is free of errors or always available. Nothing here limits liability that cannot be limited by law.",
+    },
   },
 
   about: {

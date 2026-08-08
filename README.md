@@ -212,6 +212,48 @@ no server:
 `/[lang]/enquiry` is `noindex` on purpose — its content is whatever one visitor
 happened to add.
 
+## Search and filtering
+
+`ProductBrowser` filters the catalogue in the browser, over a list the server
+already rendered — so there is no request per keystroke and the unfiltered HTML
+still contains every product and every link to it.
+
+With nothing typed and no filter chosen it renders the **original grouped view**,
+a section per category with its `id` anchor intact. That is what a search engine
+and a first-time visitor see, and it is what the homepage category tiles link to.
+Only once a filter is active does it switch to a flat list of matches.
+
+Search strips accents both ways, so "Erkaltung" finds "Erkältung" — few people
+type the umlaut on a phone.
+
+## FAQ and legal pages
+
+`/[lang]/faq` is built from `_data/faq.ts` and emits `FAQPage` structured data
+from the same list, so page and markup cannot disagree. It uses real
+`<details>` elements: they open without JavaScript, are keyboard operable for
+free, and find-in-page can search inside a closed one.
+
+⚠️ **Every answer must be true of the site as built.** There are deliberately no
+questions about delivery times, delivery costs, payment, returns or refunds —
+those are policies that do not exist yet, and Google puts FAQ answers directly
+into the search result, so an invented one becomes a published promise.
+
+`/imprint`, `/privacy` and `/terms` share one `LegalPage` shell.
+
+- **Imprint** — legally required for a German-facing commercial site. Every field
+  is gated on `site-facts`, and the "incomplete" warning stays until the legal
+  name, address and contact are all confirmed. It does not disappear as soon as
+  one field is filled in.
+- **Privacy** — describes what the site actually does, which is unusually little:
+  no accounts, no analytics, no advertising, no cookies, self-hosted fonts, and
+  three settings in local storage that never leave the device. Every claim is
+  checkable in the code; if any of that changes, this page must change with it.
+- **Terms** — describes the real arrangement (an enquiry is not an order,
+  product info comes from manufacturers) and states nothing about delivery,
+  payment or returns.
+
+**All three need a lawyer before this site goes public.** The pages say so.
+
 ## Structured data
 
 Emitted as JSON-LD by `src/lib/structured-data.ts`. This is what produces rich
@@ -222,6 +264,7 @@ results rather than a bare blue link.
 | Every page | `Organization` + `WebSite` (once, from the layout) |
 | Product | `Product` with `Offer`, plus `BreadcrumbList` |
 | Products listing | `ItemList` of everything it links to |
+| FAQ | `FAQPage`, built from the same list the page renders |
 
 **Two rules keep it honest.** It must describe what is actually on the page, and
 nothing unconfirmed is emitted. `availability` is deliberately absent — we do not

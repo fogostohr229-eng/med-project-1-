@@ -772,6 +772,29 @@
     }
   }
 
+  /* --- Disclosure (the FAQ items) -------------------------------------- */
+  /*
+   * Built on real <details>/<summary>: it opens without JavaScript, is keyboard
+   * operable for free, and find-in-page can search inside a closed one. The only
+   * work needed here is removing the browser's own triangle — Safari and Chrome
+   * use different mechanisms, so both are covered — and turning the chevron.
+   */
+  summary::-webkit-details-marker {
+    display: none;
+  }
+
+  summary::marker {
+    content: "";
+  }
+
+  details[open] > summary svg {
+    transform: rotate(180deg);
+  }
+
+  summary svg {
+    transition: transform 180ms ease;
+  }
+
   /* --- Notice: honest labelling for unfinished work -------------------- */
 
   .notice {

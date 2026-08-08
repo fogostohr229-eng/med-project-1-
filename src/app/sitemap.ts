@@ -9,13 +9,26 @@ import { catalogue } from "./_data/catalogue";
  * `/style-preview` is excluded because it is internal, and `/enquiry` because it
  * shows whatever one visitor happened to add — there is nothing there to index.
  */
-const staticPaths = ["", "/products", "/about", "/blog", "/contact"];
+const staticPaths = [
+  "",
+  "/products",
+  "/about",
+  "/blog",
+  "/faq",
+  "/contact",
+  "/imprint",
+  "/privacy",
+  "/terms",
+];
 
 /** Priority for a path. The homepage leads; product pages matter more than prose. */
 function priorityFor(path: string): number {
   if (path === "") return 1;
   if (path === "/products") return 0.9;
   if (path.startsWith("/products/")) return 0.8;
+  // Legal pages must be reachable and indexable, but they are not what anyone
+  // is searching for.
+  if (["/imprint", "/privacy", "/terms"].includes(path)) return 0.3;
   return 0.7;
 }
 

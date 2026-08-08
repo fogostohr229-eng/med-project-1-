@@ -11,10 +11,15 @@ import { localePath, type Locale } from "@/lib/i18n";
 /**
  * The one header for the whole site.
  *
- * One row at every width. On a phone the links move into the menu panel rather
+ * One row at every width. Below `lg` the links move into the menu panel rather
  * than onto a second, sideways-scrolling row: that row fitted in English and cut
  * "Kontakt" off in German, which hid the contact page on exactly the language
  * version most of these visitors read.
+ *
+ * The switch is at `lg`, NOT `md`. Six German nav items need about 600px on
+ * their own; with the wordmark and the controls that does not fit a 768px
+ * tablet, and "Kontakt" ended up underneath the theme button. Measured, not
+ * guessed — see SOP.md §1.
  *
  * `relative` matters — the mobile panel anchors to it.
  */
@@ -41,7 +46,7 @@ export function SiteHeader({ locale }: { locale: Locale }) {
 
           <nav
             aria-label={dict.common.mainNav}
-            className="hidden min-w-0 md:block"
+            className="hidden min-w-0 lg:block"
           >
             <NavLinks locale={locale} variant="header" />
           </nav>
@@ -51,7 +56,7 @@ export function SiteHeader({ locale }: { locale: Locale }) {
             <ThemeToggle locale={locale} />
 
             {/* Desktop only: on a phone this sits inside the menu panel. */}
-            <div className="hidden md:block">
+            <div className="hidden lg:block">
               <LanguageSwitch locale={locale} />
             </div>
 

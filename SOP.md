@@ -43,6 +43,11 @@ on a phone is found by the buyer, not by us.
 - **Two columns is often one too many at 360px.** Once an icon and padding are
   taken out, a half-width tile leaves roughly 45px for the label. Go single
   column below `sm` and step up from there.
+- **Check the breakpoint itself, not just the extremes.** A layout can be fine
+  at 390px and fine at 1440px and broken at exactly 768px, which is where the
+  desktop nav switches on. Six German nav items need ~600px on their own; with a
+  wordmark and controls that does not fit a tablet, so this site switches at
+  `lg` (1024px), not `md`. Re-measure whenever a nav item is added.
 
 ## 2. Never invent a fact
 
@@ -227,7 +232,35 @@ Per site:
 - Internal links between related pages.
 - Images carry real alt text; decorative artwork is `aria-hidden`.
 
-## 14. Deployment
+## 14. FAQ and legal pages state only what is true
+
+**Rule.** An FAQ answer or a legal clause may only describe how the site
+actually works. Never answer a question about a policy that has not been set.
+
+**Why.** Structured data puts FAQ answers straight into the Google result. An
+invented answer to "how long does delivery take" is a published promise under
+the client's name, and a legal page that looks complete but carries invented
+registration details is worse than one that says plainly it is not ready.
+
+**So:** questions about the catalogue, prescription marking, what an enquiry is,
+and what is stored in the browser — yes, all verifiable in the code. Questions
+about delivery times, delivery costs, payment, returns or refunds — **not until
+the client sets those policies.**
+
+**Privacy pages are a real opportunity.** A site with no analytics, no cookies
+and self-hosted fonts can say so precisely, and that is far more convincing than
+boilerplate. Verify each claim before writing it:
+
+```bash
+curl -s  "$URL"        | grep -c "fonts.googleapis\|fonts.gstatic"  # expect 0
+curl -sI "$URL"        | grep -ci "set-cookie"                      # expect 0
+grep -rho 'localStorage.getItem("[^"]*"' src | sort -u              # list them all
+```
+
+**Every legal page needs a lawyer before launch.** Say so, in the page and to the
+client. The `incomplete` notice stays up until the required details exist.
+
+## 15. Deployment
 
 - Hosting: **Vercel**. Code: **GitHub**.
 - `.env.example` must be committed. `.gitignore` needs `!.env.example` after the
@@ -259,6 +292,7 @@ Kept so nothing has to be repeated. Newest last.
 | 2026-08-08 | Purchase path is an enquiry basket, no payments | README |
 | 2026-08-08 | Must be mobile friendly, no alignment issues, verified before saying done | §1 |
 | 2026-08-08 | Record every instruction as a reusable SOP | this file |
+| 2026-08-08 | Build search/filter, an FAQ page and legal pages | §13, §14 |
 
 ## Communication
 

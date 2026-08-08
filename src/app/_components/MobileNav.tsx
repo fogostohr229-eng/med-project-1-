@@ -47,7 +47,7 @@ export function MobileNav({ locale }: { locale: Locale }) {
         aria-expanded={open}
         aria-controls={panelId}
         aria-label={open ? dict.common.closeMenu : dict.common.openMenu}
-        className="link-quiet inline-flex items-center justify-center rounded-[var(--radius)] border md:hidden"
+        className="link-quiet inline-flex items-center justify-center rounded-[var(--radius)] border lg:hidden"
         style={{
           minHeight: "2.75rem",
           minWidth: "2.75rem",
@@ -79,7 +79,7 @@ export function MobileNav({ locale }: { locale: Locale }) {
       <div
         id={panelId}
         hidden={!open}
-        className="absolute top-full right-0 left-0 border-b md:hidden"
+        className="absolute top-full right-0 left-0 border-b lg:hidden"
         style={{
           borderColor: "var(--border)",
           backgroundColor: "var(--bg)",

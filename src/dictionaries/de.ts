@@ -14,7 +14,11 @@ export const de: Dictionary = {
     products: "Produkte",
     about: "Über uns",
     blog: "Ratgeber",
+    faq: "Fragen",
     contact: "Kontakt",
+    imprint: "Impressum",
+    privacy: "Datenschutz",
+    terms: "Nutzungsbedingungen",
   },
 
   common: {
@@ -89,6 +93,98 @@ export const de: Dictionary = {
     emptyTitle: "Noch keine Produkte gelistet",
     emptyBody:
       "Das Sortiment wird gerade vorbereitet und steht in Kürze online.",
+    searchLabel: "Sortiment durchsuchen",
+    searchPlaceholder: "Produkt, Hersteller oder Anwendungsgebiet",
+    filterAll: "Alle Kategorien",
+    scriptAll: "Alle",
+    scriptNo: "Ohne Rezept",
+    scriptYes: "Nur rezeptpflichtig",
+    clearFilters: "Filter zurücksetzen",
+    resultCount: "{count} Produkte",
+    resultOne: "1 Produkt",
+    noResultsTitle: "Dazu wurde nichts gefunden",
+    noResultsBody:
+      "Versuchen Sie ein kürzeres Wort oder setzen Sie die Filter zurück und stöbern Sie in den Kategorien.",
+  },
+
+  faq: {
+    title: "Häufige Fragen",
+    metaDescription:
+      "Wie das Sortiment funktioniert, was die Rezeptpflicht-Kennzeichnung bedeutet und wie Sie eine Anfrage senden.",
+    eyebrow: "Hilfe",
+    lead: "Wie das Sortiment funktioniert und was Sie erwartet, wenn Sie uns schreiben.",
+    stillStuck: "Hier nicht beantwortet?",
+    stillStuckBody:
+      "Schicken Sie uns Ihre Frage – wir beantworten sie Ihnen direkt.",
+    contactUs: "Kontakt aufnehmen",
+  },
+
+  legal: {
+    incomplete:
+      "Diese Seite ist unvollständig. Die erforderlichen Unternehmensangaben sind noch nicht bestätigt. Sie muss vervollständigt und juristisch geprüft werden, bevor diese Website öffentlich zugänglich gemacht wird.",
+    lastReviewed: "Zuletzt geprüft",
+    imprint: {
+      title: "Impressum",
+      metaDescription:
+        "Rechtliche Angaben zum Betreiber dieser Website.",
+      eyebrow: "Rechtliches",
+      lead: "Wer für diese Website verantwortlich ist.",
+      operatorHeading: "Betreiber",
+      contactHeading: "Kontakt",
+      registrationHeading: "Registereintrag",
+      responsibleHeading: "Inhaltlich verantwortlich",
+      pendingBody:
+        "Firmenname, Rechtsform, Anschrift und Registernummern sind noch nicht bestätigt. Sie bleiben bewusst leer, statt mit plausibel klingenden Angaben gefüllt zu werden.",
+    },
+    privacy: {
+      title: "Datenschutz",
+      metaDescription:
+        "Was diese Website speichert, was nicht, und wo diese Daten liegen.",
+      eyebrow: "Rechtliches",
+      lead: "Was diese Website speichert, was nicht, und wo es liegt.",
+      summaryHeading: "Kurz gesagt",
+      summaryBody:
+        "Diese Website hat keine Benutzerkonten, keine Analyse-Werkzeuge, keine Werbung und kein Tracking. Sie setzt keine Cookies. Nichts von dem, was Sie hier tun, wird an uns übermittelt, solange Sie es nicht selbst senden.",
+      storedHeading: "Was auf Ihrem Gerät gespeichert wird",
+      storedBody:
+        "Drei kleine Einstellungen werden im lokalen Speicher Ihres Browsers abgelegt. Sie bleiben auf Ihrem Gerät, sind nur für diese Website lesbar und werden nirgendwohin übertragen. Wenn Sie Ihre Browserdaten löschen, sind sie weg.",
+      storedItems: [
+        "Ihre Einstellung für helle oder dunkle Ansicht, damit die Seite nicht bei jedem Besuch anders aussieht.",
+        "Ob Sie den Hinweis auf die deutsche Fassung weggeklickt haben, damit er nicht erneut erscheint.",
+        "Die Produkte, die Sie zur Anfrage hinzugefügt haben, damit die Liste einen Neuladen übersteht.",
+      ],
+      thirdPartyHeading: "Andere Unternehmen",
+      thirdPartyBody:
+        "Die Schriftarten werden mit der Website selbst ausgeliefert und nicht von einem anderen Unternehmen nachgeladen. Beim Aufruf einer Seite wird also niemand außer dieser Website kontaktiert. Wenn Sie eine Anfrage senden, öffnet sich Ihr eigenes E-Mail-Programm oder WhatsApp – ab diesem Punkt gelten für Ihre Nachricht deren Bedingungen, nicht unsere.",
+      hostingHeading: "Hosting",
+      hostingBody:
+        "Die Website wird bei Vercel gehostet. Dabei fallen übliche Server-Protokolle einschließlich IP-Adressen an, die dem Ausliefern der Seiten und der Abwehr von Missbrauch dienen.",
+      rightsHeading: "Ihre Rechte",
+      rightsBody:
+        "Nach der DSGVO können Sie Auskunft über die zu Ihrer Person gespeicherten Daten verlangen, deren Berichtigung oder Löschung fordern und sich bei Ihrer Datenschutzaufsichtsbehörde beschweren. Da diese Website nichts erhebt, betrifft eine solche Anfrage nur das, was Sie uns selbst gesendet haben.",
+    },
+    terms: {
+      title: "Nutzungsbedingungen",
+      metaDescription:
+        "Die Bedingungen für die Nutzung dieser Website und das Senden einer Anfrage.",
+      eyebrow: "Rechtliches",
+      lead: "Wozu die Nutzung dieser Website beide Seiten verpflichtet – und wozu nicht.",
+      enquiryHeading: "Eine Anfrage ist keine Bestellung",
+      enquiryBody:
+        "Produkte zur Anfrageliste hinzuzufügen und diese zu senden, ist eine Bitte um Informationen. Es wird nichts reserviert, nichts berechnet und kein Vertrag geschlossen. Auf eine Anfrage hin wird nichts versandt.",
+      productHeading: "Produktangaben",
+      productBody:
+        "Die Produktangaben stammen von den Herstellern und werden unverändert wiedergegeben. Sie sind keine medizinische Beratung und ersetzen weder Apotheker noch Arzt. Lesen Sie stets die Packung und die beiliegende Gebrauchsinformation.",
+      prescriptionHeading: "Verschreibungspflichtige Artikel",
+      prescriptionBody:
+        "Als verschreibungspflichtig gekennzeichnete Artikel können nur gegen ein gültiges Rezept abgegeben werden. Die Kennzeichnung folgt der Einstufung des Herstellers.",
+      availabilityHeading: "Verfügbarkeit und Preise",
+      availabilityBody:
+        "Das Sortiment kann unvollständig oder nicht aktuell sein; eine Listung ist kein Verkaufsangebot. Die angegebenen Preise enthalten keine Versandkosten.",
+      liabilityHeading: "Haftung",
+      liabilityBody:
+        "Wir achten auf die Richtigkeit der Website, gewährleisten aber nicht, dass sie fehlerfrei oder durchgehend verfügbar ist. Eine gesetzlich nicht beschränkbare Haftung bleibt hiervon unberührt.",
+    },
   },
 
   about: {

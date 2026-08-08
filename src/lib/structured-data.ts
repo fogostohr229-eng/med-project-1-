@@ -136,6 +136,28 @@ export function productSchema(product: Product, locale: Locale) {
   };
 }
 
+/**
+ * The FAQ page.
+ *
+ * Google will show these answers directly in a search result, which is exactly
+ * why `_data/faq.ts` carries no question about delivery, payment or returns —
+ * a plausible-sounding answer there would become a promise published under our
+ * name. Every answer must be true of the site as built.
+ */
+export function faqSchema(
+  items: { question: string; answer: string }[],
+) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: items.map((item) => ({
+      "@type": "Question",
+      name: item.question,
+      acceptedAnswer: { "@type": "Answer", text: item.answer },
+    })),
+  };
+}
+
 /** The catalogue listing, as an ordered list of the products it links to. */
 export function productListSchema(products: Product[], locale: Locale) {
   return {
