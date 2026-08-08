@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { CategoryIcon } from "../../_components/CategoryIcon";
+import { HeroArt } from "../../_components/HeroArt";
 
 export const metadata: Metadata = {
   title: "Design system",
@@ -222,6 +224,97 @@ export default function StylePreview() {
       </Section>
 
       <Section
+        title="Pills"
+        note="One chip for three jobs: category labels, the prescription flag, and the jump links on the products page. All three used to be separate blocks of inline style, which is how they drifted apart."
+      >
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="pill">Plain label</span>
+          <span className="pill pill-accent">Accented</span>
+          <span className="pill">
+            <CategoryIcon category="pain-relief" size={18} />
+            With a mark
+          </span>
+          <a className="pill" href="#pills">
+            A pill that is a link — 44px tall
+          </a>
+        </div>
+      </Section>
+
+      <Section
+        title="Drawn artwork"
+        note="Original SVG, not photographs and not a licensed icon set. Nothing is downloaded, nothing can be blocked by a content policy, and every line takes its colour from a token so dark mode needs no second copy. Real photographs replace the product tiles the moment a product record has one."
+      >
+        <div className="flex flex-col gap-8">
+          <div>
+            <p className="mb-4 text-sm" style={{ color: "var(--text-muted)" }}>
+              One mark per category. The set is typed against the category keys,
+              so adding a category without drawing its mark fails the build
+              rather than leaving a blank square.
+            </p>
+            <ul className="flex flex-wrap gap-3">
+              {(
+                [
+                  "pain-relief",
+                  "cold-flu",
+                  "allergy",
+                  "digestive",
+                  "vitamins",
+                  "skin-care",
+                  "heart-health",
+                  "respiratory",
+                  "diabetes",
+                ] as const
+              ).map((key) => (
+                <li key={key} className="flex flex-col items-center gap-2">
+                  <span className="icon-badge">
+                    <CategoryIcon category={key} />
+                  </span>
+                  <span
+                    className="font-mono text-xs"
+                    style={{ color: "var(--text-subtle)" }}
+                  >
+                    {key}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <div className="grid items-center gap-8 sm:grid-cols-2">
+            <div>
+              <p
+                className="mb-4 text-sm"
+                style={{ color: "var(--text-muted)" }}
+              >
+                The homepage visual. It draws the actual proposition — several
+                separate ranges converging on one place — rather than decorating
+                the space.
+              </p>
+              <div className="max-w-xs">
+                <HeroArt />
+              </div>
+            </div>
+
+            <div>
+              <p
+                className="mb-4 text-sm"
+                style={{ color: "var(--text-muted)" }}
+              >
+                <code>.media-tile</code> — the frame a picture sits in. The
+                ratio and rounding do not change when a drawing is swapped for a
+                photograph, so adding real images later cannot reflow the grid.
+              </p>
+              <div className="media-tile aspect-[4/3] max-w-xs">
+                <span className="icon-badge">
+                  <CategoryIcon category="vitamins" size={24} />
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </Section>
+
+      <Section
         title="Wide content"
         note="Tables scroll inside their own container. Narrow your window to the width of a phone: this table scrolls, the page does not."
       >
@@ -246,6 +339,12 @@ export default function StylePreview() {
                 [".card", "globals.css", "Grouped content", "2px lift + shadow", "Soft glow"],
                 [".link", "globals.css", "Inline text links", "Underline", "Soft glow"],
                 [".field-shell", "globals.css", "All inputs", "Border darkens", "Glow on shell"],
+                [".pill", "globals.css", "Chips, tags, jump links", "Accent tint (links only)", "Soft glow"],
+                [".hero-wash", "globals.css", "Top of every page", "—", "—"],
+                [".section-band", "globals.css", "Alternating sections", "—", "—"],
+                [".media-tile", "globals.css", "Where a picture goes", "—", "—"],
+                [".icon-badge", "globals.css", "A drawn mark in a frame", "—", "—"],
+                [".float-btn", "globals.css", "WhatsApp / Signal buttons", "2px lift + label", "Soft glow"],
               ].map((row) => (
                 <tr key={row[0]} className="border-t" style={{ borderColor: "var(--border)" }}>
                   {row.map((cell, i) => (

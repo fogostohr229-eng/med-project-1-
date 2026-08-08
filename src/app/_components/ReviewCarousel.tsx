@@ -86,7 +86,10 @@ export function ReviewCarousel({ locale }: { locale: Locale }) {
   return (
     <section
       aria-labelledby="reviews-heading"
-      className="border-t py-14"
+      // Only a top border, not the full `.section-band`: the footer below
+      // draws its own top border, and two hairlines of the same colour meeting
+      // would read as one thick 2px line.
+      className="section-y border-t"
       style={{
         borderColor: "var(--border)",
         backgroundColor: "var(--surface)",
@@ -96,7 +99,7 @@ export function ReviewCarousel({ locale }: { locale: Locale }) {
         <h2 id="reviews-heading" className="text-2xl">
           {dict.reviews.heading}
         </h2>
-        <p className="mt-2 text-sm" style={{ color: "var(--text-muted)" }}>
+        <p className="mt-3 text-sm" style={{ color: "var(--text-muted)" }}>
           {fill(dict.reviews.summary, {
             rating: average,
             count: list.length,
@@ -104,7 +107,7 @@ export function ReviewCarousel({ locale }: { locale: Locale }) {
         </p>
       </div>
 
-      <div className="marquee mt-8">
+      <div className="marquee mt-10">
         <div className="marquee-track">
           {list.map((review) => (
             <ReviewCard

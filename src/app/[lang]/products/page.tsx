@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { PageHeader } from "../../_components/PageHeader";
 import { EmptyState } from "../../_components/EmptyState";
 import { ProductCard } from "../../_components/ProductCard";
+import { CategoryIcon } from "../../_components/CategoryIcon";
 import {
   catalogue,
   catalogueCategories,
@@ -54,7 +55,7 @@ export default async function ProductsPage({
         lead={dict.products.lead}
       />
 
-      <div className="container-page pb-20">
+      <div className="container-page pt-10 pb-20 sm:pt-12">
         {all.length === 0 ? (
           <EmptyState
             locale={locale}
@@ -64,19 +65,15 @@ export default async function ProductsPage({
         ) : (
           <>
             {/* Jump links — real anchors to sections further down the page */}
-            <nav aria-label={dict.products.categoriesNav} className="scroll-x -mx-1 pb-2">
+            <nav
+              aria-label={dict.products.categoriesNav}
+              className="scroll-x -mx-1 pb-2"
+            >
               <ul className="flex gap-2">
                 {categories.map((key) => (
                   <li key={key}>
-                    <a
-                      href={`#${categorySlug(key)}`}
-                      className="link-quiet inline-flex items-center rounded-[var(--radius)] border px-3.5 text-sm whitespace-nowrap"
-                      style={{
-                        minHeight: "2.75rem",
-                        borderColor: "var(--border)",
-                        backgroundColor: "var(--surface-raised)",
-                      }}
-                    >
+                    <a href={`#${categorySlug(key)}`} className="pill">
+                      <CategoryIcon category={key} size={18} />
                       {dict.categories[key]}
                     </a>
                   </li>
@@ -84,7 +81,7 @@ export default async function ProductsPage({
               </ul>
             </nav>
 
-            <div className="mt-12 flex flex-col gap-14">
+            <div className="mt-14 flex flex-col gap-16">
               {categories.map((key) => {
                 const inCategory = productsInCategory(key);
 
@@ -94,8 +91,13 @@ export default async function ProductsPage({
                     id={categorySlug(key)}
                     className="scroll-mt-28"
                   >
-                    <div className="flex items-baseline justify-between gap-4">
-                      <h2 className="text-2xl">{dict.categories[key]}</h2>
+                    <div className="flex items-center justify-between gap-4">
+                      <div className="flex items-center gap-3.5">
+                        <span className="icon-badge shrink-0">
+                          <CategoryIcon category={key} />
+                        </span>
+                        <h2 className="text-2xl">{dict.categories[key]}</h2>
+                      </div>
                       <p
                         className="shrink-0 text-sm"
                         style={{ color: "var(--text-subtle)" }}
@@ -107,7 +109,7 @@ export default async function ProductsPage({
                       </p>
                     </div>
 
-                    <ul className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+                    <ul className="mt-7 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
                       {inCategory.map((product) => (
                         <li key={product.slug}>
                           <ProductCard product={product} locale={locale} />

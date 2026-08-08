@@ -98,18 +98,20 @@ export function LanguagePrompt({ locale }: { locale: Locale }) {
         This page is also available in German.
       </p>
 
-      <div className="mt-4 flex flex-wrap gap-2">
+      {/* Stacked, not side by side. Both labels together are wider than this
+          box, so a row made the German button wrap onto two lines. */}
+      <div className="mt-4 flex flex-col gap-2">
         <Link
           href={target}
           hrefLang="de"
           lang="de"
-          className="btn btn-primary flex-1"
+          className="btn btn-primary"
           onClick={dismiss}
         >
           Auf Deutsch lesen
         </Link>
 
-        <button type="button" onClick={dismiss} className="btn btn-secondary">
+        <button type="button" onClick={dismiss} className="btn btn-ghost">
           Stay in English
         </button>
       </div>

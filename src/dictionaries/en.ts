@@ -50,9 +50,17 @@ export const en = {
   home: {
     metaDescription:
       "Medicines and health products from trusted companies, brought together in one place so you can find what you need without a trip to the pharmacy.",
+    eyebrow: "Medicines & health products",
     heroTitle: "Everything you need, in one place",
     heroLead:
       "We bring the ranges of the medicine companies we work with together on one site, so you can find what you need without going to a pharmacy in person.",
+    /** Short reassurances under the hero buttons. Nothing here is a promise
+        about delivery, price or stock — those need swiss's confirmation. */
+    assurances: [
+      "Information straight from the manufacturer",
+      "Prescription items clearly marked",
+      "One catalogue, many companies",
+    ],
     browseProducts: "Browse products",
     askQuestion: "Ask a question",
     shopByCategory: "Shop by category",

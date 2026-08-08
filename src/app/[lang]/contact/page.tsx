@@ -58,7 +58,7 @@ export default async function ContactPage({
         lead={dict.contact.lead}
       />
 
-      <div className="container-page grid gap-12 pb-20 lg:grid-cols-2">
+      <div className="container-page grid gap-12 pt-10 pb-20 sm:pt-12 lg:grid-cols-2">
         <section>
           <h2 className="text-2xl">{dict.contact.howToReach}</h2>
 

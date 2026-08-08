@@ -55,9 +55,15 @@ export const de: Dictionary = {
   home: {
     metaDescription:
       "Arzneimittel und Gesundheitsprodukte etablierter Hersteller – gebündelt an einem Ort, damit Sie finden, was Sie brauchen, ohne in die Apotheke zu gehen.",
+    eyebrow: "Arzneimittel & Gesundheitsprodukte",
     heroTitle: "Alles, was Sie brauchen – an einem Ort",
     heroLead:
       "Wir bündeln die Sortimente der Arzneimittelhersteller, mit denen wir zusammenarbeiten, auf einer Website. So finden Sie, was Sie brauchen, ohne selbst in die Apotheke zu gehen.",
+    assurances: [
+      "Angaben direkt vom Hersteller",
+      "Rezeptpflicht klar gekennzeichnet",
+      "Ein Sortiment, viele Hersteller",
+    ],
     browseProducts: "Produkte ansehen",
     askQuestion: "Frage stellen",
     shopByCategory: "Nach Kategorie",

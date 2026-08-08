@@ -38,10 +38,40 @@
   --accent-quiet: light-dark(#f0faf8, #10312d);
   --focus-ring: light-dark(rgba(13, 110, 102, 0.32), rgba(45, 212, 191, 0.34));
 
+  /* --- Accent, spread thin -------------------------------------------- */
+  /* Washes and artwork need the accent at low strength. Deriving these from
+     the accent with colour-mix would re-tint on every theme flip, so they are
+     declared here once, like every other colour. */
+  --accent-wash: light-dark(rgba(13, 110, 102, 0.07), rgba(45, 212, 191, 0.09));
+  --accent-wash-strong: light-dark(
+    rgba(13, 110, 102, 0.13),
+    rgba(45, 212, 191, 0.16)
+  );
+  --accent-line: light-dark(rgba(13, 110, 102, 0.2), rgba(45, 212, 191, 0.24));
+
+  /* A hairline of light along a top edge. What separates a surface that looks
+     lit from one that looks flat. */
+  --highlight: light-dark(rgba(255, 255, 255, 0.9), rgba(255, 255, 255, 0.045));
+
+  /* The faint ruled grid behind the hero and the artwork tiles. */
+  --grid-line: light-dark(rgba(28, 25, 23, 0.045), rgba(250, 250, 249, 0.05));
+
+  /* --- Outside brands -------------------------------------------------- */
+  /*
+   * WhatsApp's green and Signal's blue. These are the only colours on the site
+   * that are not ours, and they are used for nothing else. Recolouring a
+   * messaging icon to the site accent makes it markedly harder to spot — people
+   * scan for the green, not for a button. Darkened slightly in light mode so
+   * they hold their contrast against a white surface.
+   */
+  --brand-whatsapp: light-dark(#1da851, #25d366);
+  --brand-signal: light-dark(#2c6bed, #3a76f0);
+
   /* --- Shape ----------------------------------------------------------- */
   --radius-sm: 0.375rem;
   --radius: 0.625rem;
   --radius-lg: 1rem;
+  --radius-xl: 1.375rem;
 
   /* --- Elevation: soft, never heavy ------------------------------------ */
   /* Shadows are built from colour tokens so light-dark() still applies —
@@ -54,6 +84,10 @@
   --shadow: 0 1px 3px var(--shadow-tint-a), 0 4px 12px var(--shadow-tint-b);
   --shadow-lift:
     0 2px 6px var(--shadow-tint-a), 0 12px 28px var(--shadow-tint-c);
+
+  /* Every card shadow carries this inset top edge, resting and lifted alike.
+     It is a separate token so the two states cannot drift apart. */
+  --card-inset: inset 0 1px 0 var(--highlight);
 
   /* --- Reading measure: never let body text run full width ------------- */
   --measure: 68ch;
@@ -167,6 +201,23 @@
     max-width: 100%;
     height: auto;
   }
+
+  /*
+   * An icon given explicit width and height attributes keeps them.
+   *
+   * `height: auto` above exists to stop oversized media overflowing, but on an
+   * SVG it leaves the height indefinite — and a flex item with an indefinite
+   * size is allowed to shrink to nothing. That is exactly what happened to the
+   * category marks inside the jump-link pills: present in the HTML, 0px wide on
+   * screen, and invisible in a way no error could report.
+   *
+   * Scoped to `[width][height]` so drawings that are meant to fill their box —
+   * the hero artwork, the product tiles — are untouched.
+   */
+  svg[width][height] {
+    height: unset;
+    flex-shrink: 0;
+  }
 }
 
 /* ==========================================================================
@@ -194,6 +245,254 @@
   /* Body copy stays inside a readable measure even in a wide container. */
   .prose-measure {
     max-width: var(--measure);
+  }
+
+  /* --- Sections -------------------------------------------------------- */
+
+  /* A band of tinted surface with hairlines top and bottom. Every alternating
+     section on the site uses this instead of repeating three inline styles. */
+  .section-band {
+    background-color: var(--surface);
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+  }
+
+  /* Standard vertical rhythm for a section. Generous on purpose — cramped
+     spacing is the single biggest tell of a cheap-looking page. */
+  .section-y {
+    padding-block: 4rem;
+  }
+
+  @media (min-width: 768px) {
+    .section-y {
+      padding-block: 5.5rem;
+    }
+  }
+
+  /* The small uppercase label above a heading. */
+  .eyebrow {
+    display: block;
+    color: var(--accent);
+    font-size: 0.8125rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  /* A short accent rule, used under a hero heading. */
+  .rule {
+    width: 3.5rem;
+    height: 3px;
+    border-radius: 999px;
+    background-color: var(--accent);
+  }
+
+  /* --- Hero wash ------------------------------------------------------- */
+  /*
+   * Two soft radial pools of accent over the page background, with a fine
+   * ruled grid on top. Pure CSS: no image request, no layout shift, and it
+   * re-tints itself in dark mode because every layer is a token.
+   *
+   * The grid sits in ::before at low opacity and is masked to fade out
+   * downwards, so it never reads as a hard edge where the section ends.
+   */
+  .hero-wash {
+    position: relative;
+    isolation: isolate;
+    background-image:
+      radial-gradient(
+        ellipse 70% 60% at 12% -10%,
+        var(--accent-wash-strong),
+        transparent 70%
+      ),
+      radial-gradient(
+        ellipse 60% 50% at 92% 8%,
+        var(--accent-wash),
+        transparent 72%
+      );
+  }
+
+  .hero-wash::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background-image:
+      linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+      linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+    background-size: 3.5rem 3.5rem;
+    -webkit-mask-image: linear-gradient(to bottom, #000, transparent 85%);
+    mask-image: linear-gradient(to bottom, #000, transparent 85%);
+    pointer-events: none;
+  }
+
+  /* --- Pill: a small labelled chip ------------------------------------- */
+  /* Used for category chips, the prescription flag, and jump links. One
+     definition — these were three near-identical inline blocks before. */
+
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4375rem;
+    background-color: var(--surface-raised);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    color: var(--text-muted);
+    font-size: 0.875rem;
+    line-height: 1.2;
+    padding: 0.4375rem 0.8125rem;
+    white-space: nowrap;
+  }
+
+  /* Tap-sized version, for pills that are actually links. */
+  a.pill,
+  button.pill {
+    min-height: 2.75rem;
+    padding-inline: 1rem;
+    text-decoration: none;
+    transition:
+      border-color 150ms ease,
+      background-color 150ms ease,
+      color 150ms ease;
+  }
+
+  a.pill:hover,
+  button.pill:hover {
+    border-color: var(--accent-line);
+    background-color: var(--accent-quiet);
+    color: var(--text);
+  }
+
+  .pill-accent {
+    background-color: var(--accent-quiet);
+    border-color: var(--accent-line);
+    color: var(--accent);
+    font-weight: 550;
+  }
+
+  /* --- Media tile: where a picture goes -------------------------------- */
+  /*
+   * The framed area at the top of a product card and inside a category tile.
+   * It holds drawn artwork today and a real photograph the moment one exists —
+   * the frame, ratio and rounding do not change when the content does, so
+   * adding photos later cannot reflow the grid.
+   */
+  .media-tile {
+    position: relative;
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+    border-radius: var(--radius);
+    background-color: var(--surface);
+    background-image:
+      radial-gradient(
+        circle at 30% 20%,
+        var(--accent-wash-strong),
+        transparent 60%
+      ),
+      linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+      linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+    background-size:
+      100% 100%,
+      1.5rem 1.5rem,
+      1.5rem 1.5rem;
+    box-shadow: inset 0 0 0 1px var(--border);
+  }
+
+  .media-tile > img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  /* --- Icon badge: the drawn glyph inside a tile ----------------------- */
+
+  .icon-badge {
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    border-radius: var(--radius);
+    background-color: var(--surface-raised);
+    box-shadow:
+      inset 0 0 0 1px var(--accent-line),
+      var(--shadow-sm);
+    color: var(--accent);
+  }
+
+  /* --- Floating contact button ----------------------------------------- */
+  /* Round, elevated, and 3.25rem so it clears the 44px tap minimum with room
+     to spare. The label slides out on hover on a pointer device; on a phone
+     there is no hover, so the label stays hidden and the icon carries it. */
+
+  .float-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 3.25rem;
+    min-width: 3.25rem;
+    padding: 0;
+    border: 1px solid var(--border-strong);
+    border-radius: 999px;
+    background-color: var(--surface-raised);
+    color: var(--accent);
+    box-shadow: var(--shadow-lift), var(--card-inset);
+    text-decoration: none;
+    /* Grows on the right as the label appears. Nothing on the LABEL animates
+       its own padding — see the note below. */
+    padding-right: 0;
+    transition:
+      transform 180ms ease,
+      border-color 180ms ease,
+      padding-right 220ms ease,
+      color 180ms ease;
+  }
+
+  .float-btn:hover {
+    transform: translateY(-2px);
+    border-color: var(--accent-line);
+  }
+
+  .float-btn > svg {
+    flex-shrink: 0;
+  }
+
+  /*
+   * The label is measured out of the layout, then given its width back on
+   * hover. Animating max-width rather than display keeps it a real element for
+   * assistive tech at all times.
+   *
+   * It carries NO padding and the parent carries NO flex gap, both deliberately:
+   *
+   * - `overflow: hidden` clips at the PADDING edge, not the content edge. Any
+   *   padding here therefore stays visible at max-width 0 and shows a sliver of
+   *   the text — the collapsed button read "Me" instead of being a clean circle.
+   * - A flex gap on the parent applies even to a zero-width item, which would
+   *   leave the collapsed button lopsided rather than round.
+   *
+   * The breathing space instead comes from the icon being centred in its own
+   * 3.25rem box, and from the parent's padding-right, which grows on hover.
+   */
+  .float-btn-label {
+    max-width: 0;
+    overflow: hidden;
+    font-size: 0.9375rem;
+    font-weight: 550;
+    white-space: nowrap;
+    color: var(--text);
+    transition: max-width 220ms ease;
+  }
+
+  @media (hover: hover) and (min-width: 768px) {
+    .float-btn:hover,
+    .float-btn:focus-visible {
+      padding-right: 1.125rem;
+    }
+
+    .float-btn:hover .float-btn-label,
+    .float-btn:focus-visible .float-btn-label {
+      max-width: 12rem;
+    }
   }
 
   /* --- Link ------------------------------------------------------------ */
@@ -299,7 +598,7 @@
     background-color: var(--surface-raised);
     border: 1px solid var(--border);
     border-radius: var(--radius-lg);
-    box-shadow: var(--shadow-sm);
+    box-shadow: var(--shadow-sm), var(--card-inset);
     padding: 1.5rem;
     transition:
       transform 180ms ease,
@@ -318,7 +617,7 @@
   button.card:hover,
   .card-interactive:hover {
     transform: translateY(-2px);
-    box-shadow: var(--shadow-lift);
+    box-shadow: var(--shadow-lift), var(--card-inset);
     border-color: var(--border-strong);
   }
 
@@ -511,6 +810,15 @@
 .card:focus-visible {
   box-shadow:
     var(--shadow-lift),
+    var(--card-inset),
+    0 0 0 2px var(--bg),
+    0 0 0 5px var(--focus-ring);
+}
+
+.float-btn:focus-visible {
+  box-shadow:
+    var(--shadow-lift),
+    var(--card-inset),
     0 0 0 2px var(--bg),
     0 0 0 5px var(--focus-ring);
 }

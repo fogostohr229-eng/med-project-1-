@@ -1,10 +1,14 @@
 import { t, type Product } from "../_data/products";
+import { ProductMedia } from "./ProductMedia";
 import { formatPrice, type Locale } from "@/lib/i18n";
 import { getDictionary } from "@/dictionaries";
 
 /**
  * The one product card. The homepage and the products page both render this,
  * so a change to how a product looks happens in a single place.
+ *
+ * The picture sits in ProductMedia, which shows a real photograph when the
+ * product record has one and drawn artwork when it does not.
  */
 export function ProductCard({
   product,
@@ -28,7 +32,9 @@ export function ProductCard({
 
   return (
     <article className="card flex h-full flex-col">
-      <Heading className="text-base">{product.name}</Heading>
+      <ProductMedia product={product} locale={locale} />
+
+      <Heading className="mt-5 text-base">{product.name}</Heading>
 
       <p className="mt-1 text-sm" style={{ color: "var(--text-subtle)" }}>
         {meta}
@@ -40,21 +46,13 @@ export function ProductCard({
 
       <div className="mt-auto flex flex-wrap items-center gap-x-3 gap-y-2 pt-5">
         {product.priceMinor !== undefined ? (
-          <p className="font-semibold">
+          <p className="text-lg font-semibold tracking-tight">
             {formatPrice(product.priceMinor, locale)}
           </p>
         ) : null}
 
         {product.prescriptionRequired ? (
-          <p
-            className="rounded-[var(--radius-sm)] border px-2 py-1 text-xs font-medium"
-            style={{
-              borderColor: "var(--border-strong)",
-              color: "var(--text-muted)",
-            }}
-          >
-            {dict.common.prescriptionRequired}
-          </p>
+          <p className="pill">{dict.common.prescriptionRequired}</p>
         ) : null}
       </div>
     </article>

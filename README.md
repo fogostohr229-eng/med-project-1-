@@ -140,12 +140,72 @@ most common cause of visual drift.
 Primitives: `.container-page`, `.prose-measure`, `.link`, `.link-quiet`,
 `.btn` (+ `.btn-primary` / `.btn-secondary` / `.btn-ghost`), `.card`,
 `.field-shell`, `.field-label`, `.checkbox-target`, `.scroll-x`, `.skip-link`,
-`.notice`.
+`.notice`, `.pill` (+ `.pill-accent`), `.hero-wash`, `.section-band`,
+`.section-y`, `.eyebrow`, `.rule`, `.media-tile`, `.icon-badge`, `.float-btn`.
+
+`/en/style-preview` renders every one of them on a single page, with a table of
+what each is for. Keep it up to date — it is the fastest way to check the system
+has not drifted.
 
 Focus rules sit **outside** every `@layer` on purpose — unlayered styles beat
 layered ones, so the focus ring always wins over a component's own box-shadow.
 Inside `@layer base` it silently lost to `.card`'s shadow, leaving cards with
 no visible focus indicator.
+
+### Two CSS traps already paid for
+
+**`svg { height: auto }` collapses icons inside flex rows.** The base rule that
+stops oversized media overflowing leaves an SVG's height indefinite, and a flex
+item with an indefinite size may shrink to nothing. The category marks were in
+the HTML at 0px wide, with no error anywhere. Fixed by
+`svg[width][height] { height: unset; flex-shrink: 0 }` — scoped by attribute so
+drawings meant to fill their box are untouched.
+
+**`overflow: hidden` clips at the padding edge, not the content edge.** The
+floating buttons hide their label with `max-width: 0`. Any padding on that label
+therefore stayed visible, so the collapsed button read "Me" instead of being a
+circle. The label now carries no padding; the growing space lives on the parent.
+
+## Pictures
+
+There are no photographs on the site. Every picture is original SVG drawn in
+code, which means nothing is downloaded, nothing can be blocked by a content
+policy, no licence applies, and each drawing re-tints itself in dark mode:
+
+- `HeroArt` — the homepage visual. It draws the actual proposition (several
+  ranges converging on one place) rather than decorating the space.
+- `CategoryIcon` — one mark per category. The record is typed against the
+  category keys, so adding a category without drawing its mark fails the build.
+- `ProductMedia` — the tile on a product card. It varies per product from a hash
+  of the slug, **never `Math.random()`**, which would draw one thing on the
+  server and another in the browser and break hydration.
+
+**Adding real photographs:** put the file in `public/`, then fill in the
+product's `image` field (`src`, `alt` in both languages, `width`, `height`).
+`ProductMedia` prefers a real photograph automatically, and `.media-tile` keeps
+the same frame and ratio either way, so the grid cannot reflow when you do it.
+
+Nothing drawn resembles a specific pack, deliberately — a picture of a medicine
+that does not exist would be a claim about a product.
+
+## The floating WhatsApp and Signal buttons
+
+Built, styled and tested. They render **only** once the numbers exist:
+
+```ts
+// src/lib/site-facts.ts
+whatsapp: "31612345678",   // digits only, no plus, no spaces
+signal:   "+31612345678",  // with the plus
+```
+
+Nothing else needs changing. A guessed number sends a customer's message to
+whoever actually owns it, which is why the buttons stay hidden rather than
+shipping with a placeholder.
+
+On a pointer device the label slides out on hover; on a phone there is no hover,
+so it stays a circle and the icon carries it. The icons keep WhatsApp's green and
+Signal's blue (`--brand-whatsapp`, `--brand-signal`) — the only colours on the
+site that are not ours. People scan for the green, not for a button.
 
 ## What on the site is not real
 
@@ -162,6 +222,7 @@ arrives:
   hidden rather than guessed. That is why there is no phone number on the
   contact page and no floating WhatsApp button: a wrong number sends a
   customer's message to a stranger.
+- **Pictures** — drawn in code, not photographed. See "Pictures" above.
 
 ## Outstanding decisions
 

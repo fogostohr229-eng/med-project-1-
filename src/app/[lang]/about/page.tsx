@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { PageHeader } from "../../_components/PageHeader";
+import { CategoryIcon } from "../../_components/CategoryIcon";
 import { isTodo, siteFacts } from "@/lib/site-facts";
 import { catalogueCategories } from "../../_data/catalogue";
 import { getDictionary, fill } from "@/dictionaries";
@@ -62,7 +63,7 @@ export default async function AboutPage({
         lead={dict.about.lead}
       />
 
-      <div className="container-page flex flex-col gap-16 pb-20">
+      <div className="container-page flex flex-col gap-16 pt-10 pb-20 sm:pt-12">
         <section>
           <h2 className="text-2xl">{dict.about.howItWorks}</h2>
 
@@ -95,15 +96,8 @@ export default async function AboutPage({
 
             <ul className="mt-6 flex flex-wrap gap-2">
               {categories.map((key) => (
-                <li
-                  key={key}
-                  className="rounded-[var(--radius)] border px-3.5 py-2 text-sm"
-                  style={{
-                    borderColor: "var(--border)",
-                    backgroundColor: "var(--surface-raised)",
-                    color: "var(--text-muted)",
-                  }}
-                >
+                <li key={key} className="pill">
+                  <CategoryIcon category={key} size={18} />
                   {dict.categories[key]}
                 </li>
               ))}

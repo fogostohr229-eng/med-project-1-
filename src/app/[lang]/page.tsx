@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ProductCard } from "../_components/ProductCard";
 import { ReviewCarousel } from "../_components/ReviewCarousel";
+import { HeroArt } from "../_components/HeroArt";
+import { CategoryIcon } from "../_components/CategoryIcon";
 import {
   catalogue,
   catalogueCategories,
@@ -42,50 +44,73 @@ export default async function Home({
 
   return (
     <>
-      <section className="container-page pt-16 pb-14 sm:pt-24 sm:pb-20">
-        <h1 className="prose-measure">{dict.home.heroTitle}</h1>
+      {/*
+        The hero is a two-column grid on large screens and stacks on small
+        ones. The artwork comes SECOND in the markup on purpose: it is
+        decorative, so a screen reader and a keyboard should reach the headline
+        and the buttons first, whatever the visual order.
+      */}
+      <section className="hero-wash">
+        <div className="container-page grid items-center gap-12 pt-16 pb-16 sm:pt-24 sm:pb-24 lg:grid-cols-[1.15fr_1fr] lg:gap-16">
+          <div>
+            <span className="eyebrow">{dict.home.eyebrow}</span>
 
-        <p
-          className="prose-measure mt-5 text-lg"
-          style={{ color: "var(--text-muted)" }}
-        >
-          {dict.home.heroLead}
-        </p>
+            <h1 className="prose-measure mt-4">{dict.home.heroTitle}</h1>
 
-        <div className="mt-10 flex flex-wrap gap-3">
-          <Link
-            href={localePath(locale, "/products")}
-            className="btn btn-primary"
-          >
-            {dict.home.browseProducts}
-          </Link>
-          <Link
-            href={localePath(locale, "/contact")}
-            className="btn btn-secondary"
-          >
-            {dict.home.askQuestion}
-          </Link>
+            <div className="rule mt-6" />
+
+            <p
+              className="prose-measure mt-6 text-lg"
+              style={{ color: "var(--text-muted)" }}
+            >
+              {dict.home.heroLead}
+            </p>
+
+            <div className="mt-10 flex flex-wrap gap-3">
+              <Link
+                href={localePath(locale, "/products")}
+                className="btn btn-primary"
+              >
+                {dict.home.browseProducts}
+              </Link>
+              <Link
+                href={localePath(locale, "/contact")}
+                className="btn btn-secondary"
+              >
+                {dict.home.askQuestion}
+              </Link>
+            </div>
+
+            <ul className="mt-10 flex flex-wrap gap-2">
+              {dict.home.assurances.map((point) => (
+                <li key={point} className="pill">
+                  {point}
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <div className="mx-auto w-full max-w-md lg:max-w-none">
+            <HeroArt />
+          </div>
         </div>
       </section>
 
       {categories.length > 0 ? (
-        <section
-          className="border-t"
-          style={{
-            borderColor: "var(--border)",
-            backgroundColor: "var(--surface)",
-          }}
-        >
-          <div className="container-page py-14">
+        <section className="section-band">
+          <div className="container-page section-y">
             <h2 className="text-2xl">{dict.home.shopByCategory}</h2>
 
-            <ul className="mt-7 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
+            <ul className="mt-8 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
               {categories.map((key) => (
                 <li key={key}>
                   <Link
                     href={`${localePath(locale, "/products")}#${categorySlug(key)}`}
-                    className="card card-interactive flex min-h-[5.5rem] items-center text-base font-semibold"
+                    className="card card-interactive flex h-full items-center gap-3.5 text-base font-semibold"
                   >
+                    <span className="icon-badge shrink-0">
+                      <CategoryIcon category={key} />
+                    </span>
                     {dict.categories[key]}
                   </Link>
                 </li>
@@ -96,7 +121,7 @@ export default async function Home({
       ) : null}
 
       {featured.length > 0 ? (
-        <section className="container-page py-16">
+        <section className="container-page section-y">
           <div className="flex flex-wrap items-baseline justify-between gap-4">
             <h2 className="text-2xl">{dict.home.popularNow}</h2>
             <Link
@@ -107,7 +132,7 @@ export default async function Home({
             </Link>
           </div>
 
-          <ul className="mt-7 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          <ul className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {featured.map((product) => (
               <li key={product.slug}>
                 <ProductCard product={product} locale={locale} />
