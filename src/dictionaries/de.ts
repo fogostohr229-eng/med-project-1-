@@ -26,6 +26,8 @@ export const de: Dictionary = {
     product: "Produkt",
     products: "Produkte",
     switchLanguage: "Switch to English",
+    openMenu: "Menü öffnen",
+    closeMenu: "Menü schließen",
     themeToDark: "Zur dunklen Ansicht wechseln",
     themeToLight: "Zur hellen Ansicht wechseln",
     manufacturerInfo:
@@ -147,6 +149,60 @@ export const de: Dictionary = {
     },
     whatsapp: "Schreiben Sie uns auf WhatsApp",
     signal: "Schreiben Sie uns auf Signal",
+  },
+
+  product: {
+    breadcrumb: "Navigationspfad",
+    detailsHeading: "Produktangaben",
+    aboutHeading: "Über dieses Produkt",
+    labels: {
+      company: "Hersteller",
+      strength: "Stärke und Form",
+      packSize: "Packungsgröße",
+      category: "Kategorie",
+      prescription: "Rezeptpflicht",
+    },
+    prescriptionYes: "Erforderlich",
+    prescriptionNo: "Nicht erforderlich",
+    prescriptionNotice:
+      "Für diesen Artikel ist ein gültiges Rezept erforderlich. Wir fragen es vor Abschluss der Bestellung ab.",
+    sourceNotice:
+      "Die Produktangaben stammen vom Hersteller und werden unverändert wiedergegeben.",
+    addToEnquiry: "Zur Anfrage hinzufügen",
+    inEnquiry: "In Ihrer Anfrage",
+    removeFromEnquiry: "Aus der Anfrage entfernen",
+    askAbout: "Frage zu diesem Produkt",
+    relatedHeading: "Weitere Artikel aus diesem Bereich",
+    metaDescription:
+      "{name} von {company} – {strength}, {packSize}. Angaben ansehen und zur Anfrage hinzufügen.",
+  },
+
+  enquiry: {
+    title: "Ihre Anfrage",
+    metaDescription:
+      "Prüfen Sie die hinzugefügten Produkte und senden Sie sie uns als eine gesammelte Anfrage.",
+    eyebrow: "Anfrage",
+    lead: "Alles, was Sie hinzugefügt haben, in einer Liste. Senden Sie sie als eine Nachricht – wir melden uns bei Ihnen.",
+    headerLabel: "Anfrage, {count} Artikel",
+    headerLabelOne: "Anfrage, 1 Artikel",
+    emptyTitle: "Ihre Anfrage ist leer",
+    emptyBody:
+      "Fügen Sie Produkte aus dem Sortiment hinzu – sie sammeln sich hier, damit Sie mehrere Artikel auf einmal anfragen können statt einzeln.",
+    browseProducts: "Produkte ansehen",
+    itemsHeading: "Artikel",
+    remove: "Entfernen",
+    clearAll: "Liste leeren",
+    sendHeading: "Absenden",
+    sendLead:
+      "Damit öffnet sich Ihr eigenes E-Mail-Programm oder WhatsApp mit der bereits ausgeschriebenen Liste. Gesendet wird erst, wenn Sie dort auf Senden drücken.",
+    sendByEmail: "Per E-Mail senden",
+    sendByWhatsApp: "Per WhatsApp senden",
+    subject: "Produktanfrage",
+    messageIntro: "Guten Tag, ich habe eine Frage zu den folgenden Produkten:",
+    noChannel:
+      "Es ist noch keine Kontaktadresse hinterlegt, daher gibt es kein Ziel für den Versand. Sobald eine E-Mail-Adresse oder WhatsApp-Nummer eingetragen ist, funktioniert dieser Bereich.",
+    notAnOrder:
+      "Dies ist eine Anfrage, keine Bestellung. Es wird nichts reserviert, berechnet oder versandt.",
   },
 
   blog: {

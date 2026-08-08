@@ -1,14 +1,21 @@
+import Link from "next/link";
 import { t, type Product } from "../_data/products";
 import { ProductMedia } from "./ProductMedia";
-import { formatPrice, type Locale } from "@/lib/i18n";
+import { formatPrice, localePath, type Locale } from "@/lib/i18n";
 import { getDictionary } from "@/dictionaries";
 
 /**
- * The one product card. The homepage and the products page both render this,
- * so a change to how a product looks happens in a single place.
+ * The one product card. The homepage, the products page and the related row on a
+ * product page all render this, so a change to how a product looks happens in a
+ * single place.
  *
- * The picture sits in ProductMedia, which shows a real photograph when the
- * product record has one and drawn artwork when it does not.
+ * The whole card is one link to the product's own page. Not a card with a "view"
+ * link inside it: a single large target is easier to hit on a phone, and it gives
+ * search engines one clear link per product rather than several competing ones.
+ *
+ * There is deliberately no "add to enquiry" button here. It would be a second
+ * interactive control inside a link, which is invalid HTML and behaves
+ * unpredictably — adding to an enquiry happens on the product's own page.
  */
 export function ProductCard({
   product,
@@ -31,7 +38,10 @@ export function ProductCard({
     .join(" · ");
 
   return (
-    <article className="card flex h-full flex-col">
+    <Link
+      href={localePath(locale, `/products/${product.slug}`)}
+      className="card card-interactive flex h-full flex-col"
+    >
       <ProductMedia product={product} locale={locale} />
 
       <Heading className="mt-5 text-base">{product.name}</Heading>
@@ -55,6 +65,6 @@ export function ProductCard({
           <p className="pill">{dict.common.prescriptionRequired}</p>
         ) : null}
       </div>
-    </article>
+    </Link>
   );
 }

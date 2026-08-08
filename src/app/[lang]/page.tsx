@@ -101,7 +101,14 @@ export default async function Home({
           <div className="container-page section-y">
             <h2 className="text-2xl">{dict.home.shopByCategory}</h2>
 
-            <ul className="mt-8 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
+            {/*
+              One column on a phone, not two. Two columns at 360px leaves about
+              45px for the label once the icon and padding are taken out, and a
+              German category name broke across four lines inside its own tile.
+              A single full-width row fits "Schmerzmittel" comfortably and is an
+              easier tap target besides.
+            */}
+            <ul className="mt-8 grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4 md:grid-cols-3 lg:grid-cols-4">
               {categories.map((key) => (
                 <li key={key}>
                   <Link
@@ -111,7 +118,15 @@ export default async function Home({
                     <span className="icon-badge shrink-0">
                       <CategoryIcon category={key} />
                     </span>
-                    {dict.categories[key]}
+                    {/*
+                      min-w-0 lets this shrink, and hyphens/break-words let a long
+                      German compound split. Without all three, "Schmerzmittel"
+                      is one unbreakable word wider than the tile and it spilled
+                      straight out of the card on a phone.
+                    */}
+                    <span className="min-w-0 hyphens-auto break-words">
+                      {dict.categories[key]}
+                    </span>
                   </Link>
                 </li>
               ))}

@@ -83,7 +83,13 @@ export function LanguagePrompt({ locale }: { locale: Locale }) {
     <div
       role="dialog"
       aria-label="Choose a language"
-      className="fixed bottom-4 left-4 z-40 w-[min(20rem,calc(100vw-2rem))] rounded-[var(--radius-lg)] border p-4 sm:bottom-6 sm:left-6"
+      /*
+       * A full-width sheet at the bottom on a phone, a small card bottom-left on
+       * anything wider. Floating a 20rem card in the middle-left of a phone
+       * screen covered whichever product card happened to be behind it and read
+       * as a rendering fault rather than a deliberate prompt.
+       */
+      className="fixed bottom-0 left-0 z-40 w-full rounded-t-[var(--radius-lg)] border-t p-4 sm:bottom-6 sm:left-6 sm:w-[20rem] sm:rounded-[var(--radius-lg)] sm:border"
       style={{
         backgroundColor: "var(--surface-raised)",
         borderColor: "var(--border-strong)",

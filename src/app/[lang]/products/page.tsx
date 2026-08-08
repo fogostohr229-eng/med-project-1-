@@ -3,6 +3,8 @@ import { PageHeader } from "../../_components/PageHeader";
 import { EmptyState } from "../../_components/EmptyState";
 import { ProductCard } from "../../_components/ProductCard";
 import { CategoryIcon } from "../../_components/CategoryIcon";
+import { JsonLd } from "../../_components/JsonLd";
+import { productListSchema } from "@/lib/structured-data";
 import {
   catalogue,
   catalogueCategories,
@@ -49,13 +51,17 @@ export default async function ProductsPage({
 
   return (
     <>
+      {/* The listing as an ordered list of the products it links to, so a search
+          engine can see the catalogue's shape, not just a wall of links. */}
+      {all.length > 0 ? <JsonLd data={productListSchema(all, locale)} /> : null}
+
       <PageHeader
         eyebrow={dict.products.eyebrow}
         title={dict.products.title}
         lead={dict.products.lead}
       />
 
-      <div className="container-page pt-10 pb-20 sm:pt-12">
+      <div className="container-page pt-8 pb-20 sm:pt-12">
         {all.length === 0 ? (
           <EmptyState
             locale={locale}
@@ -92,11 +98,13 @@ export default async function ProductsPage({
                     className="scroll-mt-28"
                   >
                     <div className="flex items-center justify-between gap-4">
-                      <div className="flex items-center gap-3.5">
+                      <div className="flex min-w-0 items-center gap-3.5">
                         <span className="icon-badge shrink-0">
                           <CategoryIcon category={key} />
                         </span>
-                        <h2 className="text-2xl">{dict.categories[key]}</h2>
+                        <h2 className="min-w-0 hyphens-auto break-words text-2xl">
+                          {dict.categories[key]}
+                        </h2>
                       </div>
                       <p
                         className="shrink-0 text-sm"

@@ -21,6 +21,8 @@ export const en = {
     product: "product",
     products: "products",
     switchLanguage: "Auf Deutsch wechseln",
+    openMenu: "Open menu",
+    closeMenu: "Close menu",
     themeToDark: "Switch to dark mode",
     themeToLight: "Switch to light mode",
     manufacturerInfo:
@@ -145,6 +147,67 @@ export const en = {
     },
     whatsapp: "Message us on WhatsApp",
     signal: "Message us on Signal",
+  },
+
+  /** A single product's page. */
+  product: {
+    breadcrumb: "Breadcrumb",
+    detailsHeading: "Product details",
+    aboutHeading: "About this product",
+    labels: {
+      company: "Manufacturer",
+      strength: "Strength and form",
+      packSize: "Pack size",
+      category: "Category",
+      prescription: "Prescription",
+    },
+    prescriptionYes: "Required",
+    prescriptionNo: "Not required",
+    /** Shown on prescription items. States the rule; makes no medical claim. */
+    prescriptionNotice:
+      "This item needs a valid prescription. We will ask for it before an order is completed.",
+    sourceNotice:
+      "Product information is supplied by the manufacturer and reproduced as published.",
+    addToEnquiry: "Add to enquiry",
+    inEnquiry: "In your enquiry",
+    removeFromEnquiry: "Remove from enquiry",
+    askAbout: "Ask about this product",
+    relatedHeading: "Others in this range",
+    /** {name} is replaced at render time. */
+    metaDescription:
+      "{name} from {company} — {strength}, {packSize}. See details and add it to an enquiry.",
+  },
+
+  /** The enquiry list and the page that sends it. */
+  enquiry: {
+    title: "Your enquiry",
+    metaDescription:
+      "Review the products you have added and send them to us as one enquiry.",
+    eyebrow: "Enquiry",
+    lead: "Everything you have added, in one list. Send it as a single message and we will come back to you.",
+    /** {count} is replaced at render time. */
+    headerLabel: "Enquiry, {count} items",
+    headerLabelOne: "Enquiry, 1 item",
+    emptyTitle: "Your enquiry is empty",
+    emptyBody:
+      "Add products from the catalogue and they will collect here, so you can ask about several at once instead of one at a time.",
+    browseProducts: "Browse products",
+    itemsHeading: "Items",
+    remove: "Remove",
+    clearAll: "Clear the list",
+    sendHeading: "Send it",
+    sendLead:
+      "This opens your own email or WhatsApp with the list already written out. Nothing is sent until you press send there.",
+    sendByEmail: "Send by email",
+    sendByWhatsApp: "Send on WhatsApp",
+    subject: "Product enquiry",
+    messageIntro: "Hello, I would like to ask about the following products:",
+    /** Shown while no contact route is configured. */
+    noChannel:
+      "No contact address is set yet, so there is nothing to send to. Add an email address or WhatsApp number and this section starts working.",
+    /** Honest label: this is a demo list, not an order. */
+    notAnOrder:
+      "This is an enquiry, not an order. Nothing is reserved, charged or dispatched.",
   },
 
   blog: {

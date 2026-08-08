@@ -33,6 +33,12 @@ yarn-error.log*
 # env files (can opt-in for committing if needed)
 .env*
 
+# ...but .env.example carries no secrets and MUST ship. It is the only record of
+# which variables a deployment needs — including SITE_INDEXING, the switch that
+# decides whether the site is indexed. Without it, a fresh clone or a new Vercel
+# project has no way to know those variables exist.
+!.env.example
+
 # vercel
 .vercel
 

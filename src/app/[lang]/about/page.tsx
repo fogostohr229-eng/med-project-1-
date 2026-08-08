@@ -63,7 +63,7 @@ export default async function AboutPage({
         lead={dict.about.lead}
       />
 
-      <div className="container-page flex flex-col gap-16 pt-10 pb-20 sm:pt-12">
+      <div className="container-page flex flex-col gap-16 pt-8 pb-20 sm:pt-12">
         <section>
           <h2 className="text-2xl">{dict.about.howItWorks}</h2>
 

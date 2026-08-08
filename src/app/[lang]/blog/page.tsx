@@ -46,7 +46,7 @@ export default async function BlogPage({
         lead={dict.blog.lead}
       />
 
-      <div className="container-page pt-10 pb-20 sm:pt-12">
+      <div className="container-page pt-8 pb-20 sm:pt-12">
         {posts.length === 0 ? (
           <EmptyState
             locale={locale}

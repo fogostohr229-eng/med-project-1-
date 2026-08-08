@@ -188,6 +188,57 @@ the same frame and ratio either way, so the grid cannot reflow when you do it.
 Nothing drawn resembles a specific pack, deliberately — a picture of a medicine
 that does not exist would be a claim about a product.
 
+## Product pages and the enquiry list
+
+Every product has **its own page** at `/[lang]/products/[slug]`, built at compile
+time. That is the point: 18 products are 36 indexable URLs rather than two, each
+with its own title, description, canonical, `hreflang` and structured data.
+`generateStaticParams` reads the catalogue, so a new product gets a page, a
+sitemap entry and a set of links without anyone remembering to add them.
+
+The **enquiry list** replaces a basket. Visitors add products, review them at
+`/[lang]/enquiry`, and send the lot as one message. There is no payment step and
+no server:
+
+- The list holds **slugs**, not copies of products, so a stored item cannot go
+  stale when a price changes.
+- Sending opens the visitor's own email client or WhatsApp with the list already
+  written out. Nothing is transmitted until they press send themselves, which
+  means no backend to break and no fake "thanks, we'll be in touch" screen
+  swallowing an enquiry.
+- With no contact details set, the send section explains that rather than
+  offering a button that goes nowhere.
+
+`/[lang]/enquiry` is `noindex` on purpose — its content is whatever one visitor
+happened to add.
+
+## Structured data
+
+Emitted as JSON-LD by `src/lib/structured-data.ts`. This is what produces rich
+results rather than a bare blue link.
+
+| Page | Data |
+| --- | --- |
+| Every page | `Organization` + `WebSite` (once, from the layout) |
+| Product | `Product` with `Offer`, plus `BreadcrumbList` |
+| Products listing | `ItemList` of everything it links to |
+
+**Two rules keep it honest.** It must describe what is actually on the page, and
+nothing unconfirmed is emitted. `availability` is deliberately absent — we do not
+track stock, and claiming `InStock` for something we cannot confirm is a false
+statement to a search engine. `aggregateRating` likewise: there are no
+per-product reviews, so none is claimed.
+
+## Mobile
+
+Read `SOP.md` §1 before changing any layout. The short version: check 360px and
+390px, in **German as well as English**, and look at the screenshots.
+
+The header is one row at every width. Below `md` the nav links move into a menu
+panel — the previous sideways-scrolling row fitted in English and cut "Kontakt"
+off in German, hiding the contact page on the language most of these visitors
+read.
+
 ## The floating WhatsApp and Signal buttons
 
 Built, styled and tested. They render **only** once the numbers exist:

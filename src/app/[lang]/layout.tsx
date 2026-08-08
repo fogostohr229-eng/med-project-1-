@@ -5,6 +5,8 @@ import { SiteHeader } from "../_components/SiteHeader";
 import { SiteFooter } from "../_components/SiteFooter";
 import { FloatingContact } from "../_components/FloatingContact";
 import { LanguagePrompt } from "../_components/LanguagePrompt";
+import { JsonLd } from "../_components/JsonLd";
+import { organisationSchema } from "@/lib/structured-data";
 import { INDEXING_ENABLED, SITE_URL } from "@/lib/env";
 import { siteFacts } from "@/lib/site-facts";
 import {
@@ -89,6 +91,11 @@ export default async function RootLayout({
         />
       </head>
       <body className="min-h-full flex flex-col">
+        {/* Who runs this site, once for the whole site. Every other page's
+            structured data points at this one organisation by id rather than
+            repeating its own copy. */}
+        <JsonLd data={organisationSchema(locale)} />
+
         <a href="#main" className="skip-link">
           {dict.common.skipToContent}
         </a>

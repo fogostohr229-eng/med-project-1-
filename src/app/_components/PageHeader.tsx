@@ -16,7 +16,7 @@ export function PageHeader({
 }) {
   return (
     <header className="hero-wash">
-      <div className="container-page pt-14 pb-8 sm:pt-20 sm:pb-12">
+      <div className="container-page pt-12 pb-6 sm:pt-20 sm:pb-12">
         {eyebrow ? <span className="eyebrow">{eyebrow}</span> : null}
 
         <h1 className="prose-measure mt-4">{title}</h1>
