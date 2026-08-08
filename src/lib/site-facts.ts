@@ -69,16 +69,24 @@ export const siteFacts: SiteFacts = {
      * WhatsApp number in full international format, digits only, no plus or
      * spaces — e.g. "31612345678". Used to build the wa.me link.
      *
-     * Must be the real number. A wrong one sends customers' messages to a
-     * stranger, so the floating button stays hidden until this is set.
+     * ⚠️ DEMO PLACEHOLDER — REPLACE BEFORE THIS SITE IS SHOWN TO CUSTOMERS.
+     *
+     * 44 7700 900xxx is Ofcom's reserved drama range: those numbers are
+     * permanently unassigned and cannot be issued to anybody. That is the whole
+     * reason this one is here rather than a plausible-looking number — the
+     * button is visible for the demo, and tapping it cannot reach a stranger.
+     * A made-up number that happened to be real would send a customer's message
+     * to whoever owns it.
      */
-    whatsapp: TODO,
+    whatsapp: "447700900123",
 
     /**
      * Signal number in full international format including the plus,
-     * e.g. "+31612345678". Same rule as above.
+     * e.g. "+31612345678".
+     *
+     * ⚠️ DEMO PLACEHOLDER — same reserved range, same rule. Replace it.
      */
-    signal: TODO,
+    signal: "+447700900124",
   },
 
   /** Social profiles. Only add a URL swiss has confirmed exists. */

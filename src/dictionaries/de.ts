@@ -151,7 +151,7 @@ export const de: Dictionary = {
       storedItems: [
         "Ihre Einstellung für helle oder dunkle Ansicht, damit die Seite nicht bei jedem Besuch anders aussieht.",
         "Ob Sie den Hinweis auf die deutsche Fassung weggeklickt haben, damit er nicht erneut erscheint.",
-        "Die Produkte, die Sie zur Anfrage hinzugefügt haben, damit die Liste einen Neuladen übersteht.",
+        "Die Produkte in Ihrem Warenkorb, damit er einen Neuladen übersteht.",
       ],
       thirdPartyHeading: "Andere Unternehmen",
       thirdPartyBody:
@@ -169,9 +169,9 @@ export const de: Dictionary = {
         "Die Bedingungen für die Nutzung dieser Website und das Senden einer Anfrage.",
       eyebrow: "Rechtliches",
       lead: "Wozu die Nutzung dieser Website beide Seiten verpflichtet – und wozu nicht.",
-      enquiryHeading: "Eine Anfrage ist keine Bestellung",
+      enquiryHeading: "Hier wird keine Zahlung entgegengenommen",
       enquiryBody:
-        "Produkte zur Anfrageliste hinzuzufügen und diese zu senden, ist eine Bitte um Informationen. Es wird nichts reserviert, nichts berechnet und kein Vertrag geschlossen. Auf eine Anfrage hin wird nichts versandt.",
+        "Auf dieser Website wird keine Zahlung entgegengenommen. Das Senden Ihres Warenkorbs ist eine Bestellanfrage; sie reserviert nichts, berechnet nichts und begründet für sich genommen keinen Vertrag. Eine Bestellung kommt erst zustande, wenn wir Verfügbarkeit, Preis und Lieferung direkt mit Ihnen bestätigt haben.",
       productHeading: "Produktangaben",
       productBody:
         "Die Produktangaben stammen von den Herstellern und werden unverändert wiedergegeben. Sie sind keine medizinische Beratung und ersetzen weder Apotheker noch Arzt. Lesen Sie stets die Packung und die beiliegende Gebrauchsinformation.",
@@ -264,41 +264,43 @@ export const de: Dictionary = {
       "Für diesen Artikel ist ein gültiges Rezept erforderlich. Wir fragen es vor Abschluss der Bestellung ab.",
     sourceNotice:
       "Die Produktangaben stammen vom Hersteller und werden unverändert wiedergegeben.",
-    addToEnquiry: "Zur Anfrage hinzufügen",
-    inEnquiry: "In Ihrer Anfrage",
-    removeFromEnquiry: "Aus der Anfrage entfernen",
+    addToCart: "In den Warenkorb",
+    buyNow: "Jetzt kaufen",
+    inCart: "Im Warenkorb",
+    removeFromCart: "Aus dem Warenkorb entfernen",
     askAbout: "Frage zu diesem Produkt",
     relatedHeading: "Weitere Artikel aus diesem Bereich",
     metaDescription:
       "{name} von {company} – {strength}, {packSize}. Angaben ansehen und zur Anfrage hinzufügen.",
   },
 
-  enquiry: {
-    title: "Ihre Anfrage",
+  cart: {
+    title: "Ihr Warenkorb",
     metaDescription:
       "Prüfen Sie die hinzugefügten Produkte und senden Sie sie uns als eine gesammelte Anfrage.",
-    eyebrow: "Anfrage",
-    lead: "Alles, was Sie hinzugefügt haben, in einer Liste. Senden Sie sie als eine Nachricht – wir melden uns bei Ihnen.",
-    headerLabel: "Anfrage, {count} Artikel",
-    headerLabelOne: "Anfrage, 1 Artikel",
-    emptyTitle: "Ihre Anfrage ist leer",
+    eyebrow: "Warenkorb",
+    lead: "Alles, was Sie hinzugefügt haben, an einem Ort. Senden Sie ihn ab – wir melden uns mit Verfügbarkeit und den nächsten Schritten.",
+    headerLabel: "Warenkorb, {count} Artikel",
+    headerLabelEmpty: "Warenkorb, leer",
+    headerLabelOne: "Warenkorb, 1 Artikel",
+    emptyTitle: "Ihr Warenkorb ist leer",
     emptyBody:
-      "Fügen Sie Produkte aus dem Sortiment hinzu – sie sammeln sich hier, damit Sie mehrere Artikel auf einmal anfragen können statt einzeln.",
+      "Fügen Sie Produkte aus dem Sortiment hinzu – sie sammeln sich hier, damit Sie mehrere Artikel auf einmal senden können statt einzeln.",
     browseProducts: "Produkte ansehen",
     itemsHeading: "Artikel",
     remove: "Entfernen",
     clearAll: "Liste leeren",
-    sendHeading: "Absenden",
+    sendHeading: "Zur Kasse",
     sendLead:
-      "Damit öffnet sich Ihr eigenes E-Mail-Programm oder WhatsApp mit der bereits ausgeschriebenen Liste. Gesendet wird erst, wenn Sie dort auf Senden drücken.",
-    sendByEmail: "Per E-Mail senden",
-    sendByWhatsApp: "Per WhatsApp senden",
+      "Auf dieser Website wird keine Zahlung entgegengenommen. Über die Schaltflächen unten öffnet sich Ihr eigenes E-Mail-Programm oder WhatsApp mit dem bereits ausgeschriebenen Warenkorb. Gesendet wird erst, wenn Sie dort auf Senden drücken.",
+    sendByEmail: "Warenkorb per E-Mail senden",
+    sendByWhatsApp: "Warenkorb per WhatsApp senden",
     subject: "Produktanfrage",
-    messageIntro: "Guten Tag, ich habe eine Frage zu den folgenden Produkten:",
+    messageIntro: "Guten Tag, ich möchte die folgenden Produkte bestellen:",
     noChannel:
       "Es ist noch keine Kontaktadresse hinterlegt, daher gibt es kein Ziel für den Versand. Sobald eine E-Mail-Adresse oder WhatsApp-Nummer eingetragen ist, funktioniert dieser Bereich.",
     notAnOrder:
-      "Dies ist eine Anfrage, keine Bestellung. Es wird nichts reserviert, berechnet oder versandt.",
+      "Das Senden Ihres Warenkorbs ist eine Anfrage und noch keine abgeschlossene Bestellung. Es wird nichts reserviert, berechnet oder versandt, bevor wir es mit Ihnen bestätigt haben.",
   },
 
   blog: {

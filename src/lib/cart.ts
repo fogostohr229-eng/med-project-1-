@@ -1,5 +1,5 @@
 /**
- * The enquiry list.
+ * The cart.
  *
  * It holds product slugs, not whole products. A slug is stable; a copy of a
  * product record would go stale the moment a price or pack size changed, and a
@@ -12,7 +12,7 @@
  * second time for nothing, and this project's lint rules reject it.
  */
 
-export const ENQUIRY_KEY = "enquiry-slugs";
+export const CART_KEY = "cart-slugs";
 
 /** A frozen empty list, returned on the server and whenever storage is unusable. */
 const EMPTY: readonly string[] = Object.freeze([]);
@@ -45,7 +45,7 @@ function parse(raw: string | null): readonly string[] {
 
 function readRaw(): string | null {
   try {
-    return window.localStorage.getItem(ENQUIRY_KEY);
+    return window.localStorage.getItem(CART_KEY);
   } catch {
     // Private browsing can throw. An empty list is the safe reading.
     return null;
@@ -56,7 +56,7 @@ function emit() {
   for (const listener of listeners) listener();
 }
 
-export function subscribeEnquiry(listener: () => void) {
+export function subscribeCart(listener: () => void) {
   listeners.add(listener);
   // Keeps every open tab in step.
   window.addEventListener("storage", listener);
@@ -66,7 +66,7 @@ export function subscribeEnquiry(listener: () => void) {
   };
 }
 
-export function getEnquirySnapshot(): readonly string[] {
+export function getCartSnapshot(): readonly string[] {
   const raw = readRaw();
   if (raw !== cachedRaw) {
     cachedRaw = raw;
@@ -80,13 +80,13 @@ export function getEnquirySnapshot(): readonly string[] {
  * one. React uses this for hydration too, which is why the count in the header
  * appears a moment after the page rather than flickering from a wrong number.
  */
-export function getEnquiryServerSnapshot(): readonly string[] {
+export function getCartServerSnapshot(): readonly string[] {
   return EMPTY;
 }
 
 function write(slugs: readonly string[]) {
   try {
-    window.localStorage.setItem(ENQUIRY_KEY, JSON.stringify(slugs));
+    window.localStorage.setItem(CART_KEY, JSON.stringify(slugs));
   } catch {
     // Private browsing — the list simply will not persist. The in-memory cache
     // below still updates, so the current page stays consistent.
@@ -97,18 +97,18 @@ function write(slugs: readonly string[]) {
   emit();
 }
 
-export function addToEnquiry(slug: string) {
-  const current = getEnquirySnapshot();
+export function addToCart(slug: string) {
+  const current = getCartSnapshot();
   if (current.includes(slug)) return;
   write([...current, slug]);
 }
 
-export function removeFromEnquiry(slug: string) {
-  const current = getEnquirySnapshot();
+export function removeFromCart(slug: string) {
+  const current = getCartSnapshot();
   if (!current.includes(slug)) return;
   write(current.filter((s) => s !== slug));
 }
 
-export function clearEnquiry() {
+export function clearCart() {
   write([]);
 }

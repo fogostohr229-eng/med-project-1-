@@ -22,26 +22,42 @@ export function SiteFooter({ locale }: { locale: Locale }) {
       style={{ borderColor: "var(--border)", backgroundColor: "var(--surface)" }}
     >
       <div className="container-page py-10">
-        <nav aria-label={dict.common.footerNav} className="mb-6">
-          <NavLinks locale={locale} variant="footer" />
-        </nav>
+        {/*
+          Page links and legal links share ONE row and wrap together, so the
+          footer reads as a single line of links rather than two stacked rows
+          with a gap between them.
 
-        {/* Legal links sit apart from the main navigation: the main nav is for
-            what a visitor came to do, but a regulator and a search engine both
-            expect these reachable from every page. */}
-        <ul className="mb-6 flex flex-wrap items-center gap-x-5 gap-y-1">
-          {legalNavigation(dict).map((item) => (
-            <li key={item.href}>
-              <Link
-                href={localePath(locale, item.href)}
-                className="link-quiet inline-flex items-center text-sm"
-                style={{ minHeight: "2.75rem" }}
-              >
-                {item.label}
-              </Link>
-            </li>
-          ))}
-        </ul>
+          They stay two separate lists underneath: the main nav is what a
+          visitor came to do, while a regulator and a search engine expect the
+          legal pages reachable from every page. The separator carries
+          aria-hidden so that distinction is not announced as a stray character.
+        */}
+        <nav
+          aria-label={dict.common.footerNav}
+          className="mb-6 flex flex-wrap items-center gap-x-5 gap-y-0"
+        >
+          <NavLinks locale={locale} variant="footer" />
+
+          <span
+            aria-hidden="true"
+            className="hidden h-4 w-px sm:block"
+            style={{ backgroundColor: "var(--border-strong)" }}
+          />
+
+          <ul className="flex flex-wrap items-center gap-x-5 gap-y-0">
+            {legalNavigation(dict).map((item) => (
+              <li key={item.href}>
+                <Link
+                  href={localePath(locale, item.href)}
+                  className="link-quiet inline-flex items-center text-sm"
+                  style={{ minHeight: "2.75rem" }}
+                >
+                  {item.label}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </nav>
 
         <div
           className="flex flex-col gap-3 border-t pt-6 sm:flex-row sm:items-center sm:justify-between"

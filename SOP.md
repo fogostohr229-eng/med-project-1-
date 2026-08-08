@@ -62,6 +62,11 @@ line reads as clean design; a wrong one does real damage.
 **Applies to:** contact details, company numbers, prices, medical claims, product
 information, delivery promises.
 
+**When a demo needs a visible phone number**, use a reserved fictional range
+rather than hiding the feature or inventing a number. Ofcom's drama range,
+`+44 7700 900000`–`900999`, is permanently unassigned and can never reach a real
+person. Mark it `DEMO PLACEHOLDER` in the code and list it as outstanding.
+
 ## 3. Placeholder content is allowed, but it must be structurally temporary
 
 **Rule.** Invented content lives in its own file and is used **only** while the
@@ -293,6 +298,10 @@ Kept so nothing has to be repeated. Newest last.
 | 2026-08-08 | Must be mobile friendly, no alignment issues, verified before saying done | §1 |
 | 2026-08-08 | Record every instruction as a reusable SOP | this file |
 | 2026-08-08 | Build search/filter, an FAQ page and legal pages | §13, §14 |
+| 2026-08-08 | Basket always visible in the header | Built |
+| 2026-08-08 | WhatsApp and Signal buttons must be visible | §2 — reserved demo numbers |
+| 2026-08-08 | "Add to cart" and "Buy now" on every product card | Built |
+| 2026-08-08 | Footer links on one line | Built |
 
 ## Communication
 

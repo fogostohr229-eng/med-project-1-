@@ -5,7 +5,7 @@ import { Breadcrumbs, type Crumb } from "../../../_components/Breadcrumbs";
 import { ProductMedia } from "../../../_components/ProductMedia";
 import { ProductCard } from "../../../_components/ProductCard";
 import { CategoryIcon } from "../../../_components/CategoryIcon";
-import { EnquiryButton } from "../../../_components/EnquiryButton";
+import { CartButton } from "../../../_components/CartButton";
 import { JsonLd } from "../../../_components/JsonLd";
 import { catalogue, productBySlug, relatedProducts } from "../../../_data/catalogue";
 import { t } from "../../../_data/products";
@@ -155,11 +155,11 @@ export default async function ProductPage({
                 </p>
               ) : null}
 
-              <div className="mt-7 flex flex-wrap gap-3">
-                <EnquiryButton slug={product.slug} locale={locale} />
+              <div className="mt-7 flex flex-col gap-3">
+                <CartButton slug={product.slug} locale={locale} />
                 <Link
                   href={localePath(locale, "/contact")}
-                  className="btn btn-secondary"
+                  className="link text-sm font-medium"
                 >
                   {dict.product.askAbout}
                 </Link>

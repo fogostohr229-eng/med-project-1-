@@ -3,12 +3,12 @@
 import Link from "next/link";
 import { useSyncExternalStore } from "react";
 import {
-  clearEnquiry,
-  getEnquirySnapshot,
-  getEnquiryServerSnapshot,
-  removeFromEnquiry,
-  subscribeEnquiry,
-} from "@/lib/enquiry";
+  clearCart,
+  getCartSnapshot,
+  getCartServerSnapshot,
+  removeFromCart,
+  subscribeCart,
+} from "@/lib/cart";
 import { EmptyState } from "./EmptyState";
 import { CategoryIcon } from "./CategoryIcon";
 import { t, type Product } from "../_data/products";
@@ -16,7 +16,7 @@ import { getDictionary } from "@/dictionaries";
 import { formatPrice, localePath, type Locale } from "@/lib/i18n";
 
 /**
- * The enquiry list, and the two ways to send it.
+ * The cart, and the two ways to send it.
  *
  * The whole catalogue is passed in from the server rather than imported here, so
  * this component holds no data of its own — it only resolves the slugs the
@@ -28,10 +28,10 @@ import { formatPrice, localePath, type Locale } from "@/lib/i18n";
  * or WhatsApp with the list already written out, which means:
  *   - there is no backend to break, and none to secure,
  *   - nothing is transmitted until the visitor presses send themselves,
- *   - and no form can silently swallow an enquiry, which is what a fake
+ *   - and no form can silently swallow an order request, which is what a fake
  *     "thanks, we'll be in touch" screen does.
  */
-export function EnquiryList({
+export function CartList({
   catalogue,
   locale,
   email,
@@ -44,9 +44,9 @@ export function EnquiryList({
   whatsapp?: string;
 }) {
   const slugs = useSyncExternalStore(
-    subscribeEnquiry,
-    getEnquirySnapshot,
-    getEnquiryServerSnapshot,
+    subscribeCart,
+    getCartSnapshot,
+    getCartServerSnapshot,
   );
   const dict = getDictionary(locale);
 
@@ -59,15 +59,15 @@ export function EnquiryList({
       <>
         <EmptyState
           locale={locale}
-          title={dict.enquiry.emptyTitle}
-          body={dict.enquiry.emptyBody}
+          title={dict.cart.emptyTitle}
+          body={dict.cart.emptyBody}
         />
         <div className="mt-8">
           <Link
             href={localePath(locale, "/products")}
             className="btn btn-primary"
           >
-            {dict.enquiry.browseProducts}
+            {dict.cart.browseProducts}
           </Link>
         </div>
       </>
@@ -84,10 +84,10 @@ export function EnquiryList({
     ].filter(Boolean);
     return `• ${parts.join(" · ")}`;
   });
-  const body = `${dict.enquiry.messageIntro}\n\n${lines.join("\n")}`;
+  const body = `${dict.cart.messageIntro}\n\n${lines.join("\n")}`;
 
   const mailHref = email
-    ? `mailto:${email}?subject=${encodeURIComponent(dict.enquiry.subject)}&body=${encodeURIComponent(body)}`
+    ? `mailto:${email}?subject=${encodeURIComponent(dict.cart.subject)}&body=${encodeURIComponent(body)}`
     : undefined;
   const waHref = whatsapp
     ? `https://wa.me/${whatsapp.replace(/\D/g, "")}?text=${encodeURIComponent(body)}`
@@ -97,13 +97,13 @@ export function EnquiryList({
     <div className="grid gap-12 lg:grid-cols-[1.4fr_1fr] lg:gap-16">
       <section>
         <div className="flex flex-wrap items-center justify-between gap-4">
-          <h2 className="text-2xl">{dict.enquiry.itemsHeading}</h2>
+          <h2 className="text-2xl">{dict.cart.itemsHeading}</h2>
           <button
             type="button"
-            onClick={clearEnquiry}
+            onClick={clearCart}
             className="btn btn-ghost"
           >
-            {dict.enquiry.clearAll}
+            {dict.cart.clearAll}
           </button>
         </div>
 
@@ -152,10 +152,10 @@ export function EnquiryList({
                   ) : null}
                   <button
                     type="button"
-                    onClick={() => removeFromEnquiry(item.slug)}
+                    onClick={() => removeFromCart(item.slug)}
                     className="link-quiet text-sm"
                   >
-                    {dict.enquiry.remove}
+                    {dict.cart.remove}
                   </button>
                 </div>
               </div>
@@ -165,17 +165,17 @@ export function EnquiryList({
       </section>
 
       <section>
-        <h2 className="text-2xl">{dict.enquiry.sendHeading}</h2>
+        <h2 className="text-2xl">{dict.cart.sendHeading}</h2>
 
         {mailHref || waHref ? (
           <>
             <p className="mt-3 text-sm" style={{ color: "var(--text-muted)" }}>
-              {dict.enquiry.sendLead}
+              {dict.cart.sendLead}
             </p>
             <div className="mt-6 flex flex-col gap-3">
               {mailHref ? (
                 <a href={mailHref} className="btn btn-primary">
-                  {dict.enquiry.sendByEmail}
+                  {dict.cart.sendByEmail}
                 </a>
               ) : null}
               {waHref ? (
@@ -185,17 +185,17 @@ export function EnquiryList({
                   rel="noopener noreferrer"
                   className="btn btn-secondary"
                 >
-                  {dict.enquiry.sendByWhatsApp}
+                  {dict.cart.sendByWhatsApp}
                 </a>
               ) : null}
             </div>
           </>
         ) : (
-          <p className="notice mt-4">{dict.enquiry.noChannel}</p>
+          <p className="notice mt-4">{dict.cart.noChannel}</p>
         )}
 
         <p className="mt-6 text-sm" style={{ color: "var(--text-subtle)" }}>
-          {dict.enquiry.notAnOrder}
+          {dict.cart.notAnOrder}
         </p>
       </section>
     </div>

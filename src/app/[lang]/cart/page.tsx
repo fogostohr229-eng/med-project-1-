@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { PageHeader } from "../../_components/PageHeader";
-import { EnquiryList } from "../../_components/EnquiryList";
+import { CartList } from "../../_components/CartList";
 import { catalogue } from "../../_data/catalogue";
 import { isTodo, siteFacts } from "@/lib/site-facts";
 import { getDictionary } from "@/dictionaries";
@@ -20,13 +20,13 @@ export async function generateMetadata({
   const dict = getDictionary(locale);
 
   return {
-    title: dict.enquiry.title,
-    description: dict.enquiry.metaDescription,
+    title: dict.cart.title,
+    description: dict.cart.metaDescription,
     alternates: {
-      canonical: `/${locale}/enquiry`,
+      canonical: `/${locale}/cart`,
       languages: {
-        ...Object.fromEntries(locales.map((l) => [l, `/${l}/enquiry`])),
-        "x-default": `/${defaultLocale}/enquiry`,
+        ...Object.fromEntries(locales.map((l) => [l, `/${l}/cart`])),
+        "x-default": `/${defaultLocale}/cart`,
       },
     },
     // A page whose content is whatever this one visitor happened to add has
@@ -35,7 +35,7 @@ export async function generateMetadata({
   };
 }
 
-export default async function EnquiryPage({
+export default async function CartPage({
   params,
 }: {
   params: Promise<{ lang: string }>;
@@ -56,13 +56,13 @@ export default async function EnquiryPage({
   return (
     <>
       <PageHeader
-        eyebrow={dict.enquiry.eyebrow}
-        title={dict.enquiry.title}
-        lead={dict.enquiry.lead}
+        eyebrow={dict.cart.eyebrow}
+        title={dict.cart.title}
+        lead={dict.cart.lead}
       />
 
       <div className="container-page pt-8 pb-20 sm:pt-12">
-        <EnquiryList
+        <CartList
           catalogue={catalogue()}
           locale={locale}
           email={email}

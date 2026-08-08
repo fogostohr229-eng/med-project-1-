@@ -150,7 +150,7 @@ export const en = {
       storedItems: [
         "Your light or dark preference, so the page does not change appearance every time you open it.",
         "Whether you dismissed the German language prompt, so it stops asking.",
-        "The products you added to an enquiry, so the list survives a reload.",
+        "The products you added to your cart, so it survives a reload.",
       ],
       thirdPartyHeading: "Other companies",
       thirdPartyBody:
@@ -168,9 +168,9 @@ export const en = {
         "The terms that apply to using this website and sending an enquiry.",
       eyebrow: "Legal",
       lead: "What using this site does and does not commit either of us to.",
-      enquiryHeading: "An enquiry is not an order",
+      enquiryHeading: "No payment is taken here",
       enquiryBody:
-        "Adding products to the enquiry list and sending it is a request for information. It reserves nothing, charges nothing and forms no contract. Nothing is dispatched on the basis of an enquiry.",
+        "This site takes no payment. Sending your cart is a request to order; it reserves nothing, charges nothing and forms no contract on its own. An order exists only once we have confirmed availability, price and delivery with you directly.",
       productHeading: "Product information",
       productBody:
         "Product details are supplied by the manufacturer and reproduced as published. They are not medical advice and are no substitute for a pharmacist or a doctor. Always read the packaging and the leaflet supplied with a product.",
@@ -266,9 +266,10 @@ export const en = {
       "This item needs a valid prescription. We will ask for it before an order is completed.",
     sourceNotice:
       "Product information is supplied by the manufacturer and reproduced as published.",
-    addToEnquiry: "Add to enquiry",
-    inEnquiry: "In your enquiry",
-    removeFromEnquiry: "Remove from enquiry",
+    addToCart: "Add to cart",
+    buyNow: "Buy now",
+    inCart: "In your cart",
+    removeFromCart: "Remove from cart",
     askAbout: "Ask about this product",
     relatedHeading: "Others in this range",
     /** {name} is replaced at render time. */
@@ -277,35 +278,36 @@ export const en = {
   },
 
   /** The enquiry list and the page that sends it. */
-  enquiry: {
-    title: "Your enquiry",
+  cart: {
+    title: "Your cart",
     metaDescription:
       "Review the products you have added and send them to us as one enquiry.",
-    eyebrow: "Enquiry",
-    lead: "Everything you have added, in one list. Send it as a single message and we will come back to you.",
+    eyebrow: "Cart",
+    lead: "Everything you have added, in one place. Send it over and we will come back to you with availability and next steps.",
     /** {count} is replaced at render time. */
-    headerLabel: "Enquiry, {count} items",
-    headerLabelOne: "Enquiry, 1 item",
-    emptyTitle: "Your enquiry is empty",
+    headerLabel: "Cart, {count} items",
+    headerLabelEmpty: "Cart, empty",
+    headerLabelOne: "Cart, 1 item",
+    emptyTitle: "Your cart is empty",
     emptyBody:
-      "Add products from the catalogue and they will collect here, so you can ask about several at once instead of one at a time.",
+      "Add products from the catalogue and they will collect here, so you can send us several at once instead of one at a time.",
     browseProducts: "Browse products",
     itemsHeading: "Items",
     remove: "Remove",
     clearAll: "Clear the list",
-    sendHeading: "Send it",
+    sendHeading: "Checkout",
     sendLead:
-      "This opens your own email or WhatsApp with the list already written out. Nothing is sent until you press send there.",
-    sendByEmail: "Send by email",
-    sendByWhatsApp: "Send on WhatsApp",
+      "No payment is taken on this site. Pressing a button below opens your own email or WhatsApp with the cart already written out, and nothing is sent until you press send there.",
+    sendByEmail: "Send cart by email",
+    sendByWhatsApp: "Send cart on WhatsApp",
     subject: "Product enquiry",
-    messageIntro: "Hello, I would like to ask about the following products:",
+    messageIntro: "Hello, I would like to order the following products:",
     /** Shown while no contact route is configured. */
     noChannel:
       "No contact address is set yet, so there is nothing to send to. Add an email address or WhatsApp number and this section starts working.",
     /** Honest label: this is a demo list, not an order. */
     notAnOrder:
-      "This is an enquiry, not an order. Nothing is reserved, charged or dispatched.",
+      "Sending your cart is a request, not a completed order. Nothing is reserved, charged or dispatched until we confirm it with you.",
   },
 
   blog: {

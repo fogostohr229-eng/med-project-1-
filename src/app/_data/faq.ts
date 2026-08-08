@@ -7,7 +7,7 @@ import type { Localized } from "./products";
  * ⚠️ EVERY ANSWER HERE MUST BE TRUE OF THE SITE AS IT ACTUALLY IS.
  *
  * These questions are deliberately about how the site works — the catalogue,
- * the prescription marking, what an enquiry is, what is stored in the browser.
+ * the prescription marking, what sending a cart does, what is stored in the browser.
  * All of that is verifiable by reading the code.
  *
  * There are deliberately NO questions about delivery times, delivery costs,
@@ -57,14 +57,14 @@ export const faqs: FaqItem[] = [
     },
   },
   {
-    id: "what-is-an-enquiry",
+    id: "what-happens-when-i-order",
     question: {
-      en: "What happens when I send an enquiry?",
-      de: "Was passiert, wenn ich eine Anfrage sende?",
+      en: "What happens when I send my cart?",
+      de: "Was passiert, wenn ich meinen Warenkorb sende?",
     },
     answer: {
-      en: "An enquiry is a request for information, not an order. Nothing is reserved, nothing is charged and nothing is dispatched. Pressing send opens your own email app or WhatsApp with the list already written out, so you can see exactly what is being sent and change it before it goes.",
-      de: "Eine Anfrage ist eine Bitte um Informationen, keine Bestellung. Es wird nichts reserviert, nichts berechnet und nichts versandt. Beim Senden öffnet sich Ihr eigenes E-Mail-Programm oder WhatsApp mit der bereits ausgeschriebenen Liste – Sie sehen also genau, was gesendet wird, und können es vorher ändern.",
+      en: "No payment is taken on this site. Pressing send opens your own email app or WhatsApp with your cart already written out, so you can see exactly what is going and change it first. We reply with availability and the next steps — nothing is reserved, charged or dispatched until that is agreed with you.",
+      de: "Auf dieser Website wird keine Zahlung entgegengenommen. Beim Senden öffnet sich Ihr eigenes E-Mail-Programm oder WhatsApp mit Ihrem bereits ausgeschriebenen Warenkorb – Sie sehen also genau, was gesendet wird, und können es vorher ändern. Wir antworten mit Verfügbarkeit und den nächsten Schritten; bis zur Abstimmung mit Ihnen wird nichts reserviert, berechnet oder versandt.",
     },
   },
   {
@@ -74,8 +74,8 @@ export const faqs: FaqItem[] = [
       de: "Brauche ich ein Benutzerkonto?",
     },
     answer: {
-      en: "No. There are no accounts and no sign-in. Your enquiry list is kept in your own browser, which is why it is still there if you reload the page and gone if you clear your browser data.",
-      de: "Nein. Es gibt keine Benutzerkonten und keine Anmeldung. Ihre Anfrageliste wird in Ihrem eigenen Browser gespeichert – deshalb ist sie nach einem Neuladen noch da und verschwunden, wenn Sie Ihre Browserdaten löschen.",
+      en: "No. There are no accounts and no sign-in. Your cart is kept in your own browser, which is why it is still there if you reload the page and gone if you clear your browser data.",
+      de: "Nein. Es gibt keine Benutzerkonten und keine Anmeldung. Ihr Warenkorb wird in Ihrem eigenen Browser gespeichert – deshalb ist sie nach einem Neuladen noch da und verschwunden, wenn Sie Ihre Browserdaten löschen.",
     },
   },
   {
@@ -85,8 +85,8 @@ export const faqs: FaqItem[] = [
       de: "Werde ich getrackt oder werden Cookies gesetzt?",
     },
     answer: {
-      en: "No. There is no analytics, no advertising and no tracking of any kind, and the site sets no cookies. It stores three settings in your browser — light or dark mode, whether you dismissed the German prompt, and your enquiry list — and none of them leaves your device.",
-      de: "Nein. Es gibt keine Analyse-Werkzeuge, keine Werbung und kein Tracking, und die Website setzt keine Cookies. Sie speichert drei Einstellungen in Ihrem Browser – helle oder dunkle Ansicht, ob Sie den Hinweis auf die deutsche Fassung weggeklickt haben, und Ihre Anfrageliste – und keine davon verlässt Ihr Gerät.",
+      en: "No. There is no analytics, no advertising and no tracking of any kind, and the site sets no cookies. It stores three settings in your browser — light or dark mode, whether you dismissed the German prompt, and your cart — and none of them leaves your device.",
+      de: "Nein. Es gibt keine Analyse-Werkzeuge, keine Werbung und kein Tracking, und die Website setzt keine Cookies. Sie speichert drei Einstellungen in Ihrem Browser – helle oder dunkle Ansicht, ob Sie den Hinweis auf die deutsche Fassung weggeklickt haben, und Ihren Warenkorb – und keine davon verlässt Ihr Gerät.",
     },
   },
   {

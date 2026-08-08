@@ -34,7 +34,7 @@ export async function generateMetadata({
  * little: no accounts, no analytics, no advertising, no cookies, self-hosted
  * fonts, and three settings in local storage that never leave the device.
  *
- * Every claim here is checkable against the code — `src/lib/enquiry.ts`,
+ * Every claim here is checkable against the code — `src/lib/cart.ts`,
  * `ThemeToggle`, `LanguagePrompt` and the `next/font` call in the layout. If any
  * of those changes, this page must change with it.
  */

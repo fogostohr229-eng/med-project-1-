@@ -3,7 +3,7 @@ import { siteFacts } from "@/lib/site-facts";
 import { NavLinks } from "./NavLinks";
 import { LanguageSwitch } from "./LanguageSwitch";
 import { ThemeToggle } from "./ThemeToggle";
-import { EnquiryIndicator } from "./EnquiryIndicator";
+import { CartIndicator } from "./CartIndicator";
 import { MobileNav } from "./MobileNav";
 import { getDictionary } from "@/dictionaries";
 import { localePath, type Locale } from "@/lib/i18n";
@@ -52,7 +52,7 @@ export function SiteHeader({ locale }: { locale: Locale }) {
           </nav>
 
           <div className="flex shrink-0 items-center gap-2">
-            <EnquiryIndicator locale={locale} />
+            <CartIndicator locale={locale} />
             <ThemeToggle locale={locale} />
 
             {/* Desktop only: on a phone this sits inside the menu panel. */}

@@ -6,7 +6,7 @@ import { catalogue } from "./_data/catalogue";
 /**
  * Pages that exist in every language.
  *
- * `/style-preview` is excluded because it is internal, and `/enquiry` because it
+ * `/style-preview` is excluded because it is internal, and `/cart` because it
  * shows whatever one visitor happened to add — there is nothing there to index.
  */
 const staticPaths = [
