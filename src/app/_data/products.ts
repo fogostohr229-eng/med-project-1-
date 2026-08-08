@@ -1,68 +1,56 @@
+import type { Locale } from "@/lib/i18n";
+import type { Dictionary } from "@/dictionaries";
+
 /**
  * Product catalogue — content as data, never hardcoded into a page.
- *
- * The site is a marketplace: it lists the products of the medicine companies
- * swiss works with, so a customer can find everything in one place instead of
- * walking to a pharmacy. The companies own the products; the site presents
- * them.
  *
  * ⚠️ NOTHING IN THIS FILE MAY BE INVENTED — especially `usage` and
  * `prescriptionRequired`.
  *
- * A product name is not enough to write what a medicine is for. Indications,
- * strengths and warnings must be copied from the manufacturer's approved
- * source (pack insert, product datasheet, or the company's own published
- * listing) and may be tidied for readability — never originated, paraphrased
- * into a claim, or filled in from general knowledge.
- *
- * `prescriptionRequired` drives what a customer is allowed to order. Getting
- * it wrong on a single item is a safety problem, not a display bug.
+ * Indications, strengths and warnings must be copied from the manufacturer's
+ * approved source and may be tidied for readability — never originated or
+ * filled in from general knowledge. `prescriptionRequired` decides what a
+ * customer is allowed to order, so it must be right for every item.
  */
 
+/** A string that exists in every language the site serves. */
+export type Localized = Record<Locale, string>;
+
+/** Category keys. The display name for each lives in the dictionaries. */
+export type CategoryKey = keyof Dictionary["categories"];
+
 export type Product = {
-  /** URL segment, e.g. "paracetamol-500mg". Lowercase, hyphenated. */
+  /** URL segment, lowercase and hyphenated. */
   slug: string;
 
-  /** Exactly as it appears on the pack. */
+  /** Exactly as it appears on the pack. Brand names are not translated. */
   name: string;
 
   /** The company whose product this is. */
   company: string;
 
-  /**
-   * Strength and form as printed on the pack, e.g. "500 mg tablet".
-   * Never abbreviate or normalise what the pack says.
-   */
-  strength: string;
+  /** Strength and form as printed on the pack, e.g. "500 mg Tablette". */
+  strength: Localized;
 
-  /** Units per pack, e.g. "Strip of 10 tablets". */
-  packSize?: string;
+  /** Units per pack. */
+  packSize?: Localized;
 
-  /** Price in the smallest currency unit (paise) to avoid float errors. */
+  /** Price in cents, to avoid floating-point errors. */
   priceMinor?: number;
 
-  /** ISO 4217 code, e.g. "INR". */
-  currency?: string;
-
-  /**
-   * Whether a valid prescription is required. Must be correct for every item.
-   */
+  /** Whether a valid prescription is required. */
   prescriptionRequired: boolean;
 
-  /**
-   * What the product is for, in the manufacturer's approved wording.
-   * If there is no approved source to hand, leave it out — an empty field is
-   * safe, a guessed one is not.
-   */
-  usage?: string;
+  /** What the product is for, in the manufacturer's approved wording. */
+  usage?: Localized;
 
-  /** Category for filtering, e.g. "Pain relief". Supplied by swiss. */
-  category?: string;
+  /** Category key — resolved to a display name through the dictionary. */
+  category?: CategoryKey;
 
-  /** Product photograph. Real image only — never a mocked-up pack shot. */
+  /** Product photograph. Real image only. */
   image?: {
     src: string;
-    alt: string;
+    alt: Localized;
     width: number;
     height: number;
   };
@@ -73,17 +61,7 @@ export type Product = {
 
 export const products: Product[] = [];
 
-/** Formats a price for display from its minor units. */
-export function formatPrice(priceMinor: number, currency: string): string {
-  return new Intl.NumberFormat("en-IN", {
-    style: "currency",
-    currency,
-  }).format(priceMinor / 100);
-}
-
-/** Distinct categories present in the catalogue, for filtering later. */
-export function categories(): string[] {
-  return [
-    ...new Set(products.flatMap((p) => (p.category ? [p.category] : []))),
-  ].sort();
+/** Picks the right language out of a localized field. */
+export function t(value: Localized | undefined, locale: Locale): string {
+  return value ? value[locale] : "";
 }

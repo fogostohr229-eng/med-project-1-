@@ -6,6 +6,10 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
+export function generateStaticParams() {
+  return [{ lang: "en" }, { lang: "de" }];
+}
+
 const swatches = [
   { token: "--bg", label: "Page background", light: "#FFFFFF", dark: "#0C0A09" },
   { token: "--surface", label: "Surface", light: "#FAFAF9", dark: "#16130F" },

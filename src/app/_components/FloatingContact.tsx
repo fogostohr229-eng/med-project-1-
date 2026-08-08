@@ -1,4 +1,6 @@
 import { isTodo, siteFacts } from "@/lib/site-facts";
+import { getDictionary } from "@/dictionaries";
+import type { Locale } from "@/lib/i18n";
 
 /**
  * Floating WhatsApp and Signal buttons.
@@ -25,7 +27,8 @@ const SignalIcon = () => (
   </svg>
 );
 
-export function FloatingContact() {
+export function FloatingContact({ locale }: { locale: Locale }) {
+  const dict = getDictionary(locale);
   const { whatsapp, signal } = siteFacts.contact;
   const hasWhatsApp = !isTodo(whatsapp);
   const hasSignal = !isTodo(signal);
@@ -56,7 +59,7 @@ export function FloatingContact() {
           style={buttonStyle}
         >
           <WhatsAppIcon />
-          <span className="sr-only">Message us on WhatsApp</span>
+          <span className="sr-only">{dict.contact.whatsapp}</span>
         </a>
       ) : null}
 
@@ -69,7 +72,7 @@ export function FloatingContact() {
           style={buttonStyle}
         >
           <SignalIcon />
-          <span className="sr-only">Message us on Signal</span>
+          <span className="sr-only">{dict.contact.signal}</span>
         </a>
       ) : null}
     </div>

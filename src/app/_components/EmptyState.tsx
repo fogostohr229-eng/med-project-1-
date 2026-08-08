@@ -1,3 +1,6 @@
+import { getDictionary } from "@/dictionaries";
+import type { Locale } from "@/lib/i18n";
+
 /**
  * The one empty state. Empty states are designed, not blank.
  *
@@ -6,14 +9,18 @@
  * invented sample content that someone might mistake for real.
  */
 export function EmptyState({
+  locale,
   title,
   body,
   needed,
 }: {
+  locale: Locale;
   title: string;
   body: string;
   needed?: string[];
 }) {
+  const dict = getDictionary(locale);
+
   return (
     <div
       className="rounded-[var(--radius-lg)] border border-dashed px-6 py-12 text-center sm:px-10 sm:py-16"
@@ -37,7 +44,7 @@ export function EmptyState({
             className="mt-8 mb-3 text-sm font-semibold tracking-wide uppercase"
             style={{ color: "var(--text-subtle)" }}
           >
-            Needed to fill this page
+            {dict.common.neededToFill}
           </p>
           <ul className="mx-auto flex max-w-lg flex-col gap-2 text-left">
             {needed.map((item) => (

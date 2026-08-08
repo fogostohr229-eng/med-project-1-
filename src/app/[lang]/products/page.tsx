@@ -1,0 +1,126 @@
+import type { Metadata } from "next";
+import { PageHeader } from "../../_components/PageHeader";
+import { EmptyState } from "../../_components/EmptyState";
+import { ProductCard } from "../../_components/ProductCard";
+import {
+  catalogue,
+  catalogueCategories,
+  categorySlug,
+  productsInCategory,
+} from "../../_data/catalogue";
+import { getDictionary } from "@/dictionaries";
+import { defaultLocale, isLocale, type Locale } from "@/lib/i18n";
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ lang: string }>;
+}): Promise<Metadata> {
+  const { lang } = await params;
+  const locale: Locale = isLocale(lang) ? lang : defaultLocale;
+  const dict = getDictionary(locale);
+
+  return {
+    title: dict.products.title,
+    description: dict.products.metaDescription,
+    alternates: {
+      canonical: `/${locale}/products`,
+      languages: {
+        de: "/de/products",
+        en: "/en/products",
+        "x-default": `/${defaultLocale}/products`,
+      },
+    },
+  };
+}
+
+export default async function ProductsPage({
+  params,
+}: {
+  params: Promise<{ lang: string }>;
+}) {
+  const { lang } = await params;
+  const locale: Locale = isLocale(lang) ? lang : defaultLocale;
+  const dict = getDictionary(locale);
+
+  const all = catalogue();
+  const categories = catalogueCategories(dict);
+
+  return (
+    <>
+      <PageHeader
+        eyebrow={dict.products.eyebrow}
+        title={dict.products.title}
+        lead={dict.products.lead}
+      />
+
+      <div className="container-page pb-20">
+        {all.length === 0 ? (
+          <EmptyState
+            locale={locale}
+            title={dict.products.emptyTitle}
+            body={dict.products.emptyBody}
+          />
+        ) : (
+          <>
+            {/* Jump links — real anchors to sections further down the page */}
+            <nav aria-label={dict.products.categoriesNav} className="scroll-x -mx-1 pb-2">
+              <ul className="flex gap-2">
+                {categories.map((key) => (
+                  <li key={key}>
+                    <a
+                      href={`#${categorySlug(key)}`}
+                      className="link-quiet inline-flex items-center rounded-[var(--radius)] border px-3.5 text-sm whitespace-nowrap"
+                      style={{
+                        minHeight: "2.75rem",
+                        borderColor: "var(--border)",
+                        backgroundColor: "var(--surface-raised)",
+                      }}
+                    >
+                      {dict.categories[key]}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+
+            <div className="mt-12 flex flex-col gap-14">
+              {categories.map((key) => {
+                const inCategory = productsInCategory(key);
+
+                return (
+                  <section
+                    key={key}
+                    id={categorySlug(key)}
+                    className="scroll-mt-28"
+                  >
+                    <div className="flex items-baseline justify-between gap-4">
+                      <h2 className="text-2xl">{dict.categories[key]}</h2>
+                      <p
+                        className="shrink-0 text-sm"
+                        style={{ color: "var(--text-subtle)" }}
+                      >
+                        {inCategory.length}{" "}
+                        {inCategory.length === 1
+                          ? dict.common.product
+                          : dict.common.products}
+                      </p>
+                    </div>
+
+                    <ul className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+                      {inCategory.map((product) => (
+                        <li key={product.slug}>
+                          <ProductCard product={product} locale={locale} />
+                        </li>
+                      ))}
+                    </ul>
+                  </section>
+                );
+              })}
+            </div>
+          </>
+        )}
+      </div>
+    </>
+  );
+}

@@ -1,4 +1,6 @@
 import { averageRating, displayReviews, type Review } from "../_data/reviews";
+import { getDictionary, fill } from "@/dictionaries";
+import { localeTags, type Locale } from "@/lib/i18n";
 
 /**
  * Continuously scrolling review row.
@@ -12,12 +14,9 @@ import { averageRating, displayReviews, type Review } from "../_data/reviews";
  * becomes an ordinary horizontal scroller.
  */
 
-function Stars({ rating }: { rating: number }) {
+function Stars({ rating, label }: { rating: number; label: string }) {
   return (
-    <p
-      className="flex items-center gap-0.5"
-      aria-label={`Rated ${rating} out of 5`}
-    >
+    <p className="flex items-center gap-0.5" aria-label={label}>
       {Array.from({ length: 5 }, (_, i) => (
         <svg
           key={i}
@@ -36,9 +35,13 @@ function Stars({ rating }: { rating: number }) {
 
 function ReviewCard({
   review,
+  locale,
+  ratedLabel,
   duplicate,
 }: {
   review: Review;
+  locale: Locale;
+  ratedLabel: string;
   duplicate?: boolean;
 }) {
   return (
@@ -47,13 +50,10 @@ function ReviewCard({
       aria-hidden={duplicate ? "true" : undefined}
       inert={duplicate ? true : undefined}
     >
-      <Stars rating={review.rating} />
+      <Stars rating={review.rating} label={ratedLabel} />
 
-      <blockquote
-        className="mt-3 text-sm"
-        style={{ color: "var(--text-muted)" }}
-      >
-        {review.body}
+      <blockquote className="mt-3 text-sm" style={{ color: "var(--text-muted)" }}>
+        {review.body[locale]}
       </blockquote>
 
       <figcaption
@@ -62,10 +62,7 @@ function ReviewCard({
       >
         {review.author}
         {review.location ? (
-          <span
-            className="font-normal"
-            style={{ color: "var(--text-subtle)" }}
-          >
+          <span className="font-normal" style={{ color: "var(--text-subtle)" }}>
             {" · "}
             {review.location}
           </span>
@@ -75,11 +72,16 @@ function ReviewCard({
   );
 }
 
-export function ReviewCarousel() {
+export function ReviewCarousel({ locale }: { locale: Locale }) {
   const list = displayReviews();
   if (list.length === 0) return null;
 
-  const average = averageRating(list);
+  const dict = getDictionary(locale);
+  // Formatted for the locale, so German shows 4,8 rather than 4.8.
+  const average = new Intl.NumberFormat(localeTags[locale], {
+    minimumFractionDigits: 1,
+    maximumFractionDigits: 1,
+  }).format(averageRating(list));
 
   return (
     <section
@@ -92,18 +94,27 @@ export function ReviewCarousel() {
     >
       <div className="container-page">
         <h2 id="reviews-heading" className="text-2xl">
-          What customers say
+          {dict.reviews.heading}
         </h2>
         <p className="mt-2 text-sm" style={{ color: "var(--text-muted)" }}>
-          {average} out of 5, based on {list.length}{" "}
-          {list.length === 1 ? "review" : "reviews"}.
+          {fill(dict.reviews.summary, {
+            rating: average,
+            count: list.length,
+          })}
         </p>
       </div>
 
       <div className="marquee mt-8">
         <div className="marquee-track">
           {list.map((review) => (
-            <ReviewCard key={review.id} review={review} />
+            <ReviewCard
+              key={review.id}
+              review={review}
+              locale={locale}
+              ratedLabel={fill(dict.reviews.ratedLabel, {
+                rating: review.rating,
+              })}
+            />
           ))}
 
           {/* Second pass makes the loop seamless. Every duplicate is a flat
@@ -111,7 +122,15 @@ export function ReviewCarousel() {
               one pass and the -50% shift lands perfectly. Hidden from screen
               readers and from focus so each review is announced only once. */}
           {list.map((review) => (
-            <ReviewCard key={`dup-${review.id}`} review={review} duplicate />
+            <ReviewCard
+              key={`dup-${review.id}`}
+              review={review}
+              locale={locale}
+              ratedLabel={fill(dict.reviews.ratedLabel, {
+                rating: review.rating,
+              })}
+              duplicate
+            />
           ))}
         </div>
       </div>

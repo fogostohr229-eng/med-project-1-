@@ -2,8 +2,10 @@
 
 Next.js 16 (App Router) + TypeScript + Tailwind v4. Deployed to Vercel.
 
-Status: **foundation only.** No product pages exist yet, and the site is
-noindex. See "Outstanding decisions" below.
+Status: **the site is built and works, but its content is still placeholder.**
+Five pages, in English and German, light and dark. The products, the reviews and
+most of the business details are stand-ins. The site is noindex. See
+"Outstanding decisions" below.
 
 ## Running it
 
@@ -13,12 +15,68 @@ This machine has `node` and `corepack` but no `npm`. Use pnpm via corepack:
 export PATH="$HOME/.local/bin:$PATH" && cd /home/swiss/Downloads/website-1-project-med && pnpm run dev
 ```
 
-Then open http://localhost:3000 — and http://localhost:3000/style-preview for
-the design system.
+Then open http://localhost:3000 — it redirects to `/en`. The design system is at
+http://localhost:3000/en/style-preview.
 
 ⚠️ **Never run `pnpm run build` while the dev server is running.** They share
 the `.next` folder and the build corrupts the dev server, after which every
 page 500s. Stop the dev server, build, restart. Delete `.next` if it breaks.
+
+Before committing, run all three — they catch different things:
+
+```bash
+pnpm exec tsc --noEmit   # types
+pnpm run lint            # React and Next rules
+pnpm run build           # the only one that proves the site actually builds
+```
+
+## Languages
+
+English and German, both built at compile time. Nothing is translated in the
+browser, so there is no flash of the wrong language.
+
+Every address carries its language: `/en/products`, `/de/products`. A visitor
+who types a bare address is redirected — `/products` → `/en/products`. That
+redirect lives in **`src/proxy.ts`**.
+
+> `proxy.ts` is Next 16's new name for what used to be `middleware.ts`. It is
+> not a file you invented; see `node_modules/next/dist/docs/01-app/03-api-reference/03-file-conventions/proxy.md`.
+
+**All visible text lives in `src/dictionaries/`, never in a component.**
+`en.ts` defines the shape and `de.ts` is typed against it, so a forgotten
+translation is a build error rather than an English sentence appearing on a
+German page. Adding a word means adding it to both files.
+
+Anything language-dependent — prices, dates, the language names — goes through
+`src/lib/i18n.ts`. German shows `5,49 €`, English shows `€5.49`. Do not write a
+second price formatter; there used to be one fixed to Irish English and it was
+deleted for exactly this reason.
+
+## Light and dark
+
+The visitor's system setting is the starting point. Pressing the toggle stores a
+choice, and a stored choice then outranks the system.
+
+A small script in `src/app/[lang]/layout.tsx` applies the saved theme **before
+the first paint** — without it the page renders in the system theme and then
+snaps to the chosen one on every single navigation.
+
+`ThemeToggle` and `LanguagePrompt` both read browser storage through
+`useSyncExternalStore`. That is deliberate: storage lives outside React, and
+reading it in an effect and then calling `setState` re-renders every page a
+second time for nothing. The project's lint rules reject that pattern.
+
+## The 404 page
+
+`src/app/[lang]/[...rest]/page.tsx` catches any address that matches no real
+page and calls `notFound()`; `src/app/[lang]/[...rest]/not-found.tsx` renders
+the result inside the normal layout, in the visitor's language.
+
+**The not-found file must stay in that folder.** Put it at the top of `[lang]/`
+and it is silently ignored — this app's root layout sits on a dynamic `[lang]`
+segment, so Next handles a root-level 404 through its own internal route and
+shows its bare grey default instead. Both positions were built and tested; only
+this one renders.
 
 ## Indexing is off, and stays off
 
@@ -28,12 +86,16 @@ Search engines are blocked at four independent layers:
 | --- | --- | --- |
 | `robots.txt` | `src/app/robots.ts` | `Disallow: /` for every crawler |
 | Response header | `next.config.ts` | `X-Robots-Tag: noindex, nofollow, noarchive, nosnippet` |
-| Page meta tag | `src/app/layout.tsx` | `<meta name="robots" content="noindex, nofollow, nocache">` |
+| Page meta tag | `src/app/[lang]/layout.tsx` | `<meta name="robots" content="noindex, nofollow, nocache">` |
 | Sitemap | `src/app/sitemap.ts` | Returns an empty sitemap |
 
 All four are driven by one environment variable, `SITE_INDEXING`, defined in
 `src/lib/env.ts`. It **fails closed**: only the exact string `"true"` allows
 indexing, so an unset or mistyped value leaves the site private.
+
+Each page also declares its own canonical URL and points at its translation with
+`hreflang`, so once indexing is on the two languages are treated as one page in
+two languages rather than duplicates competing with each other.
 
 ### To go live in search (only on swiss's explicit say-so)
 
@@ -51,13 +113,18 @@ indexing, so an unset or mistyped value leaves the site private.
 src/
   app/
     _components/     shared components — one header, one footer, never per-page copies
+    _data/           content as data: products, posts, reviews, navigation
     globals.css      ALL design tokens and primitives live here
-    layout.tsx       the single shared layout
     robots.ts        indexing switch
     sitemap.ts       indexing switch
-    style-preview/   the design system, for approval. Unlinked from nav, always noindex
+    [lang]/          every page, once, served in both languages
+      layout.tsx     the single shared layout — this is the root layout
+      [...rest]/     catches unmatched addresses and renders the 404
+      style-preview/ the design system, for approval. Unlinked from nav, always noindex
+  dictionaries/      all visible text, en.ts + de.ts
   lib/
     env.ts           environment switches (fail closed)
+    i18n.ts          locales, price and date formatting, locale-aware paths
     site-facts.ts    single source of truth for every repeated value
 ```
 
@@ -80,15 +147,33 @@ layered ones, so the focus ring always wins over a component's own box-shadow.
 Inside `@layer base` it silently lost to `.card`'s shadow, leaving cards with
 no visible focus indicator.
 
+## What on the site is not real
+
+The site presents as finished so it can be shown to people. Some of what is
+shown is a stand-in, and every stand-in disappears the moment the real thing
+arrives:
+
+- **Products** — `src/app/_data/products.ts` is empty, so the site falls back to
+  the invented catalogue in `placeholder-products.ts`. Add real listings and the
+  placeholders stop being used entirely. The two never mix.
+- **Reviews** — same arrangement in `src/app/_data/reviews.ts`. Showing invented
+  reviews to real customers is illegal in most markets, not merely untidy.
+- **Business details** — anything marked `TODO` in `src/lib/site-facts.ts` is
+  hidden rather than guessed. That is why there is no phone number on the
+  contact page and no floating WhatsApp button: a wrong number sends a
+  customer's message to a stranger.
+
 ## Outstanding decisions
 
 Nothing below is guessed. Each needs swiss's answer before the relevant work
 can start.
 
 - **What the products actually are** — no product copy, spec or claim exists
-- **Which pages are needed**, and the one action a visitor should take
-- **How customers pay** — Stripe Checkout, a hosted store, or an enquiry form
-- Every `TODO` in `src/lib/site-facts.ts` (business name, contact, legal name)
-
-The homepage lists these outstanding facts on screen, so they cannot be
-forgotten or quietly filled in with something plausible.
+- **How customers pay** — Stripe Checkout, a hosted store, or an enquiry form.
+  Until this is answered there is no way to buy anything; the contact page is
+  the only route to a sale.
+- Every `TODO` in `src/lib/site-facts.ts` (real business name, contact details,
+  legal name, registration numbers)
+- **Blog content** — `posts.ts` is empty on purpose. Health content on a site
+  that lists medicines reads as advice whether or not it is labelled as such, so
+  it needs a named author and a reviewer.

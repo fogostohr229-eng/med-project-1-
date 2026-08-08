@@ -1,5 +1,6 @@
-import type { Product } from "../_data/products";
-import { formatPrice } from "@/lib/catalogue";
+import { t, type Product } from "../_data/products";
+import { formatPrice, type Locale } from "@/lib/i18n";
+import { getDictionary } from "@/dictionaries";
 
 /**
  * The one product card. The homepage and the products page both render this,
@@ -7,33 +8,40 @@ import { formatPrice } from "@/lib/catalogue";
  */
 export function ProductCard({
   product,
+  locale,
   headingLevel = "h3",
 }: {
   product: Product;
+  locale: Locale;
   headingLevel?: "h2" | "h3";
 }) {
   const Heading = headingLevel;
+  const dict = getDictionary(locale);
+
+  const meta = [
+    product.company,
+    t(product.strength, locale),
+    t(product.packSize, locale),
+  ]
+    .filter(Boolean)
+    .join(" · ");
 
   return (
     <article className="card flex h-full flex-col">
       <Heading className="text-base">{product.name}</Heading>
 
       <p className="mt-1 text-sm" style={{ color: "var(--text-subtle)" }}>
-        {[product.company, product.strength, product.packSize]
-          .filter(Boolean)
-          .join(" · ")}
+        {meta}
       </p>
 
-      {product.usage ? (
-        <p className="mt-3 text-sm" style={{ color: "var(--text-muted)" }}>
-          {product.usage}
-        </p>
-      ) : null}
+      <p className="mt-3 text-sm" style={{ color: "var(--text-muted)" }}>
+        {t(product.usage, locale) || dict.common.manufacturerInfo}
+      </p>
 
       <div className="mt-auto flex flex-wrap items-center gap-x-3 gap-y-2 pt-5">
         {product.priceMinor !== undefined ? (
           <p className="font-semibold">
-            {formatPrice(product.priceMinor, product.currency)}
+            {formatPrice(product.priceMinor, locale)}
           </p>
         ) : null}
 
@@ -45,7 +53,7 @@ export function ProductCard({
               color: "var(--text-muted)",
             }}
           >
-            Prescription required
+            {dict.common.prescriptionRequired}
           </p>
         ) : null}
       </div>

@@ -1,11 +1,12 @@
 /**
  * Catalogue settings.
  *
- * Currency and locale live here so a price format change is one edit, not a
- * hunt through components.
+ * Currency and price formatting are NOT here — they live in `src/lib/i18n.ts`,
+ * because how a price reads depends on the language the page is in. This file
+ * once carried its own copy fixed to Irish English; it was removed rather than
+ * left lying around, since a second formatter is exactly how German pages end
+ * up quietly showing English prices.
  */
-export const CURRENCY = "EUR";
-export const LOCALE = "en-IE";
 
 /**
  * While `products.ts` is empty the site falls back to the placeholder
@@ -17,14 +18,3 @@ export const LOCALE = "en-IE";
  * off and show the empty state instead.
  */
 export const USE_PLACEHOLDER_CATALOGUE = process.env.CATALOGUE_STRICT !== "true";
-
-/** Formats a price from its minor units (cents). */
-export function formatPrice(
-  priceMinor: number,
-  currency: string = CURRENCY,
-): string {
-  return new Intl.NumberFormat(LOCALE, {
-    style: "currency",
-    currency,
-  }).format(priceMinor / 100);
-}

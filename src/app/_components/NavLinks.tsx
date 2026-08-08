@@ -3,17 +3,27 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { navigation } from "../_data/navigation";
+import { getDictionary } from "@/dictionaries";
+import { localePath, pathWithoutLocale, type Locale } from "@/lib/i18n";
 
 /**
  * The navigation links, shared by the header and the footer.
  *
- * This is the only client component on the site — it needs the current path to
- * mark the active page. The active state is shown with weight and an underline
- * as well as colour, so it does not rely on colour alone, and carries
- * aria-current="page" for screen readers.
+ * Needs the current path to mark the active page, which is why it runs on the
+ * client. The active state is shown with weight and an underline as well as
+ * colour, so it does not rely on colour alone, and carries aria-current="page"
+ * for screen readers.
  */
-export function NavLinks({ variant }: { variant: "header" | "footer" }) {
+export function NavLinks({
+  locale,
+  variant,
+}: {
+  locale: Locale;
+  variant: "header" | "footer";
+}) {
   const pathname = usePathname();
+  const current = pathWithoutLocale(pathname);
+  const items = navigation(getDictionary(locale));
 
   return (
     <ul
@@ -23,14 +33,16 @@ export function NavLinks({ variant }: { variant: "header" | "footer" }) {
           : "flex flex-wrap items-center gap-x-5 gap-y-1"
       }
     >
-      {navigation.map((item) => {
+      {items.map((item) => {
         const isActive =
-          item.href === "/" ? pathname === "/" : pathname.startsWith(item.href);
+          item.href === "/"
+            ? current === "/"
+            : current.startsWith(item.href);
 
         return (
           <li key={item.href}>
             <Link
-              href={item.href}
+              href={localePath(locale, item.href)}
               aria-current={isActive ? "page" : undefined}
               className="link-quiet inline-flex items-center rounded-[var(--radius)] px-2.5 text-[0.9375rem] whitespace-nowrap"
               style={{
