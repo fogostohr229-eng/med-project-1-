@@ -2,15 +2,13 @@ import Link from "next/link";
 import { currentYear, isTodo, siteFacts } from "@/lib/site-facts";
 import { NavLinks } from "./NavLinks";
 import { legalNavigation } from "../_data/navigation";
-import { getDictionary } from "@/dictionaries";
-import { localePath, type Locale } from "@/lib/i18n";
+import { copy } from "@/dictionaries";
 
 /**
  * The one footer for the whole site. Contact details only appear once they are
  * confirmed — an unconfirmed value is left out rather than shown as a gap.
  */
-export function SiteFooter({ locale }: { locale: Locale }) {
-  const dict = getDictionary(locale);
+export function SiteFooter() {
   const legal = isTodo(siteFacts.legalName)
     ? siteFacts.name
     : siteFacts.legalName;
@@ -33,10 +31,10 @@ export function SiteFooter({ locale }: { locale: Locale }) {
           aria-hidden so that distinction is not announced as a stray character.
         */}
         <nav
-          aria-label={dict.common.footerNav}
+          aria-label={copy.common.footerNav}
           className="mb-6 flex flex-wrap items-center gap-x-5 gap-y-0"
         >
-          <NavLinks locale={locale} variant="footer" />
+          <NavLinks variant="footer" />
 
           <span
             aria-hidden="true"
@@ -45,10 +43,10 @@ export function SiteFooter({ locale }: { locale: Locale }) {
           />
 
           <ul className="flex flex-wrap items-center gap-x-5 gap-y-0">
-            {legalNavigation(dict).map((item) => (
+            {legalNavigation().map((item) => (
               <li key={item.href}>
                 <Link
-                  href={localePath(locale, item.href)}
+                  href={item.href}
                   className="link-quiet inline-flex items-center text-sm"
                   style={{ minHeight: "2.75rem" }}
                 >
@@ -64,7 +62,7 @@ export function SiteFooter({ locale }: { locale: Locale }) {
           style={{ borderColor: "var(--border)" }}
         >
           <p className="text-sm" style={{ color: "var(--text-muted)" }}>
-            © {currentYear()} {legal}. {dict.common.allRightsReserved}
+            © {currentYear()} {legal}. {copy.common.allRightsReserved}
           </p>
 
           {!isTodo(email) ? (

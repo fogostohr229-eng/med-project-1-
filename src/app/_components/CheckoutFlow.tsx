@@ -1,0 +1,523 @@
+"use client";
+
+import Link from "next/link";
+import { useState, useSyncExternalStore } from "react";
+import {
+  clearCart,
+  getCartSnapshot,
+  getCartServerSnapshot,
+  subscribeCart,
+} from "@/lib/cart";
+import { EmptyState } from "./EmptyState";
+import { OrderSummary } from "./OrderSummary";
+import type { Product } from "../_data/products";
+import { calculateBasket } from "@/lib/pricing";
+import { formatPrice } from "@/lib/format";
+import { copy, fill } from "@/dictionaries";
+
+/**
+ * Checkout — details, payment method, review.
+ *
+ * ── WHAT THIS DOES AND DOES NOT DO ───────────────────────────────────────────
+ *
+ * It does NOT take payment. There is no payment integration on this site, so
+ * "Place order" submits the order and the customer is told a secure payment
+ * link follows with the confirmation. Every string says that, the terms page
+ * says it, and the summary never shows a delivery charge nobody has set.
+ *
+ * A checkout that displayed card fields and a "Pay now" button would be
+ * pretending to take money it cannot take — which is worse than having no
+ * checkout at all, because the customer believes they have paid.
+ *
+ * ── NO ACCOUNT ───────────────────────────────────────────────────────────────
+ *
+ * Guest only, by design, and said out loud at the top. There is no sign-in
+ * anywhere in this codebase and nothing here creates one. The fields asked for
+ * are the ones needed to deliver an order and confirm it — nothing else.
+ *
+ * ── THREE STEPS, ONE PAGE ────────────────────────────────────────────────────
+ *
+ * Steps are local state rather than routes, so going back never re-fetches and
+ * never loses what was typed. The basket itself stays in localStorage until the
+ * order is actually accepted; clearing it earlier would lose the order if the
+ * submit failed.
+ */
+
+type Step = "details" | "payment" | "review";
+
+type Details = {
+  name: string;
+  email: string;
+  phone: string;
+  address: string;
+  postcode: string;
+  city: string;
+  country: string;
+  notes: string;
+};
+
+const EMPTY_DETAILS: Details = {
+  name: "",
+  email: "",
+  phone: "",
+  address: "",
+  postcode: "",
+  city: "",
+  country: "",
+  notes: "",
+};
+
+const PAYMENT_METHODS = [
+  { key: "ideal", label: copy.payments.ideal },
+  { key: "bancontact", label: copy.payments.bancontact },
+  { key: "card", label: copy.payments.card, note: copy.payments.cardNote },
+  { key: "google-pay", label: copy.payments.googlePay },
+  { key: "crypto", label: copy.payments.crypto, note: copy.payments.cryptoNote },
+] as const;
+
+/** Same conservative check as the stock alert, and for the same reason. */
+function plausibleEmail(value: string): boolean {
+  return /^[^\s@]+@[^\s@.]+(\.[^\s@.]+)+$/.test(value);
+}
+
+export function CheckoutFlow({
+  catalogue,
+  configured,
+}: {
+  catalogue: Product[];
+  /** Read on the server so the notice is in the HTML, not added afterwards. */
+  configured: boolean;
+}) {
+  const entries = useSyncExternalStore(
+    subscribeCart,
+    getCartSnapshot,
+    getCartServerSnapshot,
+  );
+
+  const [step, setStep] = useState<Step>("details");
+  const [details, setDetails] = useState<Details>(EMPTY_DETAILS);
+  const [payment, setPayment] = useState<string>("");
+  const [error, setError] = useState("");
+  const [sending, setSending] = useState(false);
+  const [done, setDone] = useState(false);
+
+  const resolved = entries
+    .map((entry) => {
+      const product = catalogue.find((p) => p.slug === entry.slug);
+      return product ? { product, quantity: entry.quantity } : undefined;
+    })
+    .filter((row): row is { product: Product; quantity: number } => !!row);
+
+  if (done) {
+    return (
+      <div className="card max-w-xl">
+        <h2 className="text-2xl">{copy.checkout.doneHeading}</h2>
+        <p className="mt-3" style={{ color: "var(--text-muted)" }}>
+          {copy.checkout.doneBody}
+        </p>
+        <p className="mt-3 text-sm" style={{ color: "var(--text-subtle)" }}>
+          {copy.checkout.doneReference}
+        </p>
+        <Link href="/products" className="btn btn-primary mt-6">
+          {copy.checkout.doneBrowse}
+        </Link>
+      </div>
+    );
+  }
+
+  if (resolved.length === 0) {
+    return (
+      <>
+        <EmptyState title={copy.cart.emptyTitle} body={copy.cart.emptyBody} />
+        <div className="mt-8">
+          <Link href="/products" className="btn btn-primary">
+            {copy.cart.browseProducts}
+          </Link>
+        </div>
+      </>
+    );
+  }
+
+  const totals = calculateBasket(resolved);
+
+  function set(field: keyof Details, value: string) {
+    setDetails((current) => ({ ...current, [field]: value }));
+  }
+
+  function validateDetails(): string {
+    const required: [keyof Details, string][] = [
+      ["name", copy.checkout.nameLabel],
+      ["email", copy.checkout.emailLabel],
+      ["address", copy.checkout.addressLabel],
+      ["postcode", copy.checkout.postcodeLabel],
+      ["city", copy.checkout.cityLabel],
+      ["country", copy.checkout.countryLabel],
+    ];
+    for (const [field, label] of required) {
+      if (details[field].trim() === "") {
+        return fill(copy.checkout.errorRequired, { field: label.toLowerCase() });
+      }
+    }
+    if (!plausibleEmail(details.email.trim())) return copy.checkout.errorEmail;
+    return "";
+  }
+
+  function goToPayment() {
+    const message = validateDetails();
+    if (message) {
+      setError(message);
+      return;
+    }
+    setError("");
+    setStep("payment");
+  }
+
+  function goToReview() {
+    if (!payment) {
+      setError(copy.checkout.errorPayment);
+      return;
+    }
+    setError("");
+    setStep("review");
+  }
+
+  async function placeOrder() {
+    setSending(true);
+    setError("");
+
+    try {
+      const response = await fetch("/api/order", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          details,
+          payment,
+          lines: totals.lines.map((line) => ({
+            slug: line.product.slug,
+            name: line.product.name,
+            sku: line.product.sku,
+            quantity: line.quantity,
+            freeQuantity: line.freeQuantity,
+            lineTotalMinor: line.lineTotalMinor,
+            prescriptionRequired: line.product.prescriptionRequired,
+          })),
+          subtotalMinor: totals.subtotalMinor,
+          discountMinor: totals.discountMinor,
+          totalMinor: totals.totalMinor,
+          freeDelivery: totals.qualifiesForFreeDelivery,
+        }),
+      });
+
+      const result = (await response.json()) as { ok: boolean };
+      if (!result.ok) {
+        setError(copy.checkout.errorSending);
+        setSending(false);
+        return;
+      }
+
+      // Only now. Clearing before the order is accepted loses it if the
+      // request fails, and the customer has nothing left to retry with.
+      clearCart();
+      setDone(true);
+    } catch {
+      setError(copy.checkout.errorSending);
+      setSending(false);
+    }
+  }
+
+  const fields: [keyof Details, string, string, boolean][] = [
+    ["name", copy.checkout.nameLabel, "name", true],
+    ["email", copy.checkout.emailLabel, "email", true],
+    ["phone", copy.checkout.phoneLabel, "tel", false],
+    ["address", copy.checkout.addressLabel, "street-address", true],
+    ["postcode", copy.checkout.postcodeLabel, "postal-code", true],
+    ["city", copy.checkout.cityLabel, "address-level2", true],
+    ["country", copy.checkout.countryLabel, "country-name", true],
+  ];
+
+  return (
+    <div className="grid gap-12 lg:grid-cols-[1.4fr_1fr] lg:gap-16">
+      <div>
+        {/* Progress. Plain text rather than a decorative bar: it says which of
+            three steps you are on, which is the only thing a progress
+            indicator is for. */}
+        <ol className="flex flex-wrap gap-2" aria-label={copy.checkout.title}>
+          {(
+            [
+              ["details", copy.checkout.steps.details],
+              ["payment", copy.checkout.steps.payment],
+              ["review", copy.checkout.steps.review],
+            ] as const
+          ).map(([key, label], index) => (
+            <li
+              key={key}
+              className={step === key ? "pill pill-accent" : "pill"}
+              aria-current={step === key ? "step" : undefined}
+            >
+              {index + 1}. {label}
+            </li>
+          ))}
+        </ol>
+
+        <div className="card mt-6">
+          <p className="font-semibold">{copy.checkout.noAccount}</p>
+          <p className="mt-2 text-sm" style={{ color: "var(--text-muted)" }}>
+            {copy.checkout.noAccountBody}
+          </p>
+        </div>
+
+        {!configured ? (
+          <p className="notice mt-6">{copy.checkout.notConfigured}</p>
+        ) : null}
+
+        {step === "details" ? (
+          <section className="mt-8">
+            <h2 className="text-2xl">{copy.checkout.detailsHeading}</h2>
+
+            <div className="mt-6 grid gap-5 sm:grid-cols-2">
+              {fields.map(([field, label, autoComplete, required]) => (
+                <div
+                  key={field}
+                  className={field === "address" ? "sm:col-span-2" : undefined}
+                >
+                  <label className="field-label" htmlFor={`co-${field}`}>
+                    {label}
+                  </label>
+                  <div className="field-shell">
+                    <input
+                      id={`co-${field}`}
+                      type={field === "email" ? "email" : "text"}
+                      autoComplete={autoComplete}
+                      required={required}
+                      value={details[field]}
+                      onChange={(e) => set(field, e.target.value)}
+                    />
+                  </div>
+                </div>
+              ))}
+
+              <div className="sm:col-span-2">
+                <label className="field-label" htmlFor="co-notes">
+                  {copy.checkout.notesLabel}
+                </label>
+                <div className="field-shell">
+                  <textarea
+                    id="co-notes"
+                    rows={3}
+                    value={details.notes}
+                    onChange={(e) => set("notes", e.target.value)}
+                  />
+                </div>
+              </div>
+            </div>
+
+            {error ? (
+              <p
+                className="mt-5 text-sm"
+                role="alert"
+                style={{ color: "var(--stock-out)" }}
+              >
+                {error}
+              </p>
+            ) : null}
+
+            <div className="mt-8 flex flex-wrap gap-3">
+              <button
+                type="button"
+                onClick={goToPayment}
+                className="btn btn-primary"
+              >
+                {copy.checkout.continue}
+              </button>
+              <Link href="/cart" className="btn btn-ghost">
+                {copy.checkout.back}
+              </Link>
+            </div>
+          </section>
+        ) : null}
+
+        {step === "payment" ? (
+          <section className="mt-8">
+            <h2 className="text-2xl">{copy.checkout.paymentHeading}</h2>
+            <p
+              className="prose-measure mt-2 text-sm"
+              style={{ color: "var(--text-muted)" }}
+            >
+              {copy.checkout.paymentLead}
+            </p>
+
+            <fieldset className="mt-6">
+              <legend className="sr-only">{copy.checkout.paymentHeading}</legend>
+              <div className="flex flex-col gap-2">
+                {PAYMENT_METHODS.map((method) => (
+                  <label key={method.key} className="card checkbox-target">
+                    <input
+                      type="radio"
+                      name="payment"
+                      value={method.key}
+                      checked={payment === method.key}
+                      onChange={() => setPayment(method.key)}
+                      style={{ accentColor: "var(--accent)" }}
+                    />
+                    <span className="min-w-0">
+                      <span className="font-semibold">{method.label}</span>
+                      {"note" in method && method.note ? (
+                        <span
+                          className="ml-2 text-sm"
+                          style={{ color: "var(--text-subtle)" }}
+                        >
+                          {method.note}
+                        </span>
+                      ) : null}
+                    </span>
+                  </label>
+                ))}
+              </div>
+            </fieldset>
+
+            {error ? (
+              <p
+                className="mt-5 text-sm"
+                role="alert"
+                style={{ color: "var(--stock-out)" }}
+              >
+                {error}
+              </p>
+            ) : null}
+
+            <div className="mt-8 flex flex-wrap gap-3">
+              <button
+                type="button"
+                onClick={goToReview}
+                className="btn btn-primary"
+              >
+                {copy.checkout.continue}
+              </button>
+              <button
+                type="button"
+                onClick={() => setStep("details")}
+                className="btn btn-ghost"
+              >
+                {copy.checkout.back}
+              </button>
+            </div>
+          </section>
+        ) : null}
+
+        {step === "review" ? (
+          <section className="mt-8">
+            <h2 className="text-2xl">{copy.checkout.reviewHeading}</h2>
+
+            <div className="mt-6 grid gap-4 sm:grid-cols-2">
+              <div className="card">
+                <div className="flex items-baseline justify-between gap-3">
+                  <h3 className="text-base">{copy.checkout.reviewDetails}</h3>
+                  <button
+                    type="button"
+                    onClick={() => setStep("details")}
+                    className="link-quiet text-sm"
+                  >
+                    {copy.checkout.edit}
+                  </button>
+                </div>
+                <p
+                  className="mt-3 text-sm"
+                  style={{ color: "var(--text-muted)" }}
+                >
+                  {details.name}
+                  <br />
+                  {details.address}
+                  <br />
+                  {details.postcode} {details.city}
+                  <br />
+                  {details.country}
+                  <br />
+                  {details.email}
+                  {details.phone ? (
+                    <>
+                      <br />
+                      {details.phone}
+                    </>
+                  ) : null}
+                </p>
+              </div>
+
+              <div className="card">
+                <div className="flex items-baseline justify-between gap-3">
+                  <h3 className="text-base">{copy.checkout.reviewPayment}</h3>
+                  <button
+                    type="button"
+                    onClick={() => setStep("payment")}
+                    className="link-quiet text-sm"
+                  >
+                    {copy.checkout.edit}
+                  </button>
+                </div>
+                <p
+                  className="mt-3 text-sm"
+                  style={{ color: "var(--text-muted)" }}
+                >
+                  {PAYMENT_METHODS.find((m) => m.key === payment)?.label}
+                </p>
+              </div>
+            </div>
+
+            <ul className="mt-6 flex flex-col gap-3">
+              {totals.lines.map((line) => (
+                <li
+                  key={line.product.slug}
+                  className="flex items-baseline justify-between gap-4 text-sm"
+                >
+                  <span className="min-w-0">
+                    {line.quantity}× {line.product.name}
+                    {line.freeQuantity > 0 ? (
+                      <span style={{ color: "var(--accent)" }}>
+                        {" "}
+                        +{line.freeQuantity} free
+                      </span>
+                    ) : null}
+                  </span>
+                  <span className="shrink-0 font-medium">
+                    {formatPrice(line.lineTotalMinor)}
+                  </span>
+                </li>
+              ))}
+            </ul>
+
+            {error ? (
+              <p
+                className="mt-5 text-sm"
+                role="alert"
+                style={{ color: "var(--stock-out)" }}
+              >
+                {error}
+              </p>
+            ) : null}
+
+            <div className="mt-8 flex flex-wrap gap-3">
+              <button
+                type="button"
+                onClick={placeOrder}
+                disabled={sending || !configured}
+                className="btn btn-primary"
+              >
+                {sending ? copy.checkout.placing : copy.checkout.placeOrder}
+              </button>
+              <button
+                type="button"
+                onClick={() => setStep("payment")}
+                className="btn btn-ghost"
+              >
+                {copy.checkout.back}
+              </button>
+            </div>
+          </section>
+        ) : null}
+      </div>
+
+      <div className="lg:sticky lg:top-28 lg:self-start">
+        <OrderSummary totals={totals} />
+      </div>
+    </div>
+  );
+}

@@ -60,6 +60,7 @@ export function HeroArt() {
 
       {/* Two dashed orbits, purely to give the composition depth. */}
       <circle
+        className="hero-orbit"
         cx={CENTRE.cx}
         cy={CENTRE.cy}
         r="62"
@@ -69,6 +70,7 @@ export function HeroArt() {
         strokeDasharray="3 7"
       />
       <circle
+        className="hero-orbit hero-orbit-reverse"
         cx={CENTRE.cx}
         cy={CENTRE.cy}
         r="86"
@@ -78,10 +80,15 @@ export function HeroArt() {
         strokeDasharray="2 9"
       />
 
-      {/* The separate ranges. */}
-      {nodes.map((node) => (
+      {/* The separate ranges. They fade up in the order they are listed, which
+          reads as ranges arriving one by one. The delay is derived from the
+          index — a fixed sequence, not a random one, so the server and the
+          browser draw the same thing. */}
+      {nodes.map((node, i) => (
         <circle
           key={`node-${node.cx}-${node.cy}`}
+          className="hero-node"
+          style={{ animationDelay: `${i * 110}ms` }}
           cx={node.cx}
           cy={node.cy}
           r={node.r}
@@ -104,6 +111,7 @@ export function HeroArt() {
       {/* A capsule inside the centre — the one concrete note in the drawing,
           abstract enough that it depicts no particular product. */}
       <g
+        className="hero-capsule"
         transform={`rotate(-38 ${CENTRE.cx} ${CENTRE.cy})`}
         stroke="var(--accent)"
         strokeWidth="1.75"

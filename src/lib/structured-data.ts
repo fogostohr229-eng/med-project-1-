@@ -16,15 +16,15 @@
  */
 
 import type { Product } from "@/app/_data/products";
-import { t } from "@/app/_data/products";
 import { isTodo, siteFacts } from "./site-facts";
+import { stockAvailability } from "./stock";
 import { SITE_URL } from "./env";
-import { CURRENCY, localePath, type Locale } from "./i18n";
+import { CURRENCY, LOCALE_TAG } from "./format";
 import type { Crumb } from "@/app/_components/Breadcrumbs";
 
 /** Absolute URL for an in-site path. Schema.org wants absolute, never relative. */
-function url(locale: Locale, path: string): string {
-  return `${SITE_URL}${localePath(locale, path)}`;
+function url(path: string): string {
+  return `${SITE_URL}${path}`;
 }
 
 /** Drops keys whose value is undefined, so no empty fields reach the output. */
@@ -41,7 +41,7 @@ function compact<T extends Record<string, unknown>>(obj: T): T {
  * the whole site describes one organisation rather than repeating a different
  * copy on every page.
  */
-export function organisationSchema(locale: Locale) {
+export function organisationSchema() {
   const email = siteFacts.contact.email;
   const phone = siteFacts.contact.phone;
   const legalName = siteFacts.legalName;
@@ -72,8 +72,8 @@ export function organisationSchema(locale: Locale) {
         "@type": "WebSite",
         "@id": `${SITE_URL}/#website`,
         name: siteFacts.name,
-        url: url(locale, "/"),
-        inLanguage: locale,
+        url: url("/"),
+        inLanguage: LOCALE_TAG,
         publisher: { "@id": `${SITE_URL}/#organization` },
       },
     ],
@@ -81,7 +81,7 @@ export function organisationSchema(locale: Locale) {
 }
 
 /** The trail, from the same array the visible breadcrumbs are built from. */
-export function breadcrumbSchema(crumbs: Crumb[], locale: Locale) {
+export function breadcrumbSchema(crumbs: Crumb[]) {
   return {
     "@context": "https://schema.org",
     "@type": "BreadcrumbList",
@@ -90,7 +90,7 @@ export function breadcrumbSchema(crumbs: Crumb[], locale: Locale) {
       position: i + 1,
       name: crumb.label,
       // The last crumb is the current page and has no href of its own.
-      item: crumb.href ? url(locale, crumb.href) : undefined,
+      item: crumb.href ? url(crumb.href) : undefined,
     })),
   };
 }
@@ -103,28 +103,40 @@ export function breadcrumbSchema(crumbs: Crumb[], locale: Locale) {
  * engine. Same reasoning for `aggregateRating`: the site has no per-product
  * reviews, so it must not claim any.
  */
-export function productSchema(product: Product, locale: Locale) {
+export function productSchema(product: Product) {
   const offer =
     product.priceMinor !== undefined
-      ? {
+      ? compact({
           "@type": "Offer",
           price: (product.priceMinor / 100).toFixed(2),
           priceCurrency: CURRENCY,
-          url: url(locale, `/products/${product.slug}`),
-        }
+          url: url(`/products/${product.slug}`),
+          // Only when a stock state has actually been reported. An absent
+          // `availability` is read as unknown; a guessed `InStock` is a fact
+          // Google republishes under the client's name.
+          availability: product.stock
+            ? stockAvailability(product.stock)
+            : undefined,
+        })
       : undefined;
 
   return {
     "@context": "https://schema.org",
     "@type": "Product",
-    "@id": `${url(locale, `/products/${product.slug}`)}#product`,
+    "@id": `${url(`/products/${product.slug}`)}#product`,
     name: product.name,
     ...compact({
-      description: t(product.usage, locale) || undefined,
+      // Both candidates are rendered on the page, so this describes what is
+      // actually there. `metaDescription` is deliberately not used: it is
+      // written for the search result and never appears on the page itself.
+      description: product.content?.overview?.[0] ?? product.usage,
+      // The article number is shown in the specification table, so declaring it
+      // describes the page rather than adding to it.
+      sku: product.sku,
       offers: offer,
     }),
     brand: { "@type": "Brand", name: product.company },
-    url: url(locale, `/products/${product.slug}`),
+    url: url(`/products/${product.slug}`),
     // Whether a prescription is needed is a real, checkable property, so it is
     // safe to state — and it is the single most useful thing to state here.
     additionalProperty: {
@@ -159,7 +171,7 @@ export function faqSchema(
 }
 
 /** The catalogue listing, as an ordered list of the products it links to. */
-export function productListSchema(products: Product[], locale: Locale) {
+export function productListSchema(products: Product[]) {
   return {
     "@context": "https://schema.org",
     "@type": "ItemList",
@@ -168,7 +180,7 @@ export function productListSchema(products: Product[], locale: Locale) {
       "@type": "ListItem",
       position: i + 1,
       name: product.name,
-      url: url(locale, `/products/${product.slug}`),
+      url: url(`/products/${product.slug}`),
     })),
   };
 }

@@ -1,7 +1,6 @@
 import Image from "next/image";
 import { CategoryIcon } from "./CategoryIcon";
-import { t, type Product } from "../_data/products";
-import type { Locale } from "@/lib/i18n";
+import type { Product } from "../_data/products";
 
 /**
  * The picture at the top of a product card.
@@ -28,19 +27,26 @@ function hashSlug(slug: string): number {
 
 export function ProductMedia({
   product,
-  locale,
+  variant = "tile",
 }: {
   product: Product;
-  locale: Locale;
+  /**
+   * "tile" keeps the 4:3 frame used above a stacked card. "row" fills the
+   * height of the card beside it instead — a short 4:3 frame next to four
+   * lines of text left a band of empty surface under the picture and made
+   * every card look unfinished.
+   */
+  variant?: "tile" | "row";
 }) {
   const { image, category } = product;
+  const frame = variant === "row" ? "media-tile h-full min-h-[8rem]" : "media-tile aspect-[4/3]";
 
   if (image) {
     return (
-      <div className="media-tile aspect-[4/3]">
+      <div className={frame}>
         <Image
           src={image.src}
-          alt={t(image.alt, locale)}
+          alt={image.alt}
           width={image.width}
           height={image.height}
           className="h-full w-full object-cover"
@@ -57,7 +63,7 @@ export function ProductMedia({
 
   return (
     <div
-      className="media-tile aspect-[4/3]"
+      className={frame}
       style={{
         backgroundImage: `radial-gradient(circle at ${x}% ${y}%, var(--accent-wash-strong), transparent 62%), linear-gradient(to right, var(--grid-line) 1px, transparent 1px), linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px)`,
       }}
@@ -92,10 +98,20 @@ export function ProductMedia({
         </g>
       </svg>
 
+      {/* In a row the mark is drawn straight onto the field at a larger size:
+          the small white badge reads as a button when it is the only object in
+          a tall frame, and a bigger mark fills the space the way the pack
+          photograph it stands in for eventually will. */}
       {category ? (
-        <span className="icon-badge relative">
-          <CategoryIcon category={category} size={24} />
-        </span>
+        variant === "row" ? (
+          <span className="relative" style={{ color: "var(--accent)" }}>
+            <CategoryIcon category={category} size={40} />
+          </span>
+        ) : (
+          <span className="icon-badge relative">
+            <CategoryIcon category={category} size={24} />
+          </span>
+        )
       ) : null}
     </div>
   );

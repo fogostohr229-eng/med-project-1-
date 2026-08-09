@@ -3,12 +3,12 @@
 import Link from "next/link";
 import { useSyncExternalStore } from "react";
 import {
+  cartCount,
   getCartSnapshot,
   getCartServerSnapshot,
   subscribeCart,
 } from "@/lib/cart";
-import { getDictionary, fill } from "@/dictionaries";
-import { localePath, type Locale } from "@/lib/i18n";
+import { copy, fill } from "@/dictionaries";
 
 /**
  * The cart in the header.
@@ -21,27 +21,28 @@ import { localePath, type Locale } from "@/lib/i18n";
  * empty cart, so the badge appears a moment after the page rather than flashing
  * a wrong number and correcting itself.
  */
-export function CartIndicator({ locale }: { locale: Locale }) {
+export function CartIndicator() {
   const list = useSyncExternalStore(
     subscribeCart,
     getCartSnapshot,
     getCartServerSnapshot,
   );
-  const dict = getDictionary(locale);
-  const count = list.length;
+  // Units, not lines: four boxes of one product is a cart of four, which is
+  // also what "buy 4, get 1 free" counts.
+  const count = cartCount(list);
 
   const label =
     count === 0
-      ? dict.cart.headerLabelEmpty
+      ? copy.cart.headerLabelEmpty
       : count === 1
-        ? dict.cart.headerLabelOne
-        : fill(dict.cart.headerLabel, { count });
+        ? copy.cart.headerLabelOne
+        : fill(copy.cart.headerLabel, { count });
 
   const active = count > 0;
 
   return (
     <Link
-      href={localePath(locale, "/cart")}
+      href="/cart"
       aria-label={label}
       title={label}
       className="link-quiet relative inline-flex items-center justify-center rounded-[var(--radius)] border"

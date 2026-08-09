@@ -1,31 +1,27 @@
 import Link from "next/link";
 import { siteFacts } from "@/lib/site-facts";
 import { NavLinks } from "./NavLinks";
-import { LanguageSwitch } from "./LanguageSwitch";
 import { ThemeToggle } from "./ThemeToggle";
 import { CartIndicator } from "./CartIndicator";
 import { MobileNav } from "./MobileNav";
-import { getDictionary } from "@/dictionaries";
-import { localePath, type Locale } from "@/lib/i18n";
+import { copy } from "@/dictionaries";
 
 /**
  * The one header for the whole site.
  *
- * One row at every width. Below `lg` the links move into the menu panel rather
- * than onto a second, sideways-scrolling row: that row fitted in English and cut
- * "Kontakt" off in German, which hid the contact page on exactly the language
- * version most of these visitors read.
+ * One row at every width. Below `md` the links move into the menu panel rather
+ * than onto a second, sideways-scrolling row — a row that scrolls sideways hides
+ * whichever link is last, and last here is Contact.
  *
- * The switch is at `lg`, NOT `md`. Six German nav items need about 600px on
- * their own; with the wordmark and the controls that does not fit a 768px
- * tablet, and "Kontakt" ended up underneath the theme button. Measured, not
- * guessed — see SOP.md §1.
+ * The switch is at `md` (768px). It used to be at `lg`, because six German nav
+ * items plus a language switch would not fit a tablet and "Kontakt" ended up
+ * under the theme button. With the site on one language both of those are gone,
+ * and the six links now fit 768px with room to spare — screenshotted at exactly
+ * 768, not guessed. Re-measure whenever a nav item is added; see SOP.md §1.
  *
  * `relative` matters — the mobile panel anchors to it.
  */
-export function SiteHeader({ locale }: { locale: Locale }) {
-  const dict = getDictionary(locale);
-
+export function SiteHeader() {
   return (
     <header
       className="sticky top-0 z-50 border-b backdrop-blur"
@@ -37,7 +33,7 @@ export function SiteHeader({ locale }: { locale: Locale }) {
       <div className="relative">
         <div className="container-page flex h-16 items-center justify-between gap-3">
           <Link
-            href={localePath(locale, "/")}
+            href="/"
             className="link-quiet shrink-0 text-[1.0625rem] font-semibold tracking-tight"
             style={{ color: "var(--text)" }}
           >
@@ -45,22 +41,16 @@ export function SiteHeader({ locale }: { locale: Locale }) {
           </Link>
 
           <nav
-            aria-label={dict.common.mainNav}
-            className="hidden min-w-0 lg:block"
+            aria-label={copy.common.mainNav}
+            className="hidden min-w-0 md:block"
           >
-            <NavLinks locale={locale} variant="header" />
+            <NavLinks variant="header" />
           </nav>
 
           <div className="flex shrink-0 items-center gap-2">
-            <CartIndicator locale={locale} />
-            <ThemeToggle locale={locale} />
-
-            {/* Desktop only: on a phone this sits inside the menu panel. */}
-            <div className="hidden lg:block">
-              <LanguageSwitch locale={locale} />
-            </div>
-
-            <MobileNav locale={locale} />
+            <CartIndicator />
+            <ThemeToggle />
+            <MobileNav />
           </div>
         </div>
       </div>

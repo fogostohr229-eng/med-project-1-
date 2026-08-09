@@ -1,8 +1,7 @@
 import Link from "next/link";
-import { localePath, type Locale } from "@/lib/i18n";
 
 export type Crumb = {
-  /** Path without the locale prefix. Omitted on the last crumb. */
+  /** In-site path. Omitted on the last crumb, which is the current page. */
   href?: string;
   label: string;
 };
@@ -19,11 +18,9 @@ export type Crumb = {
  */
 export function Breadcrumbs({
   crumbs,
-  locale,
   label,
 }: {
   crumbs: Crumb[];
-  locale: Locale;
   label: string;
 }) {
   return (
@@ -60,7 +57,7 @@ export function Breadcrumbs({
                   {crumb.label}
                 </span>
               ) : (
-                <Link href={localePath(locale, crumb.href)} className="link-quiet">
+                <Link href={crumb.href} className="link-quiet">
                   {crumb.label}
                 </Link>
               )}

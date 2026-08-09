@@ -16,11 +16,15 @@ width. Not reasoned about — looked at.
 
 **Check at:** 360px and 390px wide (phones), 768px (tablet), 1440px (desktop).
 
-**Check in both languages.** German words are longer than English. A row that
-fits in English overflows in German — this is the single most common way these
-sites break.
-
 **Check in both light and dark.**
+
+**Check the longest real string, not the average one.** This rule used to say
+"check in both languages", because German words are longer than English and a
+row that fitted in English overflowed in German. One language per site (§5) has
+removed that particular trap, but not the underlying one: a layout that fits the
+copy you wrote today can still break on the longest product name, the longest
+category, or the longest manufacturer. Find the longest one in the data and look
+at that.
 
 **Why.** These sites are shown to pharma companies to win work. A layout fault
 on a phone is found by the buyer, not by us.
@@ -45,9 +49,36 @@ on a phone is found by the buyer, not by us.
   column below `sm` and step up from there.
 - **Check the breakpoint itself, not just the extremes.** A layout can be fine
   at 390px and fine at 1440px and broken at exactly 768px, which is where the
-  desktop nav switches on. Six German nav items need ~600px on their own; with a
-  wordmark and controls that does not fit a tablet, so this site switches at
-  `lg` (1024px), not `md`. Re-measure whenever a nav item is added.
+  desktop nav switches on. This site switched at `lg` (1024px) while it carried
+  six German nav items plus a language switch; with one language and no switch,
+  the same six links fit 768px with room to spare, so it now switches at `md`.
+  **Re-measure whenever a nav item is added or removed** — the breakpoint is a
+  measurement, not a preference, and it changed the moment the switch went.
+
+### 1a. Measure it, do not only look at it
+
+Looking catches a lot and does not scale. This site is 200 routes, and the
+fault that prompted this rule — a category chip sliced through the middle of a
+word at the right edge of a phone screen — was invisible until somebody
+happened to screenshot that page at that width. It passed types, lint and the
+build without a word.
+
+**`/layout-check` loads every route at 360, 390, 768 and 1440 and reports any
+page whose content is wider than the screen**, naming the elements responsible.
+Run it after adding a page. `?auto=1` starts it without a click, so it can be
+driven from a script.
+
+It works by measuring the pages in same-origin iframes — no dependency, no
+headless browser, nothing shipped to a visitor. It skips anything inside a
+`.scroll-x` box, because that is the sanctioned way to carry something wide.
+
+**It cannot see ugly, only broken.** It replaces none of §12; it removes the
+excuse for the specific fault it measures.
+
+**The chip lesson, which is now the second time this has been learned:** a row
+of pills that scrolls sideways looks like a broken layout, not like an
+invitation to swipe — the last one is always sliced mid-word. Wrap the row.
+§1 already recorded this about the navigation; it applies to every chip row.
 
 ## 2. Never invent a fact
 
@@ -67,6 +98,34 @@ rather than hiding the feature or inventing a number. Ofcom's drama range,
 `+44 7700 900000`–`900999`, is permanently unassigned and can never reach a real
 person. Mark it `DEMO PLACEHOLDER` in the code and list it as outstanding.
 
+### 2a. Regulated credentials are stricter than ordinary facts
+
+A licence number, a pharmacist's registration number, a VAT number or a
+chamber-of-commerce number is not a fact that is merely wrong when it is wrong —
+it is a **false claim to hold a legal status**, made on a site selling medicine.
+Three rules on top of §2:
+
+- **Never make one up, and never make one up "temporarily".** There is no
+  version of a plausible licence number that is safe to have in the repo.
+- **A demo may show them only if every value announces itself as fake.** The
+  pattern is in `site-facts.ts`: `SITE_DEMO_CREDENTIALS` fills them with values
+  reading `DEMO — NOT A REAL LICENCE`, and a permanent, non-dismissible banner
+  sits above the header on every page while it is on. The values are ugly on
+  purpose; if you feel the urge to tidy them, that urge is the hazard.
+- **Fail the build on the dangerous combination.** `SITE_INDEXING` and
+  `SITE_DEMO_CREDENTIALS` both `true` throws at build time. Fake regulatory
+  status must never be reachable by the open web, and one environment typo
+  should not be all that stands between.
+
+**The EU common logo is not artwork and is never drawn in code** — the one
+deliberate exception to §8. It is issued per member state, carries that state's
+flag, and its entire meaning is that clicking it lands you on a government
+register listing *this exact site*. Rendered without a working link to a real
+entry it is a counterfeit trust mark — precisely what illegal pharmacies copy.
+So it renders only when `registerEntryUrl` is real; until then the layout shows
+an empty, honestly-labelled slot at the right size. `registerEntryUrl` stays
+`TODO` even in demo mode: there is no such thing as a fake link to a register.
+
 ## 3. Placeholder content is allowed, but it must be structurally temporary
 
 **Rule.** Invented content lives in its own file and is used **only** while the
@@ -83,6 +142,45 @@ fake content later — it removes itself.
 **Hard limit.** Invented customer reviews must be deleted or labelled before a
 site is opened to the public. Presenting them as genuine is illegal in most
 markets.
+
+### 3a. What may go in a catalogue, and what a rename does not change
+
+A demo catalogue should be as big and as realistic as the real thing. Two parts
+of "realistic" behave completely differently, and keeping them apart is the
+whole rule:
+
+- **Copy the shape.** Pack strings in the wholesaler's own wording
+  (`3 strips × 10 tabs = 30 tabs`), seven-digit article numbers, three
+  availability states, a prescription flag. This is what makes a demo a real
+  scale test — 78 rows exercise the grid, the anchors, the search and the
+  filters in a way 18 never will.
+- **Never copy the identifiers.** A SKU is a product's fingerprint. Two listings
+  with different names and the same SKU are the same item, and anyone holding
+  the source list can map one back to the other in a single lookup. Article
+  numbers are **issued** for a placeholder catalogue, in a range the real list
+  does not use, and the range is stated in the file.
+
+**Renaming a product does not change what it is.** A controlled drug under an
+invented brand name, at the real strength, in the real pack, with a Buy button
+and no prescription check, is still a storefront selling that drug — and an
+invented name over a real article number is specifically what an unlicensed
+pharmacy looks like to anyone assessing one. So the test is not "is the name
+made up", it is:
+
+> Could this site lawfully sell this line, working the way it actually works
+> today?
+
+If not, it does not go in the catalogue — under any name. What goes in instead
+is a line that answers yes, in the same category, at the same scale, so nothing
+is lost from the demo except the liability.
+
+**Prescription-only medicines are a separate bar again.** They may not be
+advertised to the public at all in the EU (Directive 2001/83, Article 88), so a
+public, indexable product page for one is not a licensing gap that a footer line
+closes later — it is the wrong page. Real online pharmacies put them behind a
+login and a verified prescription, and a demo that wants to show prescription
+handling should show *that*, because the verification flow is the hard part and
+the part a buyer is actually judging.
 
 ## 4. Indexing stays off until swiss says otherwise
 
@@ -102,15 +200,28 @@ Google ignores, which is recoverable. The reverse is not.
 
 **Going live is a deliberate act by swiss, never a side effect of a commit.**
 
-## 5. All visible text lives in the dictionaries
+## 5. One language per site, and all of it in one copy file
 
 **Rule.** No user-facing string is written inside a component. Everything goes in
-`src/dictionaries/en.ts`, and `de.ts` is typed against it.
+`src/dictionaries/en.ts`. The locale and currency are set once, in
+`src/lib/format.ts`.
 
-**Why.** A forgotten translation becomes a **build error** instead of an English
-sentence appearing on a German page.
+**One site serves one language.** A second market gets its own copy of this
+repo, on its own domain, with that one copy file rewritten and the two constants
+in `format.ts` changed. It does **not** get a second language bolted onto this
+site.
 
-**Write German as German**, not a word-for-word translation. Formal "Sie".
+**Why.** The two-language version cost a `[lang]` segment on every URL, a
+redirect proxy, a language switch, a "we noticed you speak German" prompt, an
+hreflang block on every page and a duplicate of every page for Google to weigh
+up — and every one of those was a thing that could break or be got wrong. One
+site per market has none of it, and separate domains are a cleaner search play
+than one site trying to rank in two countries at once.
+
+**Why the copy file stays**, even with one language: the whole voice of the site
+can be read and rewritten in one place, and building the next country's site is
+a copy of the repo with one file translated, rather than a hunt for hard-coded
+English through forty page files.
 
 ## 6. One primitive per job
 
@@ -195,7 +306,11 @@ chromium --headless --disable-gpu --no-sandbox --hide-scrollbars \
   --screenshot=shot.png "http://localhost:3000/en"
 ```
 
-- `preferredColorScheme=1` light, `2` dark. Headless defaults to dark.
+- `preferredColorScheme=1` light, **`dark`** dark. The numeric `2` is accepted
+  silently and renders **light** in current Chromium — which means a "dark mode
+  check" done with `2` proves nothing at all. Sample a pixel to be sure:
+  `python3 -c "from PIL import Image; print(Image.open('shot.png').convert('RGB').getpixel((200,300)))"`
+  — a dark page returns something near `(12, 10, 9)`, not `(255, 255, 255)`.
 - `--window-size` is in CSS pixels.
 - Headless reports `hover: none`, so `@media (hover: hover)` rules never apply.
   A hover state cannot be screenshotted directly — relax the query temporarily,
@@ -224,8 +339,11 @@ Per page:
 - One `<h1>`, then a sensible heading order with nothing skipped.
 - A written `title` and `description` — never auto-generated from the body.
 - `canonical` pointing at itself.
-- `hreflang` for every language plus `x-default`.
-- An Open Graph image, per page, not one shared site-wide.
+- No `hreflang`, and no `x-default`. One language per site (§5), so no page has
+  a translation to declare.
+- An Open Graph image, per page, not one shared site-wide. **Per page includes
+  every product page** — eighteen links pasted into WhatsApp showing eighteen
+  identical cards defeats the point of giving each product its own page.
 - Structured data (JSON-LD) matching what the page actually is.
 
 Per site:
@@ -236,6 +354,65 @@ Per site:
 - `sitemap.xml` lists every real URL with its translations.
 - Internal links between related pages.
 - Images carry real alt text; decorative artwork is `aria-hidden`.
+- A page with nothing on it asks not to be indexed, and takes itself out of the
+  sitemap. The blog does this by itself while `posts` is empty and undoes it the
+  moment a post is added, so nobody has to remember. Thin pages drag down the
+  pages around them.
+
+## 13a. White-hat only. No stuffing, no cannibalisation
+
+**Rule.** Every ranking technique used here has to survive being explained to
+the client out loud. Three specific bans:
+
+- **No keyword stuffing.** Copy is written for the person reading it. If a
+  phrase appears twice in a paragraph because someone wanted it to rank, cut it.
+  A category list in a meta description is fine **only** when every item in it
+  is a real section on that page.
+- **No cannibalisation.** Two pages must never be written to answer the same
+  question. Google picks one and it is usually the weaker one. The homepage says
+  **who we are and why we exist**; the catalogue page says **what is in it**;
+  each product page says **what that product is**. Before adding a page, say out
+  loud which question it answers that no existing page already answers.
+- **No claim we cannot check.** "Trusted companies" was cut from the homepage
+  description for exactly this reason: nobody had verified it, and it is a
+  statement about somebody else's business. This is §2 applied to metadata.
+
+**How to check for cannibalisation:** print every page's title, `h1` and
+description together and read the column. Any two that could be answers to the
+same search are a problem.
+
+```bash
+for p in "" products about blog faq contact; do
+  curl -s "http://localhost:3000/$p" \
+    | grep -oE '<title>[^<]*|name="description" content="[^"]*'
+done
+```
+
+**Why.** These sites are shown to pharma companies. A penalty earned by a trick
+lands on the client's domain, not ours, and health sites are held to a higher
+standard than most precisely because bad information there does real harm.
+
+## 13b. Motion and artwork
+
+**Rule.** The site should feel alive, and none of that feeling may be load-
+bearing.
+
+- **Never hide content and reveal it with JavaScript.** The usual scroll-reveal
+  sets `opacity: 0` in CSS and removes it with JS, so anyone whose JavaScript
+  has not run sees a blank page and a crawler may index one. Ours is CSS-only
+  (`animation-timeline: view()`), applied inside `@supports`, so a browser that
+  does not do scroll-driven animation shows the finished page with nothing
+  hidden. Decoration on top, never a prerequisite.
+- **Everything stops under `prefers-reduced-motion`.** Already enforced globally
+  in `globals.css`. Anything new must be reachable and readable when it does.
+- **Artwork is drawn in code** — see §8. Variation is derived from stable data,
+  never `Math.random()` (§9).
+- **Slow enough to notice on the second glance, not the first.** The hero orbits
+  take 90 and 130 seconds. Motion that demands attention on a site selling
+  medicine reads as cheap.
+
+**Why.** A static page reads as a template. A page that moves too much reads as
+a gimmick. The point is for it to feel considered.
 
 ## 14. FAQ and legal pages state only what is true
 
@@ -264,6 +441,50 @@ grep -rho 'localStorage.getItem("[^"]*"' src | sort -u              # list them 
 
 **Every legal page needs a lawyer before launch.** Say so, in the page and to the
 client. The `incomplete` notice stays up until the required details exist.
+
+## 14a. Collecting an email address
+
+The back-in-stock alert is the first thing on these sites that takes personal
+data. Four rules, and they generalise to every form added later.
+
+**Never report a success that did not happen.** A form that says "you're on the
+list" while nothing was stored is a lie told at the exact moment someone trusted
+you with their address. So `NOTIFY_WEBHOOK_URL` fails closed like
+`SITE_INDEXING`: unset means the form says it is not connected, above an empty
+box, *before* anyone types — and the endpoint answers 503 rather than swallowing
+the address. There is deliberately no in-memory list and no demo mode.
+
+**Two permissions are two tick boxes, and neither is pre-ticked.** The alert
+someone asked for is a service message. Emailing them about new products later
+is marketing, and it needs its own consent. Under the GDPR a pre-ticked box is
+not consent, and bundling the second into the first is not consent to the
+second. The payload records which of the two were given.
+
+**The privacy page changes in the same commit.** It said "this site collects
+nothing", which was true and became false the moment this shipped. A precise
+privacy page is one of the few genuinely persuasive things on a pharmacy site;
+one that has quietly gone out of date is worse than boilerplate.
+
+**Every form gets a honeypot.** An off-screen field, out of the tab order and
+hidden from assistive technology, answered with a 200 so a bot learns nothing.
+
+## 8a. Someone else's trust mark is never drawn in code
+
+§8 says artwork is original SVG. This is the corollary: a mark that exists to
+certify a relationship — a payment scheme, a certification body, a regulator —
+may only be shown by someone who actually holds that relationship, and each of
+them issues the official files to those who do.
+
+So iDEAL, Bancontact, the card schemes, Google Pay and the coin logos are set as
+**names in type**, inside the site's own pill, until the merchant accounts
+exist. It costs nothing visually and it is honest. Drawing a lookalike would put
+a certification on the site that no one has granted — the same fault as the EU
+common pharmacy logo in §2a, which is the standing exception that proves this
+rule rather than an argument against it.
+
+A payment strip also needs a line saying what it does NOT mean. On a site that
+takes no payment, a row of method badges reads as "you can pay here"; the
+footnote under it says payment is arranged at confirmation.
 
 ## 15. Deployment
 
@@ -302,11 +523,33 @@ Kept so nothing has to be repeated. Newest last.
 | 2026-08-08 | WhatsApp and Signal buttons must be visible | §2 — reserved demo numbers |
 | 2026-08-08 | "Add to cart" and "Buy now" on every product card | Built |
 | 2026-08-08 | Footer links on one line | Built |
+| 2026-08-08 | Drop German; one language per site | §5, §1, §13 |
+| 2026-08-08 | Everything Google would love, from day one | §13, §13a |
+| 2026-08-08 | White-hat SEO only — no stuffing, no cannibalisation | §13a |
+| 2026-08-08 | Proper animation and artwork users enjoy | §13b, §8 |
+| 2026-08-08 | Summarise work as a plain-language before/after table | Communication, below |
+| 2026-08-08 | Want to see the compliance layout before supplying real credentials | §2a — demo-credentials flag |
+| 2026-08-09 | Sort the supplied list by therapeutic category | §3a — done as the 13 catalogue sections |
+| 2026-08-09 | Fill the catalogue at full scale with the names changed | §3a — shape copied, identifiers issued fresh |
+| 2026-08-09 | Show pack size, article number and stock like the source list | Built — `sku` and `stock` on the product record |
+| 2026-08-09 | Sold-out items collect an email for a back-in-stock alert | §14a — `NotifyForm`, `/api/notify` |
+| 2026-08-09 | Show a SOLD OUT badge like the reference image | Built — the one emphatic stock state |
+| 2026-08-09 | Sections must mirror the client's actual range | Built — 11 categories from the supplier list |
+| 2026-08-09 | No login or account to buy | Built — guest only, said at the checkout |
+| 2026-08-09 | Buy 4 get 1 free; free delivery over €500 | `_data/offers.ts`, applied by `lib/pricing.ts` |
+| 2026-08-09 | Show payment methods on the homepage | §8a — names as text, no unlicensed marks |
+| 2026-08-09 | Build the checkout page | Built — 3 steps, no payment taken |
+| 2026-08-09 | Remove the prescription and availability filters | Built — badges stay, filters gone |
+| 2026-08-09 | Build the blog page to the reference design | Built — hero, grid, sidebar, load more |
+| 2026-08-09 | No text spilling out of boxes, now or on future pages | §1a — `/layout-check` measures every route |
 
 ## Communication
 
 - Explain in plain language. No jargon. If a technical term is unavoidable,
   say what it means in the same sentence.
+- **Finish a piece of work with a before/after table**: what it was, what it is
+  now, and why that helps. Three columns, plain words, no file paths in the
+  "why" column. It is what gets read.
 - Say what was actually checked, and what was not. "It builds" and "I looked at
   it on a phone" are different claims.
 - Flag a real problem once, plainly, then get on with the work.

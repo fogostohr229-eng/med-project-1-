@@ -3,9 +3,9 @@
 Next.js 16 (App Router) + TypeScript + Tailwind v4. Deployed to Vercel.
 
 Status: **the site is built and works, but its content is still placeholder.**
-Five pages, in English and German, light and dark. The products, the reviews and
-most of the business details are stand-ins. The site is noindex. See
-"Outstanding decisions" below.
+Eleven pages plus a page per product, in English, light and dark. The products,
+the reviews and most of the business details are stand-ins. The site is noindex.
+See "Outstanding decisions" below.
 
 ## Running it
 
@@ -15,8 +15,8 @@ This machine has `node` and `corepack` but no `npm`. Use pnpm via corepack:
 export PATH="$HOME/.local/bin:$PATH" && cd /home/swiss/Downloads/website-1-project-med && pnpm run dev
 ```
 
-Then open http://localhost:3000 — it redirects to `/en`. The design system is at
-http://localhost:3000/en/style-preview.
+Then open http://localhost:3000. The design system is at
+http://localhost:3000/style-preview.
 
 ⚠️ **Never run `pnpm run build` while the dev server is running.** They share
 the `.next` folder and the build corrupts the dev server, after which every
@@ -30,53 +30,62 @@ pnpm run lint            # React and Next rules
 pnpm run build           # the only one that proves the site actually builds
 ```
 
-## Languages
+## One language per site
 
-English and German, both built at compile time. Nothing is translated in the
-browser, so there is no flash of the wrong language.
+This site serves **one** language. It used to serve two, and dropping the second
+one removed a `[lang]` segment from every URL, a redirect proxy, a language
+switch, a "we noticed you speak German" prompt, an hreflang block on every page,
+and a duplicate of every page for Google to weigh against its twin.
 
-Every address carries its language: `/en/products`, `/de/products`. A visitor
-who types a bare address is redirected — `/products` → `/en/products`. That
-redirect lives in **`src/proxy.ts`**.
+**A second market gets its own copy of this repo**, on its own domain, with the
+copy file rewritten and two constants changed. It does not get a second language
+bolted onto this one. Separate sites on separate domains is a cleaner search
+play than one site trying to rank in two countries at once.
 
-> `proxy.ts` is Next 16's new name for what used to be `middleware.ts`. It is
-> not a file you invented; see `node_modules/next/dist/docs/01-app/03-api-reference/03-file-conventions/proxy.md`.
+**All visible text lives in `src/dictionaries/en.ts`, never in a component.**
+That is what makes the above a one-file job instead of a hunt for hard-coded
+English through forty page files.
 
-**All visible text lives in `src/dictionaries/`, never in a component.**
-`en.ts` defines the shape and `de.ts` is typed against it, so a forgotten
-translation is a build error rather than an English sentence appearing on a
-German page. Adding a word means adding it to both files.
+Locale and currency are set once, in **`src/lib/format.ts`**:
 
-Anything language-dependent — prices, dates, the language names — goes through
-`src/lib/i18n.ts`. German shows `5,49 €`, English shows `€5.49`. Do not write a
-second price formatter; there used to be one fixed to Irish English and it was
-deleted for exactly this reason.
+```ts
+export const LOCALE_TAG = "en-GB";   // the <html lang> and all number/date formatting
+export const CURRENCY   = "EUR";     // what formatPrice() renders
+```
+
+Prices and dates go through `formatPrice()` and `formatDate()` from that file.
+Do not write a second price formatter; there used to be one fixed to Irish
+English and it was deleted for exactly this reason.
 
 ## Light and dark
 
 The visitor's system setting is the starting point. Pressing the toggle stores a
 choice, and a stored choice then outranks the system.
 
-A small script in `src/app/[lang]/layout.tsx` applies the saved theme **before
+A small script in `src/app/layout.tsx` applies the saved theme **before
 the first paint** — without it the page renders in the system theme and then
 snaps to the chosen one on every single navigation.
 
-`ThemeToggle` and `LanguagePrompt` both read browser storage through
+`ThemeToggle` and the cart both read browser storage through
 `useSyncExternalStore`. That is deliberate: storage lives outside React, and
 reading it in an effect and then calling `setState` re-renders every page a
 second time for nothing. The project's lint rules reject that pattern.
 
 ## The 404 page
 
-`src/app/[lang]/[...rest]/page.tsx` catches any address that matches no real
-page and calls `notFound()`; `src/app/[lang]/[...rest]/not-found.tsx` renders
-the result inside the normal layout, in the visitor's language.
+`src/app/not-found.tsx` renders it, inside the normal layout, with the header
+and footer around it.
 
-**The not-found file must stay in that folder.** Put it at the top of `[lang]/`
-and it is silently ignored — this app's root layout sits on a dynamic `[lang]`
-segment, so Next handles a root-level 404 through its own internal route and
-shows its bare grey default instead. Both positions were built and tested; only
-this one renders.
+**It lives at the root now, and that is only possible because `[lang]` is gone.**
+While the root layout sat on a dynamic `[lang]` segment, a root-level not-found
+file was silently ignored — Next handled a root 404 through its own internal
+route and showed its bare grey default — so the file had to live inside a
+catch-all route instead. With the segment removed, the root position is the one
+that renders, and the catch-all it needed is deleted.
+
+`NotFoundContent` used to run in the browser purely to read the language out of
+the address. There is no language to read now, so it renders on the server like
+everything else and ships no JavaScript.
 
 ## Indexing is off, and stays off
 
@@ -86,16 +95,20 @@ Search engines are blocked at four independent layers:
 | --- | --- | --- |
 | `robots.txt` | `src/app/robots.ts` | `Disallow: /` for every crawler |
 | Response header | `next.config.ts` | `X-Robots-Tag: noindex, nofollow, noarchive, nosnippet` |
-| Page meta tag | `src/app/[lang]/layout.tsx` | `<meta name="robots" content="noindex, nofollow, nocache">` |
+| Page meta tag | `src/app/layout.tsx` | `<meta name="robots" content="noindex, nofollow, nocache">` |
 | Sitemap | `src/app/sitemap.ts` | Returns an empty sitemap |
 
 All four are driven by one environment variable, `SITE_INDEXING`, defined in
 `src/lib/env.ts`. It **fails closed**: only the exact string `"true"` allows
 indexing, so an unset or mistyped value leaves the site private.
 
-Each page also declares its own canonical URL and points at its translation with
-`hreflang`, so once indexing is on the two languages are treated as one page in
-two languages rather than duplicates competing with each other.
+Each page declares its own canonical URL. There is no `hreflang` and no
+`x-default`, because no page has a translation to declare.
+
+Two pages ask not to be indexed even after the switch is on: `/cart`, whose
+content is whatever one visitor happened to add, and `/style-preview`, which is
+internal. The blog adds itself to that list automatically while it has no posts,
+and takes itself off the moment one is added.
 
 ### To go live in search (only on swiss's explicit say-so)
 
@@ -115,16 +128,18 @@ src/
     _components/     shared components — one header, one footer, never per-page copies
     _data/           content as data: products, posts, reviews, navigation
     globals.css      ALL design tokens and primitives live here
+    layout.tsx       the single shared layout, at the root
+    page.tsx         the homepage
+    not-found.tsx    the 404, at the root — see "The 404 page"
     robots.ts        indexing switch
     sitemap.ts       indexing switch
-    [lang]/          every page, once, served in both languages
-      layout.tsx     the single shared layout — this is the root layout
-      [...rest]/     catches unmatched addresses and renders the 404
-      style-preview/ the design system, for approval. Unlinked from nav, always noindex
-  dictionaries/      all visible text, en.ts + de.ts
+    opengraph-image.tsx   share card — one per page, alongside that page
+    products/[slug]/ a page and a share card per product
+    style-preview/   the design system, for approval. Unlinked from nav, always noindex
+  dictionaries/      all visible text, en.ts
   lib/
     env.ts           environment switches (fail closed)
-    i18n.ts          locales, price and date formatting, locale-aware paths
+    format.ts        the locale and currency, and the price/date formatters
     site-facts.ts    single source of truth for every repeated value
 ```
 
@@ -143,7 +158,7 @@ Primitives: `.container-page`, `.prose-measure`, `.link`, `.link-quiet`,
 `.notice`, `.pill` (+ `.pill-accent`), `.hero-wash`, `.section-band`,
 `.section-y`, `.eyebrow`, `.rule`, `.media-tile`, `.icon-badge`, `.float-btn`.
 
-`/en/style-preview` renders every one of them on a single page, with a table of
+`/style-preview` renders every one of them on a single page, with a table of
 what each is for. Keep it up to date — it is the fastest way to check the system
 has not drifted.
 
@@ -181,24 +196,52 @@ policy, no licence applies, and each drawing re-tints itself in dark mode:
   server and another in the browser and break hydration.
 
 **Adding real photographs:** put the file in `public/`, then fill in the
-product's `image` field (`src`, `alt` in both languages, `width`, `height`).
+product's `image` field (`src`, `alt`, `width`, `height`).
 `ProductMedia` prefers a real photograph automatically, and `.media-tile` keeps
 the same frame and ratio either way, so the grid cannot reflow when you do it.
 
 Nothing drawn resembles a specific pack, deliberately — a picture of a medicine
 that does not exist would be a claim about a product.
 
-## Product pages and the enquiry list
+## Product pages, product copy, and the cart
 
-Every product has **its own page** at `/[lang]/products/[slug]`, built at compile
-time. That is the point: 18 products are 36 indexable URLs rather than two, each
-with its own title, description, canonical, `hreflang` and structured data.
-`generateStaticParams` reads the catalogue, so a new product gets a page, a
-sitemap entry and a set of links without anyone remembering to add them.
+Every product has **its own page** at `/products/[slug]`, built at compile time.
+That is the point: 78 products are 78 indexable URLs rather than one catalogue
+page, each with its own title, description, canonical, share card and structured
+data. `generateStaticParams` reads the catalogue, so a new product gets a page,
+a share card, a sitemap entry and a set of links without anyone remembering.
 
-The **enquiry list** replaces a basket. Visitors add products, review them at
-`/[lang]/enquiry`, and send the lot as one message. There is no payment step and
-no server:
+### Facts and words are kept apart
+
+A stock system holds **facts** — name, manufacturer, strength, pack size, price,
+SKU. It almost never holds the **words** a search engine ranks: the description,
+the use cases people actually type into Google, the questions they ask before
+buying. Those are written by a person.
+
+So they live in two files, and `catalogue()` merges them:
+
+| File | Holds | Replaced by |
+| --- | --- | --- |
+| `_data/products.ts` | the facts | a real backend, one day |
+| `_data/product-content.ts` | the written copy, keyed by slug | nobody — a person writes it |
+
+Connect a backend tomorrow and it supplies the facts while the copy file keeps
+supplying the words. Neither overwrites the other, and reconnecting a backend
+cannot wipe the copy.
+
+**A product with no entry in the copy file still works** — it shows its short
+description and its specifications, and nothing looks broken. Copy is added
+product by product, best-selling first, rather than all-or-nothing.
+
+⚠️ **For a real medicine, that file may only rephrase what the manufacturer has
+already approved.** What a medicine treats, who should not take it and how it is
+taken are regulated statements. A plausible-sounding indication written for SEO
+is publishing medical advice nobody signed off.
+
+### The cart
+
+Visitors add products, review them at `/cart`, and send the lot as one message.
+There is no payment step and no server:
 
 - The list holds **slugs**, not copies of products, so a stored item cannot go
   stale when a price changes.
@@ -209,8 +252,8 @@ no server:
 - With no contact details set, the send section explains that rather than
   offering a button that goes nowhere.
 
-`/[lang]/enquiry` is `noindex` on purpose — its content is whatever one visitor
-happened to add.
+`/cart` is `noindex` on purpose — its content is whatever one visitor happened
+to add.
 
 ## Search and filtering
 
@@ -223,12 +266,12 @@ a section per category with its `id` anchor intact. That is what a search engine
 and a first-time visitor see, and it is what the homepage category tiles link to.
 Only once a filter is active does it switch to a flat list of matches.
 
-Search strips accents both ways, so "Erkaltung" finds "Erkältung" — few people
-type the umlaut on a phone.
+Search strips accents both ways, so "Munchen" finds "München" and "creme" finds
+"crème" — few people reach for the accented key on a phone.
 
 ## FAQ and legal pages
 
-`/[lang]/faq` is built from `_data/faq.ts` and emits `FAQPage` structured data
+`/faq` is built from `_data/faq.ts` and emits `FAQPage` structured data
 from the same list, so page and markup cannot disagree. It uses real
 `<details>` elements: they open without JavaScript, are keyboard operable for
 free, and find-in-page can search inside a closed one.
@@ -240,14 +283,16 @@ into the search result, so an invented one becomes a published promise.
 
 `/imprint`, `/privacy` and `/terms` share one `LegalPage` shell.
 
-- **Imprint** — legally required for a German-facing commercial site. Every field
+- **Imprint** — legally required for a commercial site in much of the EU. Every field
   is gated on `site-facts`, and the "incomplete" warning stays until the legal
   name, address and contact are all confirmed. It does not disappear as soon as
   one field is filled in.
 - **Privacy** — describes what the site actually does, which is unusually little:
   no accounts, no analytics, no advertising, no cookies, self-hosted fonts, and
-  three settings in local storage that never leave the device. Every claim is
-  checkable in the code; if any of that changes, this page must change with it.
+  **two** settings in local storage that never leave the device — the theme and
+  the cart. Every claim is checkable in the code; if any of that changes, this
+  page must change with it. It already caught one: the page claimed three
+  settings, including a language prompt that no longer exists.
 - **Terms** — describes the real arrangement (an enquiry is not an order,
   product info comes from manufacturers) and states nothing about delivery,
   payment or returns.
@@ -262,9 +307,19 @@ results rather than a bare blue link.
 | Page | Data |
 | --- | --- |
 | Every page | `Organization` + `WebSite` (once, from the layout) |
-| Product | `Product` with `Offer`, plus `BreadcrumbList` |
+| Every page with a trail | `BreadcrumbList`, emitted by `PageHeader` from the same array it renders |
+| Product | `Product` with `Offer`, plus `FAQPage` when that product has questions written |
 | Products listing | `ItemList` of everything it links to |
 | FAQ | `FAQPage`, built from the same list the page renders |
+
+Breadcrumbs are markup and structured data from **one array**, passed to
+`PageHeader` as `crumbs`. Keeping them together is the point: a visible trail
+that disagrees with the data a crawler reads loses the rich result rather than
+earning it.
+
+Product `FAQPage` data is emitted **only** when that product actually shows
+questions on the page. FAQ markup for questions a visitor cannot see is exactly
+what earns a manual penalty.
 
 **Two rules keep it honest.** It must describe what is actually on the page, and
 nothing unconfirmed is emitted. `availability` is deliberately absent — we do not
@@ -275,12 +330,35 @@ per-product reviews, so none is claimed.
 ## Mobile
 
 Read `SOP.md` §1 before changing any layout. The short version: check 360px and
-390px, in **German as well as English**, and look at the screenshots.
+390px, in light **and** dark, and look at the screenshots rather than reasoning
+about them.
 
-The header is one row at every width. Below `md` the nav links move into a menu
-panel — the previous sideways-scrolling row fitted in English and cut "Kontakt"
-off in German, hiding the contact page on the language most of these visitors
-read.
+The header is one row at every width. Below `md` (768px) the nav links move into
+a menu panel, because a sideways-scrolling row hides whichever link is last, and
+last here is Contact.
+
+**That breakpoint is a measurement and it moved.** It was `lg` while the site
+carried six German nav items plus a language switch. With one language and no
+switch, the same six links fit 768px with room to spare — checked at exactly
+768px, not assumed. Re-measure whenever a nav item is added or removed.
+
+## Motion
+
+The site moves, and none of the movement is load-bearing.
+
+- **Scroll reveal** (`.reveal`) is pure CSS, built on `animation-timeline:
+  view()` and applied only inside `@supports`. The usual approach sets
+  `opacity: 0` and removes it with JavaScript, which shows a blank page to
+  anyone whose JS has not run and can get one indexed that way. Here the default
+  state is visible; a browser without scroll-driven animation simply shows the
+  finished page.
+- **The hero artwork** turns two dashed orbits in opposite directions over 90 and
+  130 seconds, and fades its outer nodes up in sequence. Slow enough to notice on
+  the second glance, not the first.
+- **Everything stops** under `prefers-reduced-motion`, enforced globally in
+  `globals.css`. The review marquee needs its own override after that reset,
+  because the global rule would otherwise snap it to its end frame instead of
+  stopping it — see the comment in the file.
 
 ## The floating WhatsApp and Signal buttons
 
@@ -312,6 +390,10 @@ arrives:
   placeholders stop being used entirely. The two never mix.
 - **Reviews** — same arrangement in `src/app/_data/reviews.ts`. Showing invented
   reviews to real customers is illegal in most markets, not merely untidy.
+- **Product copy** — `_data/product-content.ts` describes invented products, so
+  it is written freely. For a real medicine it may only rephrase the
+  manufacturer's approved wording. Only one product has copy so far; the rest
+  fall back to their short description, which is why they look thinner.
 - **Business details** — anything marked `TODO` in `src/lib/site-facts.ts` is
   hidden rather than guessed. That is why there is no phone number on the
   contact page and no floating WhatsApp button: a wrong number sends a

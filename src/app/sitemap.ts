@@ -1,10 +1,10 @@
 import type { MetadataRoute } from "next";
 import { INDEXING_ENABLED, SITE_URL } from "@/lib/env";
-import { defaultLocale, locales } from "@/lib/i18n";
 import { catalogue } from "./_data/catalogue";
+import { sortedPosts } from "./_data/posts";
 
 /**
- * Pages that exist in every language.
+ * Every fixed page on the site.
  *
  * `/style-preview` is excluded because it is internal, and `/cart` because it
  * shows whatever one visitor happened to add — there is nothing there to index.
@@ -13,7 +13,6 @@ const staticPaths = [
   "",
   "/products",
   "/about",
-  "/blog",
   "/faq",
   "/contact",
   "/imprint",
@@ -35,9 +34,9 @@ function priorityFor(path: string): number {
 /**
  * The sitemap stays empty until indexing is switched on.
  *
- * Every URL lists its translations under `alternates.languages`, which is how
- * Google is told the German and English pages are the same content rather than
- * duplicates competing with each other.
+ * There is no `alternates.languages` block: the site serves one language, so no
+ * URL here has a translation to declare. A second market gets its own site on
+ * its own domain, with its own sitemap.
  *
  * Product pages are generated from the catalogue rather than listed by hand, so
  * a new product cannot be added and then quietly left out of the sitemap.
@@ -49,23 +48,17 @@ export default function sitemap(): MetadataRoute.Sitemap {
 
   const paths = [
     ...staticPaths,
+    // Listed only once it has posts. A sitemap that points at an empty page is
+    // an instruction to go and index nothing. Matches the `noindex` the blog
+    // page sets on itself while `posts` is empty.
+    ...(sortedPosts().length > 0 ? ["/blog"] : []),
     ...catalogue().map((product) => `/products/${product.slug}`),
   ];
 
-  return locales.flatMap((locale) =>
-    paths.map((path) => ({
-      url: `${SITE_URL}/${locale}${path}`,
-      lastModified: now,
-      changeFrequency: "weekly" as const,
-      priority: priorityFor(path),
-      alternates: {
-        languages: {
-          ...Object.fromEntries(
-            locales.map((l) => [l, `${SITE_URL}/${l}${path}`]),
-          ),
-          "x-default": `${SITE_URL}/${defaultLocale}${path}`,
-        },
-      },
-    })),
-  );
+  return paths.map((path) => ({
+    url: `${SITE_URL}${path || "/"}`,
+    lastModified: now,
+    changeFrequency: "weekly" as const,
+    priority: priorityFor(path),
+  }));
 }

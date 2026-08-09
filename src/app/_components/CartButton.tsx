@@ -6,11 +6,11 @@ import {
   addToCart,
   getCartSnapshot,
   getCartServerSnapshot,
+  isInCart,
   removeFromCart,
   subscribeCart,
 } from "@/lib/cart";
-import { getDictionary } from "@/dictionaries";
-import { localePath, type Locale } from "@/lib/i18n";
+import { copy } from "@/dictionaries";
 
 /**
  * The two actions on a product: add it to the cart, or go straight to the cart
@@ -30,31 +30,79 @@ import { localePath, type Locale } from "@/lib/i18n";
  */
 export function CartButton({
   slug,
-  locale,
   showBuyNow = true,
   size = "full",
 }: {
   slug: string;
-  locale: Locale;
   showBuyNow?: boolean;
-  /** "full" on a product page, "compact" inside a card in a grid. */
-  size?: "full" | "compact";
+  /**
+   * "full" on a product page, "compact" for a stacked pair, "icon" for the
+   * single square button on a catalogue card.
+   */
+  size?: "full" | "compact" | "icon";
 }) {
   const list = useSyncExternalStore(
     subscribeCart,
     getCartSnapshot,
     getCartServerSnapshot,
   );
-  const dict = getDictionary(locale);
   const router = useRouter();
-  const added = list.includes(slug);
+  const added = isInCart(list, slug);
 
   function buyNow() {
     addToCart(slug);
-    router.push(localePath(locale, "/cart"));
+    router.push("/cart");
   }
 
   const compact = size === "compact";
+
+  /*
+   * The icon variant: one square button, no visible label.
+   *
+   * It carries `aria-label` and `title` so the action is announced and shown on
+   * hover — an icon-only control with neither is unusable and fails WCAG. The
+   * tick replaces the basket once the item is in, and pressing it again takes
+   * it out, so one button reports and changes its own state rather than
+   * sitting beside a separate "remove".
+   *
+   * "Buy now" is deliberately not here. At 44px there is room for one honest
+   * target, and the product page carries both actions in full.
+   */
+  if (size === "icon") {
+    const label = added ? copy.product.removeFromCart : copy.product.addToCart;
+    return (
+      <button
+        type="button"
+        onClick={() => (added ? removeFromCart(slug) : addToCart(slug))}
+        aria-pressed={added}
+        aria-label={label}
+        title={label}
+        className={`btn-icon ${added ? "btn-icon-on" : ""}`}
+      >
+        <svg
+          viewBox="0 0 24 24"
+          width="20"
+          height="20"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.9"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          aria-hidden="true"
+          focusable="false"
+        >
+          {added ? (
+            <path d="M4.5 12.5l5 5 10-11" />
+          ) : (
+            <>
+              <path d="M4 7h16l-1.3 11.2a2 2 0 0 1-2 1.8H7.3a2 2 0 0 1-2-1.8z" />
+              <path d="M9 7V5.5a3 3 0 0 1 6 0V7" />
+            </>
+          )}
+        </svg>
+      </button>
+    );
+  }
 
   return (
     <div className={`flex ${compact ? "flex-col" : "flex-wrap"} gap-2.5`}>
@@ -62,7 +110,7 @@ export function CartButton({
         type="button"
         onClick={() => (added ? removeFromCart(slug) : addToCart(slug))}
         aria-pressed={added}
-        aria-label={added ? dict.product.removeFromCart : dict.product.addToCart}
+        aria-label={added ? copy.product.removeFromCart : copy.product.addToCart}
         className={`btn ${added ? "btn-secondary" : "btn-primary"} ${compact ? "w-full" : ""}`}
       >
         {added ? (
@@ -81,10 +129,10 @@ export function CartButton({
             >
               <path d="M4.5 12.5l5 5 10-11" />
             </svg>
-            {dict.product.inCart}
+            {copy.product.inCart}
           </>
         ) : (
-          dict.product.addToCart
+          copy.product.addToCart
         )}
       </button>
 
@@ -94,7 +142,7 @@ export function CartButton({
           onClick={buyNow}
           className={`btn ${added ? "btn-primary" : "btn-secondary"} ${compact ? "w-full" : ""}`}
         >
-          {dict.product.buyNow}
+          {copy.product.buyNow}
         </button>
       ) : null}
     </div>

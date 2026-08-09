@@ -7,6 +7,8 @@
  * something plausible — it is a question waiting for an answer.
  */
 
+import { DEMO_CREDENTIALS } from "./env";
+
 /** Marks a value swiss has not confirmed yet. Never ship one of these live. */
 export const TODO = "TODO — confirm with swiss" as const;
 
@@ -41,6 +43,55 @@ export type SiteFacts = {
     gstNumber: string;
     foundedYear: string;
   };
+  pharmacy: PharmacyFacts;
+};
+
+/**
+ * The regulated credentials of a pharmacy permitted to supply medicines at a
+ * distance.
+ *
+ * These are held to a stricter standard than everything else in this file.
+ * A wrong phone number is an inconvenience; a licence number or a BIG number
+ * that is wrong — or invented — is a false claim to hold regulatory status,
+ * made on a site selling medicines. Each one must be copied from the actual
+ * registration, and each stays TODO until it is.
+ *
+ * Every field here gates a specific piece of the interface. Nothing renders a
+ * placeholder in its place: an absent credential means an absent claim.
+ */
+export type PharmacyFacts = {
+  /** Pharmacy licence / registration number, exactly as issued. */
+  licenceNumber: string;
+
+  /** The authority that issued it, e.g. the national healthcare inspectorate. */
+  licenceAuthority: string;
+
+  /** Name of the pharmacist responsible for dispensing. */
+  pharmacistName: string;
+
+  /**
+   * The responsible pharmacist's registration number in the national register
+   * of healthcare professionals (BIG in the Netherlands).
+   */
+  pharmacistRegistrationNumber: string;
+
+  /**
+   * Your entry on the national register of retailers permitted to sell
+   * medicines at a distance.
+   *
+   * The EU common logo must link here, and a visitor clicking it must land on a
+   * government page that lists this exact site. That is the entire mechanism by
+   * which the logo means anything, which is why the logo does not render at all
+   * until this URL is real — a logo pointing anywhere else is a counterfeit
+   * trust mark, not a placeholder.
+   */
+  registerEntryUrl: string;
+
+  /** Chamber of commerce number (KvK in the Netherlands). */
+  chamberOfCommerceNumber: string;
+
+  /** VAT identification number. */
+  vatNumber: string;
 };
 
 export const siteFacts: SiteFacts = {
@@ -99,12 +150,8 @@ export const siteFacts: SiteFacts = {
   legalName: TODO,
 
   /**
-   * Company details.
-   *
-   * swiss's business is an agency that helps medicine companies grow — it does
-   * not dispense or sell medicines directly, so no drug licence or registered
-   * pharmacist applies to us. These are the ordinary company registrations a
-   * B2B partner checks before signing.
+   * Ordinary company registrations — the ones any B2B partner checks before
+   * signing. The pharmacy-specific credentials are separate, below.
    *
    * Every one must come from the actual registration documents. Never type a
    * plausible-looking number here.
@@ -117,7 +164,54 @@ export const siteFacts: SiteFacts = {
     /** Year the business started trading. */
     foundedYear: TODO,
   },
+
+  /**
+   * Pharmacy credentials. All TODO until the registration exists.
+   *
+   * Setting SITE_DEMO_CREDENTIALS=true swaps these for the visibly-fake set
+   * below, so the finished layout can be reviewed. It does not make any of
+   * them real, and it cannot be combined with indexing.
+   */
+  pharmacy: DEMO_CREDENTIALS ? demoPharmacyFacts() : realPharmacyFacts(),
 };
+
+/** The genuine article: nothing here until the paperwork exists. */
+function realPharmacyFacts(): PharmacyFacts {
+  return {
+    licenceNumber: TODO,
+    licenceAuthority: TODO,
+    pharmacistName: TODO,
+    pharmacistRegistrationNumber: TODO,
+    registerEntryUrl: TODO,
+    chamberOfCommerceNumber: TODO,
+    vatNumber: TODO,
+  };
+}
+
+/**
+ * Visibly fake credentials, for reviewing the populated design only.
+ *
+ * These are deliberately ugly. A demo licence number that looked like a real
+ * licence number would be indistinguishable from a fraudulent one the moment
+ * anybody screenshotted the page, so every value here announces itself. If you
+ * find yourself wanting to make them prettier, that is precisely the instinct
+ * this is guarding against.
+ *
+ * `registerEntryUrl` stays TODO even in demo mode. There is no such thing as a
+ * fake link to a government register: it either points at a real entry listing
+ * this site, or the logo it powers must not appear.
+ */
+function demoPharmacyFacts(): PharmacyFacts {
+  return {
+    licenceNumber: "DEMO — NOT A REAL LICENCE",
+    licenceAuthority: "DEMO — issuing authority not set",
+    pharmacistName: "DEMO — no pharmacist appointed",
+    pharmacistRegistrationNumber: "DEMO — NOT A REAL BIG NUMBER",
+    registerEntryUrl: TODO,
+    chamberOfCommerceNumber: "DEMO — NOT A REAL KVK NUMBER",
+    vatNumber: "DEMO — NOT A REAL VAT NUMBER",
+  };
+}
 
 /** Every unconfirmed fact, so the build and the preview page can list them. */
 export function outstandingFacts(): string[] {

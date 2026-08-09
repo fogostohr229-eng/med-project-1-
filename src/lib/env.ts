@@ -21,6 +21,34 @@
 export const INDEXING_ENABLED = process.env.SITE_INDEXING === "true";
 
 /**
+ * Fills the regulated pharmacy credentials with obviously-fake demo values, so
+ * the finished design can be reviewed before the real registration exists.
+ * FAIL CLOSED, exactly like SITE_INDEXING — only the literal string "true".
+ *
+ * What it fills in is deliberately unmistakable: every value reads DEMO, and a
+ * banner sits at the top of every page while it is on. It is not a way to ship
+ * a pharmacy site that merely looks registered. A licence number or a BIG
+ * number that could pass for real is a false claim of regulatory status, which
+ * is why the demo values are ugly on purpose.
+ *
+ * ⚠️ This must never be set on a production deployment. The two switches are
+ * mutually exclusive and the build refuses to run with both on — see below.
+ */
+export const DEMO_CREDENTIALS = process.env.SITE_DEMO_CREDENTIALS === "true";
+
+/**
+ * Demo credentials on a publicly indexable site would be a site presenting
+ * fake regulatory status to the open web. Fail the build rather than let one
+ * environment mistake produce that.
+ */
+if (INDEXING_ENABLED && DEMO_CREDENTIALS) {
+  throw new Error(
+    "SITE_INDEXING and SITE_DEMO_CREDENTIALS are both 'true'. Demo credentials " +
+      "are fake regulatory details and must never be indexable. Unset one.",
+  );
+}
+
+/**
  * The site's public origin, used for canonical URLs, Open Graph images and the
  * sitemap. Falls back to localhost so development never emits a fake domain.
  */

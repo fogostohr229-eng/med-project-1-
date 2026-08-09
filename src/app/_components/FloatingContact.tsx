@@ -1,6 +1,5 @@
 import { isTodo, siteFacts } from "@/lib/site-facts";
-import { getDictionary } from "@/dictionaries";
-import type { Locale } from "@/lib/i18n";
+import { copy } from "@/dictionaries";
 
 /**
  * Floating WhatsApp and Signal buttons.
@@ -34,8 +33,7 @@ const SignalIcon = () => (
   </svg>
 );
 
-export function FloatingContact({ locale }: { locale: Locale }) {
-  const dict = getDictionary(locale);
+export function FloatingContact() {
   const { whatsapp, signal } = siteFacts.contact;
   const hasWhatsApp = !isTodo(whatsapp);
   const hasSignal = !isTodo(signal);
@@ -65,9 +63,9 @@ export function FloatingContact({ locale }: { locale: Locale }) {
               the sr-only text below — without it the label is announced twice
               on a pointer device and not at all on a phone. */}
           <span className="float-btn-label" aria-hidden="true">
-            {dict.contact.whatsapp}
+            {copy.contact.whatsapp}
           </span>
-          <span className="sr-only">{dict.contact.whatsapp}</span>
+          <span className="sr-only">{copy.contact.whatsapp}</span>
         </a>
       ) : null}
 
@@ -85,9 +83,9 @@ export function FloatingContact({ locale }: { locale: Locale }) {
             <SignalIcon />
           </span>
           <span className="float-btn-label" aria-hidden="true">
-            {dict.contact.signal}
+            {copy.contact.signal}
           </span>
-          <span className="sr-only">{dict.contact.signal}</span>
+          <span className="sr-only">{copy.contact.signal}</span>
         </a>
       ) : null}
     </div>

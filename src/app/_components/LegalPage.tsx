@@ -1,4 +1,6 @@
 import { PageHeader } from "./PageHeader";
+import type { Crumb } from "./Breadcrumbs";
+import { copy } from "@/dictionaries";
 
 export type LegalSection = {
   heading: string;
@@ -26,16 +28,32 @@ export function LegalPage({
   lead,
   sections,
   incomplete,
+  footer,
 }: {
   eyebrow: string;
   title: string;
   lead: string;
   sections: LegalSection[];
   incomplete?: string;
+  /** Rendered under the sections. The imprint uses it for the credentials block. */
+  footer?: React.ReactNode;
 }) {
+  // Built here rather than passed in by each of the three pages: the trail to a
+  // legal page is always the same shape, and generating it is what stops one of
+  // the three quietly ending up without one.
+  const crumbs: Crumb[] = [
+    { href: "/", label: copy.nav.home },
+    { label: title },
+  ];
+
   return (
     <>
-      <PageHeader eyebrow={eyebrow} title={title} lead={lead} />
+      <PageHeader
+        eyebrow={eyebrow}
+        title={title}
+        lead={lead}
+        crumbs={crumbs}
+      />
 
       <div className="container-page pt-8 pb-20 sm:pt-12">
         <div className="prose-measure flex flex-col gap-10">
@@ -87,6 +105,8 @@ export function LegalPage({
               ) : null}
             </section>
           ))}
+
+          {footer}
         </div>
       </div>
     </>

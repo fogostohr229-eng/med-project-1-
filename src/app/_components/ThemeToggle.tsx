@@ -1,8 +1,7 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
-import { getDictionary } from "@/dictionaries";
-import type { Locale } from "@/lib/i18n";
+import { copy } from "@/dictionaries";
 
 export const THEME_KEY = "theme";
 
@@ -72,9 +71,8 @@ function getServerSnapshot(): null {
  * Setting `data-theme` is the whole mechanism: `globals.css` maps it to
  * `color-scheme`, and every colour token follows from there.
  */
-export function ThemeToggle({ locale }: { locale: Locale }) {
+export function ThemeToggle() {
   const theme = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
-  const dict = getDictionary(locale);
 
   function toggle() {
     const next: Theme = theme === "dark" ? "light" : "dark";
@@ -89,7 +87,7 @@ export function ThemeToggle({ locale }: { locale: Locale }) {
   }
 
   const isDark = theme === "dark";
-  const label = isDark ? dict.common.themeToLight : dict.common.themeToDark;
+  const label = isDark ? copy.common.themeToLight : copy.common.themeToDark;
 
   return (
     <button

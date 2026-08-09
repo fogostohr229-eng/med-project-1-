@@ -11,12 +11,18 @@ import {
 } from "@/lib/cart";
 import { EmptyState } from "./EmptyState";
 import { CategoryIcon } from "./CategoryIcon";
-import { t, type Product } from "../_data/products";
-import { getDictionary } from "@/dictionaries";
-import { formatPrice, localePath, type Locale } from "@/lib/i18n";
+import { QuantityStepper } from "./QuantityStepper";
+import { OrderSummary } from "./OrderSummary";
+import { OfferBadge } from "./OfferBadge";
+import { PaymentMethods } from "./PaymentMethods";
+import type { Product } from "../_data/products";
+import { hasMultibuy } from "../_data/offers";
+import { calculateBasket } from "@/lib/pricing";
+import { copy, fill } from "@/dictionaries";
+import { formatPrice } from "@/lib/format";
 
 /**
- * The cart, and the two ways to send it.
+ * The basket.
  *
  * The whole catalogue is passed in from the server rather than imported here, so
  * this component holds no data of its own — it only resolves the slugs the
@@ -24,70 +30,74 @@ import { formatPrice, localePath, type Locale } from "@/lib/i18n";
  * longer in the catalogue simply disappears from the list rather than rendering
  * as a blank row.
  *
- * Sending does not go through a server. It opens the visitor's own email client
- * or WhatsApp with the list already written out, which means:
- *   - there is no backend to break, and none to secure,
- *   - nothing is transmitted until the visitor presses send themselves,
- *   - and no form can silently swallow an order request, which is what a fake
- *     "thanks, we'll be in touch" screen does.
+ * Totals come from `calculateBasket`, the same function the checkout calls, so
+ * the two pages cannot disagree about what the order costs.
+ *
+ * The two direct send routes are kept alongside the checkout button on purpose.
+ * They need no backend, nothing is transmitted until the visitor presses send in
+ * their own app, and for a returning trade customer who just wants the list in a
+ * message they are faster than any form.
  */
 export function CartList({
   catalogue,
-  locale,
   email,
   whatsapp,
 }: {
   catalogue: Product[];
-  locale: Locale;
   /** Undefined when the fact is still unconfirmed in site-facts. */
   email?: string;
   whatsapp?: string;
 }) {
-  const slugs = useSyncExternalStore(
+  const entries = useSyncExternalStore(
     subscribeCart,
     getCartSnapshot,
     getCartServerSnapshot,
   );
-  const dict = getDictionary(locale);
 
-  const items = slugs
-    .map((slug) => catalogue.find((p) => p.slug === slug))
-    .filter((p): p is Product => p !== undefined);
+  const resolved = entries
+    .map((entry) => {
+      const product = catalogue.find((p) => p.slug === entry.slug);
+      return product ? { product, quantity: entry.quantity } : undefined;
+    })
+    .filter((row): row is { product: Product; quantity: number } => !!row);
 
-  if (items.length === 0) {
+  if (resolved.length === 0) {
     return (
       <>
-        <EmptyState
-          locale={locale}
-          title={dict.cart.emptyTitle}
-          body={dict.cart.emptyBody}
-        />
+        <EmptyState title={copy.cart.emptyTitle} body={copy.cart.emptyBody} />
         <div className="mt-8">
-          <Link
-            href={localePath(locale, "/products")}
-            className="btn btn-primary"
-          >
-            {dict.cart.browseProducts}
+          <Link href="/products" className="btn btn-primary">
+            {copy.cart.browseProducts}
           </Link>
         </div>
       </>
     );
   }
 
+  const totals = calculateBasket(resolved);
+
   // One plain-text block, reused by both send routes so the two cannot drift.
-  const lines = items.map((item) => {
+  const lines = totals.lines.map((line) => {
     const parts = [
-      item.name,
-      item.company,
-      t(item.strength, locale),
-      t(item.packSize, locale),
+      `${line.quantity}×`,
+      line.product.name,
+      line.product.company,
+      line.product.strength,
+      line.product.packSize,
     ].filter(Boolean);
-    return `• ${parts.join(" · ")}`;
+    const free =
+      line.freeQuantity > 0
+        ? ` (+${line.freeQuantity} ${copy.common.multibuyBadge})`
+        : "";
+    return `• ${parts.join(" · ")}${free}`;
   });
-  const body = `${dict.cart.messageIntro}\n\n${lines.join("\n")}`;
+
+  const body = `${copy.cart.messageIntro}\n\n${lines.join("\n")}\n\n${
+    copy.cart.total
+  }: ${formatPrice(totals.totalMinor)}`;
 
   const mailHref = email
-    ? `mailto:${email}?subject=${encodeURIComponent(dict.cart.subject)}&body=${encodeURIComponent(body)}`
+    ? `mailto:${email}?subject=${encodeURIComponent(copy.cart.subject)}&body=${encodeURIComponent(body)}`
     : undefined;
   const waHref = whatsapp
     ? `https://wa.me/${whatsapp.replace(/\D/g, "")}?text=${encodeURIComponent(body)}`
@@ -97,106 +107,141 @@ export function CartList({
     <div className="grid gap-12 lg:grid-cols-[1.4fr_1fr] lg:gap-16">
       <section>
         <div className="flex flex-wrap items-center justify-between gap-4">
-          <h2 className="text-2xl">{dict.cart.itemsHeading}</h2>
-          <button
-            type="button"
-            onClick={clearCart}
-            className="btn btn-ghost"
-          >
-            {dict.cart.clearAll}
+          <h2 className="text-2xl">{copy.cart.itemsHeading}</h2>
+          <button type="button" onClick={clearCart} className="btn btn-ghost">
+            {copy.cart.clearAll}
           </button>
         </div>
 
         <ul className="mt-6 flex flex-col gap-4">
-          {items.map((item) => (
-            <li key={item.slug}>
+          {totals.lines.map((line) => (
+            <li key={line.product.slug}>
               <div className="card flex flex-wrap items-start gap-4 sm:flex-nowrap">
-                {item.category ? (
+                {line.product.category ? (
                   <span className="icon-badge shrink-0">
-                    <CategoryIcon category={item.category} />
+                    <CategoryIcon category={line.product.category} />
                   </span>
                 ) : null}
 
                 <div className="min-w-0 flex-1">
                   <Link
-                    href={localePath(locale, `/products/${item.slug}`)}
+                    href={`/products/${line.product.slug}`}
                     className="link font-semibold"
                   >
-                    {item.name}
+                    {line.product.name}
                   </Link>
                   <p
                     className="mt-1 text-sm"
                     style={{ color: "var(--text-subtle)" }}
                   >
                     {[
-                      item.company,
-                      t(item.strength, locale),
-                      t(item.packSize, locale),
+                      line.product.company,
+                      line.product.strength,
+                      line.product.packSize,
                     ]
                       .filter(Boolean)
                       .join(" · ")}
                   </p>
 
-                  {item.prescriptionRequired ? (
-                    <p className="pill mt-3">
-                      {dict.common.prescriptionRequired}
-                    </p>
-                  ) : null}
+                  <div className="mt-3 flex flex-wrap items-center gap-2">
+                    {hasMultibuy(line.product.slug) ? <OfferBadge /> : null}
+
+                    {/* Only once it has actually been earned. */}
+                    {line.freeQuantity > 0 ? (
+                      <p className="pill" style={{ color: "var(--accent)" }}>
+                        {fill(copy.cart.freeUnits, {
+                          count: line.freeQuantity,
+                        })}
+                      </p>
+                    ) : null}
+
+                    {line.product.prescriptionRequired ? (
+                      <p className="pill">
+                        {copy.common.prescriptionRequired}
+                      </p>
+                    ) : null}
+                  </div>
+
+                  <div className="mt-4">
+                    <QuantityStepper
+                      slug={line.product.slug}
+                      name={line.product.name}
+                      quantity={line.quantity}
+                    />
+                  </div>
                 </div>
 
                 <div className="flex shrink-0 flex-col items-end gap-2">
-                  {item.priceMinor !== undefined ? (
-                    <p className="font-semibold whitespace-nowrap">
-                      {formatPrice(item.priceMinor, locale)}
-                    </p>
-                  ) : null}
+                  <p className="font-semibold whitespace-nowrap">
+                    {formatPrice(line.lineTotalMinor)}
+                  </p>
                   <button
                     type="button"
-                    onClick={() => removeFromCart(item.slug)}
+                    onClick={() => removeFromCart(line.product.slug)}
                     className="link-quiet text-sm"
                   >
-                    {dict.cart.remove}
+                    {copy.cart.remove}
                   </button>
                 </div>
               </div>
             </li>
           ))}
         </ul>
+
+        <div className="mt-8">
+          <Link href="/products" className="link text-sm font-medium">
+            {copy.cart.keepShopping}
+          </Link>
+        </div>
       </section>
 
-      <section>
-        <h2 className="text-2xl">{dict.cart.sendHeading}</h2>
+      <section className="flex flex-col gap-8">
+        <OrderSummary totals={totals} />
 
-        {mailHref || waHref ? (
-          <>
-            <p className="mt-3 text-sm" style={{ color: "var(--text-muted)" }}>
-              {dict.cart.sendLead}
+        <div>
+          <h2 className="text-2xl">{copy.cart.sendHeading}</h2>
+
+          {/* Said at the checkout, where every other site stops you and asks
+              you to register. It renders whether or not a contact route is
+              configured, because it is true of the site either way. */}
+          <p className="mt-3 font-medium">{copy.cart.noAccountNeeded}</p>
+
+          <div className="mt-6 flex flex-col gap-3">
+            <Link href="/checkout" className="btn btn-primary">
+              {copy.cart.goToCheckout}
+            </Link>
+
+            {mailHref ? (
+              <a href={mailHref} className="btn btn-secondary">
+                {copy.cart.sendByEmail}
+              </a>
+            ) : null}
+            {waHref ? (
+              <a
+                href={waHref}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="btn btn-secondary"
+              >
+                {copy.cart.sendByWhatsApp}
+              </a>
+            ) : null}
+          </div>
+
+          {!mailHref && !waHref ? (
+            <p className="notice mt-4">{copy.cart.noChannel}</p>
+          ) : (
+            <p className="mt-4 text-sm" style={{ color: "var(--text-muted)" }}>
+              {copy.cart.sendLead}
             </p>
-            <div className="mt-6 flex flex-col gap-3">
-              {mailHref ? (
-                <a href={mailHref} className="btn btn-primary">
-                  {dict.cart.sendByEmail}
-                </a>
-              ) : null}
-              {waHref ? (
-                <a
-                  href={waHref}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="btn btn-secondary"
-                >
-                  {dict.cart.sendByWhatsApp}
-                </a>
-              ) : null}
-            </div>
-          </>
-        ) : (
-          <p className="notice mt-4">{dict.cart.noChannel}</p>
-        )}
+          )}
 
-        <p className="mt-6 text-sm" style={{ color: "var(--text-subtle)" }}>
-          {dict.cart.notAnOrder}
-        </p>
+          <p className="mt-6 text-sm" style={{ color: "var(--text-subtle)" }}>
+            {copy.cart.notAnOrder}
+          </p>
+        </div>
+
+        <PaymentMethods heading={false} />
       </section>
     </div>
   );

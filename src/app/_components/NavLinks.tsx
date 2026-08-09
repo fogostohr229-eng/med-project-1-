@@ -3,8 +3,6 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { navigation } from "../_data/navigation";
-import { getDictionary } from "@/dictionaries";
-import { localePath, pathWithoutLocale, type Locale } from "@/lib/i18n";
 
 /**
  * The navigation links, shared by the header, the footer and the mobile menu.
@@ -19,18 +17,15 @@ import { localePath, pathWithoutLocale, type Locale } from "@/lib/i18n";
  * them would eventually be forgotten.
  */
 export function NavLinks({
-  locale,
   variant,
   onNavigate,
 }: {
-  locale: Locale;
   variant: "header" | "footer" | "mobile";
   /** Lets the mobile menu close itself when a link is followed. */
   onNavigate?: () => void;
 }) {
-  const pathname = usePathname();
-  const current = pathWithoutLocale(pathname);
-  const items = navigation(getDictionary(locale));
+  const current = usePathname();
+  const items = navigation();
 
   const listClass = {
     header: "flex items-center gap-1 sm:gap-2",
@@ -47,7 +42,7 @@ export function NavLinks({
         return (
           <li key={item.href}>
             <Link
-              href={localePath(locale, item.href)}
+              href={item.href}
               aria-current={isActive ? "page" : undefined}
               onClick={onNavigate}
               className={

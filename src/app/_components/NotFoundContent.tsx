@@ -1,44 +1,32 @@
-"use client";
-
 import Link from "next/link";
-import { usePathname } from "next/navigation";
 import { PageHeader } from "./PageHeader";
-import { getDictionary } from "@/dictionaries";
-import { defaultLocale, isLocale, localePath, type Locale } from "@/lib/i18n";
+import { copy } from "@/dictionaries";
 
 /**
  * The body of the 404 page.
  *
- * It runs on the client for one reason: a not-found file is never handed the
- * route's params, so the only way to know which language the visitor was
- * reading is to look at the address itself. `proxy.ts` puts a language on the
- * front of every address, so the first segment is the answer; the default
- * covers the one case where there is no address to read.
+ * This used to run on the client for one reason only: a not-found file is never
+ * handed the route's params, so the only way to know which language the visitor
+ * was reading was to read it off the address. The site serves one language now,
+ * so there is nothing to detect and this renders on the server like everything
+ * else — no JavaScript shipped for a page whose whole job is two links.
  */
 export function NotFoundContent() {
-  const pathname = usePathname() ?? "";
-  const first = pathname.split("/").filter(Boolean)[0] ?? "";
-  const locale: Locale = isLocale(first) ? first : defaultLocale;
-  const dict = getDictionary(locale);
-
   return (
     <>
       <PageHeader
         eyebrow="404"
-        title={dict.notFound.title}
-        lead={dict.notFound.lead}
+        title={copy.notFound.title}
+        lead={copy.notFound.lead}
       />
 
       <div className="container-page pb-20">
         <div className="flex flex-wrap gap-3">
-          <Link href={localePath(locale, "/")} className="btn btn-primary">
-            {dict.notFound.backHome}
+          <Link href="/" className="btn btn-primary">
+            {copy.notFound.backHome}
           </Link>
-          <Link
-            href={localePath(locale, "/products")}
-            className="btn btn-secondary"
-          >
-            {dict.notFound.browseProducts}
+          <Link href="/products" className="btn btn-secondary">
+            {copy.notFound.browseProducts}
           </Link>
         </div>
       </div>

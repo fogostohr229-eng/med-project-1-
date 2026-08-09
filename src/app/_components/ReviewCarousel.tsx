@@ -1,6 +1,6 @@
 import { averageRating, displayReviews, type Review } from "../_data/reviews";
-import { getDictionary, fill } from "@/dictionaries";
-import { localeTags, type Locale } from "@/lib/i18n";
+import { copy, fill } from "@/dictionaries";
+import { LOCALE_TAG } from "@/lib/format";
 
 /**
  * Continuously scrolling review row.
@@ -35,12 +35,10 @@ function Stars({ rating, label }: { rating: number; label: string }) {
 
 function ReviewCard({
   review,
-  locale,
   ratedLabel,
   duplicate,
 }: {
   review: Review;
-  locale: Locale;
   ratedLabel: string;
   duplicate?: boolean;
 }) {
@@ -53,7 +51,7 @@ function ReviewCard({
       <Stars rating={review.rating} label={ratedLabel} />
 
       <blockquote className="mt-3 text-sm" style={{ color: "var(--text-muted)" }}>
-        {review.body[locale]}
+        {review.body}
       </blockquote>
 
       <figcaption
@@ -72,13 +70,13 @@ function ReviewCard({
   );
 }
 
-export function ReviewCarousel({ locale }: { locale: Locale }) {
+export function ReviewCarousel() {
   const list = displayReviews();
   if (list.length === 0) return null;
 
-  const dict = getDictionary(locale);
-  // Formatted for the locale, so German shows 4,8 rather than 4.8.
-  const average = new Intl.NumberFormat(localeTags[locale], {
+  // Formatted for the site's locale, so the decimal separator is the one this
+  // market actually writes — 4.8 or 4,8 depending on LOCALE_TAG.
+  const average = new Intl.NumberFormat(LOCALE_TAG, {
     minimumFractionDigits: 1,
     maximumFractionDigits: 1,
   }).format(averageRating(list));
@@ -97,10 +95,10 @@ export function ReviewCarousel({ locale }: { locale: Locale }) {
     >
       <div className="container-page">
         <h2 id="reviews-heading" className="text-2xl">
-          {dict.reviews.heading}
+          {copy.reviews.heading}
         </h2>
         <p className="mt-3 text-sm" style={{ color: "var(--text-muted)" }}>
-          {fill(dict.reviews.summary, {
+          {fill(copy.reviews.summary, {
             rating: average,
             count: list.length,
           })}
@@ -113,8 +111,7 @@ export function ReviewCarousel({ locale }: { locale: Locale }) {
             <ReviewCard
               key={review.id}
               review={review}
-              locale={locale}
-              ratedLabel={fill(dict.reviews.ratedLabel, {
+              ratedLabel={fill(copy.reviews.ratedLabel, {
                 rating: review.rating,
               })}
             />
@@ -128,8 +125,7 @@ export function ReviewCarousel({ locale }: { locale: Locale }) {
             <ReviewCard
               key={`dup-${review.id}`}
               review={review}
-              locale={locale}
-              ratedLabel={fill(dict.reviews.ratedLabel, {
+              ratedLabel={fill(copy.reviews.ratedLabel, {
                 rating: review.rating,
               })}
               duplicate
