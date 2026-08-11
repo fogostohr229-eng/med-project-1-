@@ -1,33 +1,31 @@
 import { copy } from "@/dictionaries";
+import { PAYMENT_METHODS } from "../_data/payment-methods";
+import { PaymentIcon } from "./PaymentIcon";
 
 /**
  * The ways to pay.
  *
- * ── WHY THESE ARE NOT LOGOS ──────────────────────────────────────────────────
+ * ── WHAT THE PICTURES ARE ────────────────────────────────────────────────────
  *
- * The iDEAL, Bancontact, Google Pay and card-scheme marks are trademarks. Each
- * scheme licenses them to merchants who have been accepted, and each publishes
- * brand rules covering size, clear space and colour. Drawing lookalikes in code
- * would put a trust mark on a site not entitled to it — the same counterfeit
- * problem as the EU common pharmacy logo, and §8's one standing exception
- * exists precisely for that reason.
+ * Each pill carries a glyph we drew of the KIND of payment, and the scheme's
+ * name in text beside it. It is not the scheme's logo, and `PaymentIcon`
+ * carries the full reason: those marks are licensed to merchants who hold an
+ * account, and each scheme issues the official file at that point. Until then a
+ * lookalike would be a certification nobody granted (§8a).
  *
- * So each method is its NAME, set in type, inside the site's own pill. That is
- * honest today and costs nothing: when the merchant accounts exist, every
- * scheme hands over official SVGs and they drop in here, in one file, without
- * the layout changing.
+ * ── WHY BANK TRANSFER AND WHATSAPP ARE IN THE ROW ────────────────────────────
  *
- * The crypto entry names the majors and says "400+ more" rather than drawing
- * coin logos, which have exactly the same trademark position.
+ * Both are ways somebody actually pays a wholesaler, and neither needs a
+ * merchant account to exist — a transfer needs an IBAN and a conversation needs
+ * a phone number. They are the two entries here that are true today, which is
+ * also why they sit at the end rather than being buried under the schemes.
+ *
+ * WhatsApp means arranging payment in the chat — sending the details, agreeing
+ * the total. It is deliberately NOT called WhatsApp Pay: that is a specific
+ * product, it does not operate in this market, and naming it would be a claim
+ * about a service nobody here provides (§2).
  */
 
-const methods = [
-  { key: "ideal", label: copy.payments.ideal },
-  { key: "bancontact", label: copy.payments.bancontact },
-  { key: "card", label: copy.payments.card, note: copy.payments.cardNote },
-  { key: "google-pay", label: copy.payments.googlePay },
-  { key: "crypto", label: copy.payments.crypto, note: copy.payments.cryptoNote },
-] as const;
 
 export function PaymentMethods({
   heading = true,
@@ -50,18 +48,35 @@ export function PaymentMethods({
       ) : null}
 
       <ul className={`flex flex-wrap gap-2 ${heading ? "mt-6" : ""}`}>
-        {methods.map((method) => (
+        {PAYMENT_METHODS.map((method) => (
           <li key={method.key} className="pill">
+            {/* The glyph is decoration: the name sits right beside it in real
+                text, so announcing it a second time only slows a screen reader
+                down. `shrink-0` because a pill that wraps must lose the words
+                before it loses the picture. */}
+            <span
+              className="grid shrink-0 place-items-center"
+              aria-hidden="true"
+              style={{
+                color:
+                  method.glyph === "chat"
+                    ? "var(--brand-whatsapp)"
+                    : "var(--accent)",
+              }}
+            >
+              <PaymentIcon glyph={method.glyph} />
+            </span>
             <span className="font-semibold">{method.label}</span>
-            {"note" in method && method.note ? (
+            {method.note ? (
               <span style={{ color: "var(--text-subtle)" }}>{method.note}</span>
             ) : null}
           </li>
         ))}
       </ul>
 
-      {/* Says what the row does NOT mean. Without it, a strip of payment badges
-          reads as "you can pay here", and this site takes no payment. */}
+      {/* Says WHEN payment happens. Without a line here a strip of methods
+          reads as "type your card in below" (§8a) — but it says it forward,
+          not as a disclaimer about what the site cannot do. */}
       <p className="mt-4 text-sm" style={{ color: "var(--text-subtle)" }}>
         {copy.payments.footnote}
       </p>

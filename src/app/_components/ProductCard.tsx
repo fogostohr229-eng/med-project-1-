@@ -13,13 +13,19 @@ import { copy } from "@/dictionaries";
  * related row on a product page all render this, so a change to how a product
  * looks happens in a single place.
  *
- * ── WHY IT IS A ROW, NOT A TILE ──────────────────────────────────────────────
+ * ── THE PICTURE COMES FIRST, WHOLE ───────────────────────────────────────────
  *
- * Picture on the left, everything else on the right. A tall tile gives the
- * picture the most space on the card and the picture is the least informative
- * thing on it — every product here is a pack. A row gives that space to the
- * name, the strength and the pack size, which is what somebody is actually
- * comparing, and it fits three across without the grid becoming a wall.
+ * The photograph runs the full width of the card, in a frame shaped like the
+ * photograph, and everything else sits under it.
+ *
+ * It used to be a row: a picture down the left in about a third of the width,
+ * text beside it. The argument was that the picture is the least informative
+ * thing on a card of medicines and should not take the most space. That
+ * argument held only while the picture was a drawing — a drawing can be
+ * authored to fit whatever slot it is given. A photograph cannot: cropped to a
+ * tall third-width slot it showed a piece of a bottle cap and no product at
+ * all, which reads as a fault rather than a design. A card a buyer calls
+ * unprofessional has failed at the only job a demo has.
  *
  * ── THE CARD IS NOT ONE LINK ─────────────────────────────────────────────────
  *
@@ -56,17 +62,17 @@ export function ProductCard({
   const pack = shortPack(product.packSize);
 
   return (
-    <article className="card product-row">
+    <article className="card photo-card">
       <Link
         href={href}
         tabIndex={-1}
         aria-hidden="true"
-        className="product-row-media"
+        className="photo-card-media"
       >
-        <ProductMedia product={product} variant="row" />
+        <ProductMedia product={product} />
       </Link>
 
-      <div className="product-row-body">
+      <div className="photo-card-body">
         {/* The manufacturer, above the name and in the accent — it is the first
             thing a returning customer scans for, and it is the one line that
             says this catalogue carries many companies. */}
@@ -105,7 +111,7 @@ export function ProductCard({
           </div>
         ) : null}
 
-        <div className="product-row-foot">
+        <div className="photo-card-foot">
           {product.priceMinor !== undefined ? (
             <p className="product-price">{formatPrice(product.priceMinor)}</p>
           ) : (
@@ -120,7 +126,7 @@ export function ProductCard({
               {copy.product.notify.cardCta}
             </Link>
           ) : (
-            <CartButton slug={product.slug} size="icon" />
+            <CartButton slug={product.slug} showBuyNow={false} />
           )}
         </div>
       </div>

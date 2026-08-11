@@ -45,49 +45,49 @@ export function CartIndicator() {
       href="/cart"
       aria-label={label}
       title={label}
-      className="link-quiet relative inline-flex items-center justify-center rounded-[var(--radius)] border"
-      style={{
-        minHeight: "2.75rem",
-        minWidth: "2.75rem",
-        borderColor: active ? "var(--accent-line)" : "var(--border)",
-        backgroundColor: active ? "var(--accent-quiet)" : "var(--surface-raised)",
-        color: active ? "var(--accent)" : "var(--text-muted)",
-      }}
+      className="header-action"
+      data-active={active ? "true" : undefined}
     >
-      <svg
-        viewBox="0 0 24 24"
-        width="20"
-        height="20"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="1.75"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        aria-hidden="true"
-        focusable="false"
-      >
-        <path d="M4 7h16l-1.3 11.2a2 2 0 0 1-2 1.8H7.3a2 2 0 0 1-2-1.8z" />
-        <path d="M9 7V5.5a3 3 0 0 1 6 0V7" />
-      </svg>
-
-      {count > 0 ? (
-        // aria-hidden: the count is already in the link's accessible name above,
-        // so announcing the bare number as well just repeats it.
-        <span
+      {/*
+       * The badge hangs off the ICON, not off the control.
+       *
+       * Anchored to the control it sat on the far top-right corner, which once
+       * the label appeared put it a whole word away from the basket and hard up
+       * against the Checkout button beside it — it read as Checkout's badge.
+       * On the icon it means the same thing at every width.
+       */}
+      <span className="header-action-icon">
+        <svg
+          viewBox="0 0 24 24"
+          width="20"
+          height="20"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.75"
+          strokeLinecap="round"
+          strokeLinejoin="round"
           aria-hidden="true"
-          className="absolute -top-1.5 -right-1.5 inline-flex items-center justify-center rounded-full text-xs font-semibold"
-          style={{
-            minWidth: "1.25rem",
-            height: "1.25rem",
-            padding: "0 0.3rem",
-            backgroundColor: "var(--accent)",
-            color: "var(--accent-contrast)",
-            boxShadow: "0 0 0 2px var(--bg)",
-          }}
+          focusable="false"
         >
-          {count}
-        </span>
-      ) : null}
+          <path d="M4 7h16l-1.3 11.2a2 2 0 0 1-2 1.8H7.3a2 2 0 0 1-2-1.8z" />
+          <path d="M9 7V5.5a3 3 0 0 1 6 0V7" />
+        </svg>
+
+        {count > 0 ? (
+          // aria-hidden: the count is already in the link's accessible name
+          // above, so announcing the bare number as well just repeats it.
+          <span aria-hidden="true" className="header-action-badge">
+            {count}
+          </span>
+        ) : null}
+      </span>
+
+      {/* The word, from `sm` up. Below that the header is carrying a wordmark,
+          a menu and a theme button as well, and a basket glyph is the one icon
+          here that everybody already reads without help. */}
+      <span className="header-action-label" aria-hidden="true">
+        {copy.cart.headerCart}
+      </span>
     </Link>
   );
 }

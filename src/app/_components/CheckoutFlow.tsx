@@ -10,6 +10,8 @@ import {
 } from "@/lib/cart";
 import { EmptyState } from "./EmptyState";
 import { OrderSummary } from "./OrderSummary";
+import { PAYMENT_METHODS, paymentLabel } from "../_data/payment-methods";
+import { PaymentIcon } from "./PaymentIcon";
 import type { Product } from "../_data/products";
 import { calculateBasket } from "@/lib/pricing";
 import { formatPrice } from "@/lib/format";
@@ -66,14 +68,6 @@ const EMPTY_DETAILS: Details = {
   country: "",
   notes: "",
 };
-
-const PAYMENT_METHODS = [
-  { key: "ideal", label: copy.payments.ideal },
-  { key: "bancontact", label: copy.payments.bancontact },
-  { key: "card", label: copy.payments.card, note: copy.payments.cardNote },
-  { key: "google-pay", label: copy.payments.googlePay },
-  { key: "crypto", label: copy.payments.crypto, note: copy.payments.cryptoNote },
-] as const;
 
 /** Same conservative check as the stock alert, and for the same reason. */
 function plausibleEmail(value: string): boolean {
@@ -346,11 +340,26 @@ export function CheckoutFlow({
               {copy.checkout.paymentLead}
             </p>
 
+            {/*
+             * One row per method, in a panel — the shape swiss's reference
+             * shows. Each row is the whole target: the label wraps the radio,
+             * so a tap anywhere along it selects, which on a phone is the
+             * difference between a control that works and one that has to be
+             * aimed at.
+             *
+             * The marks sit hard right, where a payment row always puts them,
+             * and they are the reason the row is worth having over a plain
+             * list — "Crypto" is a word, three coins are a recognition.
+             */}
             <fieldset className="mt-6">
               <legend className="sr-only">{copy.checkout.paymentHeading}</legend>
-              <div className="flex flex-col gap-2">
+              <div className="method-list">
                 {PAYMENT_METHODS.map((method) => (
-                  <label key={method.key} className="card checkbox-target">
+                  <label
+                    key={method.key}
+                    className="method-row"
+                    data-selected={payment === method.key ? "true" : undefined}
+                  >
                     <input
                       type="radio"
                       name="payment"
@@ -359,16 +368,30 @@ export function CheckoutFlow({
                       onChange={() => setPayment(method.key)}
                       style={{ accentColor: "var(--accent)" }}
                     />
-                    <span className="min-w-0">
+
+                    <span className="method-row-text">
                       <span className="font-semibold">{method.label}</span>
-                      {"note" in method && method.note ? (
+                      {method.note ? (
                         <span
-                          className="ml-2 text-sm"
+                          className="text-sm"
                           style={{ color: "var(--text-subtle)" }}
                         >
                           {method.note}
                         </span>
                       ) : null}
+                    </span>
+
+                    <span
+                      className="method-row-mark"
+                      aria-hidden="true"
+                      style={{
+                        color:
+                          method.glyph === "chat"
+                            ? "var(--brand-whatsapp)"
+                            : "var(--accent)",
+                      }}
+                    >
+                      <PaymentIcon glyph={method.glyph} size={24} />
                     </span>
                   </label>
                 ))}
@@ -457,7 +480,7 @@ export function CheckoutFlow({
                   className="mt-3 text-sm"
                   style={{ color: "var(--text-muted)" }}
                 >
-                  {PAYMENT_METHODS.find((m) => m.key === payment)?.label}
+                  {paymentLabel(payment)}
                 </p>
               </div>
             </div>
@@ -515,7 +538,16 @@ export function CheckoutFlow({
         ) : null}
       </div>
 
-      <div className="lg:sticky lg:top-28 lg:self-start">
+      {/*
+       * The money, first on a phone and beside the form on a desktop.
+       *
+       * `order-first` is the whole point: stacked, this column would otherwise
+       * fall below the form, so somebody choosing how to pay would be doing it
+       * without the total on screen. swiss's reference puts the order overview
+       * above the payment choice, and it is right — the number is the thing
+       * being agreed to.
+       */}
+      <div className="order-first lg:sticky lg:top-28 lg:order-none lg:self-start">
         <OrderSummary totals={totals} />
       </div>
     </div>

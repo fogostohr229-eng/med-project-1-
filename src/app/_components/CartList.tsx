@@ -18,6 +18,8 @@ import { PaymentMethods } from "./PaymentMethods";
 import type { Product } from "../_data/products";
 import { hasMultibuy } from "../_data/offers";
 import { calculateBasket } from "@/lib/pricing";
+import { recommendedForBasket } from "@/lib/recommend";
+import { ProductCard } from "./ProductCard";
 import { copy, fill } from "@/dictionaries";
 import { formatPrice } from "@/lib/format";
 
@@ -61,6 +63,16 @@ export function CartList({
     })
     .filter((row): row is { product: Product; quantity: number } => !!row);
 
+  /*
+   * What to show underneath. Derived from what is in the basket, and shown on
+   * an empty basket too — an empty page with one button on it is a dead end,
+   * and the products are the reason somebody came.
+   */
+  const recommendations = recommendedForBasket(
+    catalogue,
+    resolved.map((row) => row.product.slug),
+  );
+
   if (resolved.length === 0) {
     return (
       <>
@@ -70,6 +82,11 @@ export function CartList({
             {copy.cart.browseProducts}
           </Link>
         </div>
+
+        <Recommendations
+          products={recommendations}
+          heading={copy.cart.recommendedEmptyHeading}
+        />
       </>
     );
   }
@@ -104,7 +121,8 @@ export function CartList({
     : undefined;
 
   return (
-    <div className="grid gap-12 lg:grid-cols-[1.4fr_1fr] lg:gap-16">
+    <>
+      <div className="grid gap-12 lg:grid-cols-[1.4fr_1fr] lg:gap-16">
       <section>
         <div className="flex flex-wrap items-center justify-between gap-4">
           <h2 className="text-2xl">{copy.cart.itemsHeading}</h2>
@@ -243,6 +261,46 @@ export function CartList({
 
         <PaymentMethods heading={false} />
       </section>
-    </div>
+      </div>
+
+      <Recommendations
+        products={recommendations}
+        heading={copy.cart.recommendedHeading}
+      />
+    </>
+  );
+}
+
+/**
+ * The row of suggestions under the basket.
+ *
+ * Renders nothing at all when there is nothing to suggest — an empty catalogue,
+ * or a basket that already holds everything left in stock. A heading over a
+ * blank strip is worse than no section.
+ *
+ * It uses `ProductCard`, the same card as the catalogue and the product page,
+ * so a suggestion carries the same picture, price and Add to cart as anywhere
+ * else, and adding one from here does not send anybody away from their basket
+ * (§6).
+ */
+function Recommendations({
+  products,
+  heading,
+}: {
+  products: Product[];
+  heading: string;
+}) {
+  if (products.length === 0) return null;
+
+  return (
+    <section className="mt-16 border-t pt-12" style={{ borderColor: "var(--border)" }}>
+      <h2 className="text-2xl">{heading}</h2>
+
+      <div className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+        {products.map((product) => (
+          <ProductCard key={product.slug} product={product} />
+        ))}
+      </div>
+    </section>
   );
 }

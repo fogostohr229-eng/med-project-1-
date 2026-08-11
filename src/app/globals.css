@@ -350,6 +350,256 @@
   /* Used for category chips, the prescription flag, and jump links. One
      definition — these were three near-identical inline blocks before. */
 
+  /* --- Header actions: the basket and the checkout link --------------- */
+
+  /*
+   * One primitive for every control in the header (§6) — basket, checkout,
+   * theme, menu — so the row cannot drift into four different shapes.
+   *
+   * ── WHY THEY ARE NOT ALL BOXES ───────────────────────────────────────────
+   *
+   * They were, and swiss was blunt about it. Four outlined rectangles in a row
+   * is not a design, it is four controls that happen to be next to each other:
+   * every one asks for the same amount of attention, so the eye has to read
+   * all four to find the one that matters. On a shop, the one that matters is
+   * checkout.
+   *
+   * So there is exactly one filled control in the header and everything else
+   * is quiet — no border, no surface, just the mark until you reach for it.
+   * That is where the expensive look actually comes from: restraint plus one
+   * clear place to press, rather than more decoration.
+   *
+   * Pills rather than rounded rectangles, because the filled one has to read
+   * as a button at a glance and a 10px radius on a 44px control reads as an
+   * input.
+   */
+  .header-action {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-height: 2.75rem;
+    min-width: 2.75rem;
+    padding: 0 0.5rem;
+    border: 1px solid transparent;
+    border-radius: 999px;
+    background-color: transparent;
+    color: var(--text-muted);
+    font-size: 0.875rem;
+    font-weight: 600;
+    line-height: 1.2;
+    text-decoration: none;
+    white-space: nowrap;
+    transition:
+      border-color 160ms ease,
+      background-color 160ms ease,
+      color 160ms ease,
+      box-shadow 160ms ease,
+      transform 160ms ease;
+  }
+
+  @media (hover: hover) {
+    .header-action:hover {
+      background-color: var(--accent-quiet);
+      color: var(--accent);
+    }
+  }
+
+  /* The basket, once it holds something: coloured, still not boxed. Holding
+     stock is worth noticing, not worth competing with the checkout button. */
+  .header-action[data-active] {
+    color: var(--accent);
+  }
+
+  /*
+   * The one filled control on the page furniture.
+   *
+   * The shadow is the small one, tinted from the same token every card uses —
+   * a heavy drop shadow under a header button is the single most reliable way
+   * to make a site look cheap.
+   */
+  .header-action-primary {
+    background-color: var(--accent);
+    color: var(--accent-contrast);
+    box-shadow: var(--shadow-sm);
+    padding: 0 0.875rem;
+  }
+
+  @media (hover: hover) {
+    .header-action-primary:hover {
+      background-color: var(--accent-hover);
+      color: var(--accent-contrast);
+      box-shadow: var(--shadow);
+      transform: translateY(-1px);
+    }
+  }
+
+  .header-action-primary:active {
+    transform: translateY(0);
+    box-shadow: var(--shadow-sm);
+  }
+
+  .header-action-label {
+    display: none;
+  }
+
+  /*
+   * 64rem, and the number is a measurement rather than a preference (§1).
+   *
+   * It was 40rem first, and at exactly 768px — where the desktop nav switches
+   * on — the two worded buttons drove straight through "FAQ" and "Contact".
+   * Navigation being covered is the fault §1 bans outright, and it is invisible
+   * to `/layout-check`, which measures overflow: the header did not get wider,
+   * the links got sat on.
+   *
+   * So the words wait until 1024px, where the nav, the wordmark and both
+   * labels have been measured to fit together. Between 768 and 1024 the pair is
+   * two icons, which is what fitted before this was added.
+   *
+   * **Re-measure this whenever a nav item or a header control changes.**
+   */
+  @media (min-width: 64rem) {
+    .header-action-label {
+      display: inline;
+    }
+
+    .header-action {
+      padding: 0 0.75rem;
+    }
+  }
+
+  /*
+   * The count.
+   *
+   * It sits on the corner of the control rather than inline with the words, so
+   * it stays in the same place whether the label is showing or not — a number
+   * that moves when the screen widens is a number people look for twice.
+   *
+   * The ring is the page background, not a colour, so the badge reads as
+   * floating above the header in both themes with nothing to keep in sync.
+   */
+  /* What the badge is measured against. */
+  .header-action-icon {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .header-action-badge {
+    position: absolute;
+    top: -0.5rem;
+    right: -0.5rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 1.25rem;
+    height: 1.25rem;
+    padding: 0 0.3rem;
+    border-radius: 999px;
+    background-color: var(--accent);
+    color: var(--accent-contrast);
+    font-size: 0.75rem;
+    font-weight: 600;
+    box-shadow: 0 0 0 2px var(--bg);
+  }
+
+  /* --- The payment method chooser at checkout ------------------------- */
+
+  /*
+   * A panel of rows, one per method, built to the reference swiss supplied.
+   *
+   * The rows sit inside a quiet well rather than floating on the page, which
+   * is what makes the group read as one question with several answers instead
+   * of as several unrelated cards.
+   */
+  .method-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.625rem;
+    background-color: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 0.75rem;
+  }
+
+  .method-row {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    background-color: var(--surface-raised);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    /* 44px minimum, like everything else tappable (§1) — and the padding is
+       what gets it there rather than a min-height, so a row with a wrapped
+       note grows instead of clipping. */
+    padding: 0.75rem 0.875rem;
+    cursor: pointer;
+    transition:
+      border-color 150ms ease,
+      background-color 150ms ease,
+      box-shadow 150ms ease;
+  }
+
+  @media (hover: hover) {
+    .method-row:hover {
+      border-color: var(--accent-line);
+    }
+  }
+
+  /*
+   * The chosen row.
+   *
+   * `data-selected` rather than `:has(:checked)`: the attribute is set from
+   * the same React state that drives the input, so the styling cannot
+   * disagree with what is actually selected, and it works wherever `:has`
+   * does not.
+   */
+  .method-row[data-selected] {
+    border-color: var(--accent);
+    background-color: var(--accent-quiet);
+    box-shadow: inset 0 0 0 1px var(--accent);
+  }
+
+  .method-row input {
+    flex-shrink: 0;
+    width: 1.15rem;
+    height: 1.15rem;
+  }
+
+  /* The name and its note. `min-w-0` so a long note wraps inside the row
+     rather than pushing the marks off the right edge (§1). */
+  .method-row-text {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.25rem 0.5rem;
+    min-width: 0;
+    flex: 1 1 auto;
+  }
+
+  /* Hard right, where a payment row always carries its marks. */
+  .method-row-mark {
+    display: inline-flex;
+    align-items: center;
+    flex-shrink: 0;
+    margin-left: auto;
+  }
+
+  /* Two coin marks overlapping, the way coins sit in a stack. The second is
+     pulled back over the first by a third of its width, so a pair costs about
+     1.3 marks of room rather than two. */
+  .coin-stack {
+    display: inline-flex;
+    align-items: center;
+  }
+
+  .coin-stack > :not(:first-child) {
+    margin-left: -0.34em;
+  }
+
   .pill {
     display: inline-flex;
     align-items: center;
@@ -767,40 +1017,65 @@
   /*
    * Picture left, everything else right.
    *
-   * The picture is given a fixed share rather than a fixed width so the card
-   * works at every column count without a breakpoint per grid. Below 24rem —
-   * a card in a single column on a 360px phone — it stacks, because at that
-   * width a 40% picture leaves the name about 120px and the pack chip wraps to
-   * three lines.
+  /*
+   * THE PHOTO CARD
+   *
+   * Picture on top, corner to corner, then everything else under it. Used by
+   * the product card and the article card both — one primitive, so a card
+   * cannot start looking different depending on which page you found it on
+   * (§6). It is `.card photo-card` on the element: `.card` still supplies the
+   * surface, the border and the lift on hover.
+   *
+   * This was a row — a narrow picture column down the left and the text beside
+   * it — and it was wrong the moment real photographs went in. A third of a card
+   * is a tall, thin slot, and a landscape photograph cropped to fit one shows a
+   * fragment: half a bottle cap, no product, no context. It read as a broken
+   * image rather than a designed card. Drawn artwork hid the fault, because a
+   * drawing can be authored to fit any slot; a photograph cannot.
+   *
+   * So the picture gets the full width and a landscape frame it actually fits,
+   * and the name, pack and price sit beneath it. Do not narrow it again.
+   *
+   * The article card kept the inset picture — a photograph floating in the
+   * middle of the card's padding, with its own rounded corners inside the
+   * card's — for a day after the product card stopped, and swiss marked all
+   * four corners of it. That is what §8b means by every page: a decision about
+   * how a photograph sits in a card is not a product-card decision.
    */
-  .product-row {
+  .photo-card {
     display: flex;
-    flex-direction: row;
-    align-items: stretch;
-    gap: 0.875rem;
+    flex-direction: column;
     height: 100%;
+
+    /*
+     * The picture runs corner to corner, so the card's own padding moves off
+     * the card and onto the body underneath. `overflow: hidden` is what makes
+     * the top of the photograph take the card's rounded corners instead of
+     * squaring them off over the border.
+     */
+    padding: 0;
+    overflow: hidden;
   }
 
-  /*
-   * The picture takes a share, not a fixed width, so the card works at every
-   * column count without a breakpoint per grid.
-   *
-   * 34% survives the narrowest case this card ever sees: one column on a 360px
-   * phone leaves about 288px inside the card, so the picture is ~98px and the
-   * text ~180px — which is the same ratio it has in three columns on a desktop.
-   * A container query would express that more directly, but it needs a
-   * container declared on the grid item, and a fixed share is one fewer thing
-   * to remember when this card is dropped into a new grid.
-   */
-  .product-row-media {
+  .photo-card-media {
     display: block;
-    flex: 0 0 34%;
+    width: 100%;
     min-width: 0;
   }
 
-  .product-row-body {
+  /* Flush to the card edge: no inner radius to leave a sliver of surface in
+     each corner, and no inset border to draw a second line just inside the
+     card's own. */
+  .photo-card-media .media-tile {
+    border-radius: 0;
+    box-shadow: none;
+  }
+
+  .photo-card-body {
     display: flex;
     flex-direction: column;
+    /* The card's padding lives here now — see `.photo-card`. */
+    padding: 1.25rem 1.5rem 1.5rem;
     /* Without this the name of a long product pushes the card wider than its
        column instead of wrapping — the single most common cause of the sideways
        scroll §1a measures for. */
@@ -832,10 +1107,14 @@
     overflow-wrap: anywhere;
   }
 
-  .product-row-foot {
+  .photo-card-foot {
     display: flex;
     align-items: center;
     justify-content: space-between;
+    /* The button carries a written label now, so at 360px a long price and the
+       button can want more room than the card has. Wrapping puts the button on
+       its own line rather than squeezing the label onto two. */
+    flex-wrap: wrap;
     gap: 0.75rem;
     margin-top: auto;
     padding-top: 1rem;
@@ -847,43 +1126,6 @@
     font-weight: 700;
     letter-spacing: -0.01em;
     white-space: nowrap;
-  }
-
-  /* The square icon button on a card. 44px, like everything else tappable. */
-  .btn-icon {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    flex-shrink: 0;
-    width: 2.75rem;
-    height: 2.75rem;
-    background-color: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-    color: var(--text-muted);
-    cursor: pointer;
-    transition:
-      border-color 150ms ease,
-      background-color 150ms ease,
-      color 150ms ease;
-  }
-
-  .btn-icon:hover {
-    border-color: var(--accent-line);
-    background-color: var(--accent-quiet);
-    color: var(--accent);
-  }
-
-  .btn-icon-on {
-    background-color: var(--accent);
-    border-color: var(--accent);
-    color: var(--accent-contrast);
-  }
-
-  .btn-icon-on:hover {
-    background-color: var(--accent-hover);
-    border-color: var(--accent-hover);
-    color: var(--accent-contrast);
   }
 
   /* A shorter button, for a card footer where a full-height one dominates. */
@@ -937,6 +1179,87 @@
     .blog-hero-art {
       max-height: none;
       max-width: none;
+    }
+  }
+
+  /*
+   * THE PHOTOGRAPHIC HERO
+   *
+   * A modifier on `.blog-hero-art`, not a second hero: the grid, the widths and
+   * the phone behaviour all still come from the rules above, so the products
+   * hero and the blog hero cannot drift apart (§6).
+   */
+  .hero-photo {
+    overflow: hidden;
+    border-radius: var(--radius);
+    /* Something to look at while the photograph decodes, in the page's own
+       colours rather than a grey box. */
+    background-color: var(--accent-wash);
+  }
+
+  .hero-photo img {
+    /* The cap on `.blog-hero-art` is a max-height on the box; the image inside
+       needs its own or it keeps the file's aspect ratio and overflows it. */
+    max-height: 15rem;
+    object-position: center 40%;
+  }
+
+  @media (min-width: 60rem) {
+    .hero-photo {
+      /*
+       * Off the right edge of the screen.
+       *
+       * The container is 72rem wide with 2rem of padding, so from its content
+       * edge the viewport edge is `50vw - 34rem` away. Below 72rem the
+       * container is full width and the gap is just the 2rem of padding —
+       * `min()` picks whichever is further out, which is the correct one at
+       * every width. `.blog-hero` clips the overhang, so no sideways scroll.
+       */
+      margin-right: min(calc(-50vw + 34rem), -2rem);
+
+      /*
+       * Top and bottom of the band as well. `.blog-hero-grid` pads itself by
+       * 2.5rem at this width and the grid centres its items; cancelling that
+       * padding and stretching instead lets the photograph reach all three
+       * edges, which is what stops it reading as a picture placed on a page
+       * and makes it the page.
+       */
+      margin-block: -2.5rem;
+      align-self: stretch;
+
+      /* The mask draws the left edge now, so a radius would only clip a corner
+         off a picture that already fades out before it gets there. */
+      border-radius: 0;
+      overflow: visible;
+
+      /*
+       * Dissolves into the page on the left, so the headline sits on the same
+       * surface the photograph fades out of. On the container rather than the
+       * image: masking the image leaves the container's own box painting a
+       * hard edge underneath it.
+       *
+       * Theme-proof by construction — a mask reveals whatever is behind it, so
+       * it fades to the page's surface colour in light and dark alike.
+       */
+      -webkit-mask-image: linear-gradient(
+        to right,
+        transparent 0,
+        rgb(0 0 0 / 0.55) 12%,
+        rgb(0 0 0) 30%
+      );
+      mask-image: linear-gradient(
+        to right,
+        transparent 0,
+        rgb(0 0 0 / 0.55) 12%,
+        rgb(0 0 0) 30%
+      );
+    }
+
+    .hero-photo img {
+      max-height: none;
+      min-height: 28rem;
+      height: 100%;
+      object-position: center;
     }
   }
 
@@ -1012,22 +1335,19 @@
 
   /* --- Offer rail ------------------------------------------------------ */
   /*
-   * The hero offers. A scroll-snap row rather than a timed carousel: every
-   * slide is in the HTML and readable, so nothing depends on JavaScript having
-   * run and nothing rotates away before it has been read.
+   * The hero offers. Plain markup rather than a timed carousel: every offer is
+   * in the HTML and readable, so nothing depends on JavaScript having run and
+   * nothing rotates away before it has been read.
    *
-   * Below sm each slide is most of the viewport, so one offer is clearly the
-   * subject and the next one peeks in to say "swipe". From sm up they simply
-   * sit side by side and the rail stops scrolling at all.
+   * Below sm they stack, one per row. This used to be a scroll-snap rail where
+   * each slide took 82% of the viewport and the next one peeked in to say
+   * "swipe" — and on a phone that peek is a card sliced through the middle of a
+   * word at the screen edge, which is §1a's chip lesson wearing a different
+   * hat. A sliced card reads as a fault, not as an invitation. From sm up they
+   * sit side by side, which is what they always did.
    */
-  .offer-rail {
-    scroll-snap-type: x mandatory;
-    scroll-padding-inline: 0.25rem;
-  }
-
   .offer-slide {
-    flex: 0 0 min(20rem, 82%);
-    scroll-snap-align: start;
+    flex: 1 1 100%;
   }
 
   @media (min-width: 40rem) {

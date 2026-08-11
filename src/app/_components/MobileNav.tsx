@@ -43,13 +43,7 @@ export function MobileNav() {
         aria-expanded={open}
         aria-controls={panelId}
         aria-label={open ? copy.common.closeMenu : copy.common.openMenu}
-        className="link-quiet inline-flex items-center justify-center rounded-[var(--radius)] border md:hidden"
-        style={{
-          minHeight: "2.75rem",
-          minWidth: "2.75rem",
-          borderColor: "var(--border)",
-          backgroundColor: "var(--surface-raised)",
-        }}
+        className="header-action md:hidden"
       >
         <svg
           viewBox="0 0 24 24"

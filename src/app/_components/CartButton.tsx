@@ -36,10 +36,16 @@ export function CartButton({
   slug: string;
   showBuyNow?: boolean;
   /**
-   * "full" on a product page, "compact" for a stacked pair, "icon" for the
-   * single square button on a catalogue card.
+   * "full" on a product page, "compact" for a stacked pair.
+   *
+   * There was an "icon" size too — one 44px square with a basket in it, used
+   * on the catalogue card. It is gone. A control whose only label is an
+   * `aria-label` is unlabelled to everyone who can see it, and on the one
+   * action the whole catalogue exists to offer that is the wrong place to save
+   * a few pixels. The card now carries the same written button as everywhere
+   * else, which is also §6: one primitive per job.
    */
-  size?: "full" | "compact" | "icon";
+  size?: "full" | "compact";
 }) {
   const list = useSyncExternalStore(
     subscribeCart,
@@ -55,54 +61,6 @@ export function CartButton({
   }
 
   const compact = size === "compact";
-
-  /*
-   * The icon variant: one square button, no visible label.
-   *
-   * It carries `aria-label` and `title` so the action is announced and shown on
-   * hover — an icon-only control with neither is unusable and fails WCAG. The
-   * tick replaces the basket once the item is in, and pressing it again takes
-   * it out, so one button reports and changes its own state rather than
-   * sitting beside a separate "remove".
-   *
-   * "Buy now" is deliberately not here. At 44px there is room for one honest
-   * target, and the product page carries both actions in full.
-   */
-  if (size === "icon") {
-    const label = added ? copy.product.removeFromCart : copy.product.addToCart;
-    return (
-      <button
-        type="button"
-        onClick={() => (added ? removeFromCart(slug) : addToCart(slug))}
-        aria-pressed={added}
-        aria-label={label}
-        title={label}
-        className={`btn-icon ${added ? "btn-icon-on" : ""}`}
-      >
-        <svg
-          viewBox="0 0 24 24"
-          width="20"
-          height="20"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="1.9"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          aria-hidden="true"
-          focusable="false"
-        >
-          {added ? (
-            <path d="M4.5 12.5l5 5 10-11" />
-          ) : (
-            <>
-              <path d="M4 7h16l-1.3 11.2a2 2 0 0 1-2 1.8H7.3a2 2 0 0 1-2-1.8z" />
-              <path d="M9 7V5.5a3 3 0 0 1 6 0V7" />
-            </>
-          )}
-        </svg>
-      </button>
-    );
-  }
 
   return (
     <div className={`flex ${compact ? "flex-col" : "flex-wrap"} gap-2.5`}>
@@ -132,7 +90,30 @@ export function CartButton({
             {copy.product.inCart}
           </>
         ) : (
-          copy.product.addToCart
+          <>
+            {/* The basket travels with the words rather than replacing them.
+                On a card this used to be the whole button — a 44px square with
+                a basket in it and the label only in `aria-label`, which reads
+                as an unlabelled control to anyone who is not already sure what
+                it does. The icon still helps it be found at a glance; it is
+                just no longer carrying the meaning on its own. */}
+            <svg
+              viewBox="0 0 24 24"
+              width="18"
+              height="18"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.9"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+              focusable="false"
+            >
+              <path d="M4 7h16l-1.3 11.2a2 2 0 0 1-2 1.8H7.3a2 2 0 0 1-2-1.8z" />
+              <path d="M9 7V5.5a3 3 0 0 1 6 0V7" />
+            </svg>
+            {copy.product.addToCart}
+          </>
         )}
       </button>
 

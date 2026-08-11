@@ -59,11 +59,15 @@ export const en = {
   /**
    * Payment methods.
    *
-   * These are NAMES, set as text. The card-scheme, Google Pay, iDEAL and
+   * The scheme NAMES are text. The card-scheme, Google Pay, iDEAL and
    * Bancontact marks are trademarks licensed to merchants who actually accept
    * them — drawing lookalikes would be the same counterfeit-trust-mark problem
    * as the EU pharmacy logo (§2a). Each scheme supplies official assets once
-   * the merchant account exists, and they drop straight in here.
+   * the merchant account exists, and they drop straight into `PaymentIcon`.
+   *
+   * The glyph beside each name is ours and draws the KIND of payment — a card,
+   * a phone, a coin, a bank — so the row has weight without borrowing anyone's
+   * badge.
    */
   payments: {
     heading: "Ways to pay",
@@ -75,9 +79,22 @@ export const en = {
     googlePay: "Google Pay",
     crypto: "Crypto",
     cryptoNote: "BTC, ETH, USDT and 400+ more",
-    /** Sits under the row. Says what the badges do NOT mean. */
+    bankTransfer: "Bank transfer",
+    bankTransferNote: "IBAN, SEPA",
+    whatsapp: "WhatsApp",
+    whatsappNote: "Arrange it in chat",
+    /**
+     * Sits under the row.
+     *
+     * This used to end "Nothing is charged on this website." Every word of it
+     * was true and swiss was still right to cut it: on a shop, a line about
+     * what does not happen reads as an apology for the shop existing. §8a asks
+     * this footnote to stop a strip of methods reading as "type your card in
+     * here", and saying plainly WHEN payment happens does that job without the
+     * flinch. Do not restore a sentence that only says no.
+     */
     footnote:
-      "Payment is arranged when we confirm your order. Nothing is charged on this website.",
+      "Pick a method now and pay when we confirm your order — we send a secure payment link, or bank details if you would rather transfer.",
   },
 
   /**
@@ -163,7 +180,21 @@ export const en = {
     browseProducts: "Browse products",
     askQuestion: "Ask a question",
     shopByCategory: "Shop by category",
-    popularNow: "Popular right now",
+    /**
+     * ⚠️ This heading describes HOW the row is picked, and nothing else.
+     *
+     * It said "Popular right now", which is a claim about what other people
+     * have bought — and this site measures nothing: no order history, no
+     * analytics, not even a cookie, which the privacy page relies on being
+     * true. §14b already banned that exact phrase for the basket's suggestion
+     * rows and even names it as the example to avoid; the homepage was simply
+     * never checked against the rule it prompted.
+     *
+     * The row is one product from each of the first six sections of the
+     * catalogue, so the heading says that. When something real ranks them, the
+     * wording changes in the same commit as the ranking, not before it.
+     */
+    oneFromEachRange: "One from each range",
     seeAllProducts: "See all products",
   },
 
@@ -253,7 +284,7 @@ export const en = {
       lead: "What this website stores, what it does not, and where it lives.",
       summaryHeading: "The short version",
       summaryBody:
-        "This site has no accounts, no analytics, no advertising and no tracking. It sets no cookies. Nothing you do here is sent to us unless you choose to send it — an enquiry, or an email address for a back-in-stock alert.",
+        "This site has no accounts, no analytics, no advertising and no tracking. It sets no cookies. Nothing you do here is sent to us unless you choose to send it — a message from the contact form, an enquiry, or an email address for a back-in-stock alert.",
       storedHeading: "What is stored on your device",
       storedBody:
         "Two small settings are saved in your browser's local storage. They stay on your device, are readable only by this site, and are never transmitted anywhere. Clearing your browser data removes them.",
@@ -266,18 +297,31 @@ export const en = {
        * what `NotifyForm` and `/api/notify` do — if either changes, this
        * changes with it.
        */
+      /**
+       * Added the same day the contact form was built, and that is the rule
+       * rather than a coincidence: §14a says the privacy page changes in the
+       * SAME commit as anything that starts collecting data. A page that says
+       * "this site collects nothing" and has quietly gone out of date is worse
+       * than boilerplate, because it is trusted.
+       *
+       * Written to match exactly what `ContactForm` and `/api/contact` do. If
+       * either changes, this changes with it.
+       */
+      contactFormHeading: "If you send us a message",
+      contactFormBody:
+        "The contact form asks for your name, your email address, an optional phone number and your message. We use them to answer you and for nothing else: sending a message does not add you to any mailing list, and there is no tick box here that quietly does. The message is passed to the inbox or helpdesk we answer from and is not stored on this website — there is no database on it. Ask us at any time to delete what you sent.",
       notifyHeading: "If you ask to be told when a product is back",
       notifyBody:
         "A sold-out product offers a box for your email address. We use it to send you one message when that product is back in stock, and for nothing else. A second, separate tick box asks whether we may also email you about new products; it is never ticked for you, and leaving it alone changes nothing about the alert you asked for. Every email we send carries an unsubscribe link, and you can ask us to delete your address at any time. We do not sell or share it.",
       thirdPartyHeading: "Other companies",
       thirdPartyBody:
-        "The page fonts are served with the site itself rather than fetched from another company, so loading a page contacts no one but this site. If you choose to send an enquiry, it opens your own email app or WhatsApp — at that point their terms apply to the message you send, not ours.",
+        "The page fonts are served with the site itself rather than fetched from another company, so loading a page contacts no one but this site. A message sent from the contact form goes to the inbox or helpdesk we answer from, and that provider handles it under their terms as well as ours. If you choose instead to send an enquiry from your cart, it opens your own email app or WhatsApp — at that point their terms apply to the message you send, not ours.",
       hostingHeading: "Hosting",
       hostingBody:
         "The site is hosted on Vercel, which records ordinary server request logs, including IP addresses, in order to serve pages and resist abuse.",
       rightsHeading: "Your rights",
       rightsBody:
-        "Under the GDPR you may ask what personal data is held about you, ask for it to be corrected or deleted, and complain to your data protection authority. The only data this site collects is what you send us yourself: an enquiry, or an email address for a stock alert.",
+        "Under the GDPR you may ask what personal data is held about you, ask for it to be corrected or deleted, and complain to your data protection authority. The only data this site collects is what you send us yourself: a message from the contact form, an enquiry, or an email address for a stock alert.",
     },
     terms: {
       title: "Terms",
@@ -345,14 +389,25 @@ export const en = {
     metaDescription:
       "Questions about a product or an order? Here is how to reach our team.",
     eyebrow: "Contact",
-    lead: "Questions about a product, an order or working with us — we are happy to help.",
+    /* "or working with us" went with the supplier line above: this page is for
+       customers, and the lead should not promise something the help list and
+       the form's subjects no longer offer. */
+    lead: "Questions about a product or an order — write to us and we will come back to you.",
     howToReach: "How to reach us",
     detailsPending: "Contact details are being finalised.",
     whatWeHelpWith: "What we can help with",
+    /**
+     * Three, not four. "Listing your products with us" was here and swiss cut
+     * it: this site sells to customers, and an invitation to suppliers on the
+     * customer contact page answers a question no visitor to it is asking.
+     *
+     * Whatever is in this list, the form's subject dropdown offers the same
+     * three choices — a page that says it can help with something the form
+     * cannot even name is the sort of small inconsistency §14 exists to stop.
+     */
     helpPoints: [
       "Finding a product in the catalogue",
       "Questions about a company's range",
-      "Listing your products with us",
       "Anything about an existing enquiry",
     ],
     labels: {
@@ -362,6 +417,70 @@ export const en = {
     },
     whatsapp: "Message us on WhatsApp",
     signal: "Message us on Signal",
+
+    /**
+     * The contact form.
+     *
+     * ⚠️ Every string here is bound by §14a. In particular `doneHeading` and
+     * `doneBody` are only ever shown after the endpoint has confirmed the
+     * message reached its destination — never on a hopeful submit — and
+     * `notConfigured` is what stands in its place when no destination is set,
+     * shown ABOVE AN EMPTY FORM rather than after somebody has typed.
+     *
+     * `replyTime` deliberately does not exist. "We reply within 24 hours" is
+     * the obvious line to write here and it is a promise about an office whose
+     * hours nobody has told us (§2, §14).
+     */
+    form: {
+      heading: "Send us a message",
+      lead: "Tell us what you need and we will come back to you by email.",
+      nameLabel: "Your name",
+      emailLabel: "Email address",
+      phoneLabel: "Phone number",
+      phoneOptional: "Optional",
+      subjectLabel: "What is it about?",
+      subjects: {
+        product: "A product in the catalogue",
+        order: "An enquiry or order I have sent",
+        other: "Something else",
+      },
+      messageLabel: "Your message",
+      messagePlaceholder:
+        "Tell us which product or order this is about, and what you need.",
+      submit: "Send message",
+      submitting: "Sending…",
+      privacyNote:
+        "We use what you send here to answer you, and for nothing else — you are not added to any mailing list. More in our ",
+      privacyLink: "privacy notice",
+      doneHeading: "Message sent",
+      doneBody:
+        "Thank you — it has reached us and we will reply to the email address you gave.",
+      errorName: "Please tell us your name.",
+      errorEmail: "That email address does not look right, so we could not reply to it.",
+      errorMessage: "Please write a little more, so we know what you need.",
+      /**
+       * ⚠️ Both of these send somebody somewhere else, so they may only name a
+       * route that is actually open.
+       *
+       * They used to say "the email address above" and "the details above".
+       * Neither was true: the details sit BESIDE the form on a wide screen and
+       * BELOW it on a phone, never above — and while `siteFacts.contact` is
+       * still TODO that section reads "contact details are being finalised".
+       * So a visitor whose message failed was pointed at a heading that told
+       * them nothing. A form that breaks and then misdirects is worse than one
+       * that breaks.
+       *
+       * The WhatsApp and Signal buttons are the one route that is open in
+       * every state: they are fixed to the corner of every page and their
+       * numbers are set (§2 — reserved demo numbers). Keep it that way. If
+       * these lines are ever pointed back at the written details, they must
+       * become conditional on those details existing.
+       */
+      errorSending:
+        "The message could not be sent just now. Please try again, or reach us on WhatsApp or Signal using the buttons in the corner of this page.",
+      notConfigured:
+        "The message form is not connected yet, so nothing typed into it would reach us. Please use the WhatsApp or Signal button in the corner of this page in the meantime.",
+    },
   },
 
   /** A single product's page. */
@@ -460,6 +579,23 @@ export const en = {
     headerLabel: "Cart, {count} items",
     headerLabelEmpty: "Cart, empty",
     headerLabelOne: "Cart, 1 item",
+
+    /**
+     * The two header controls, written out.
+     *
+     * These are the VISIBLE words. The three labels above are the accessible
+     * names, which carry the count as well — "Shopping cart" on screen beside
+     * the badge, "Cart, 3 items" announced, because a screen reader gets no
+     * benefit from the badge and a sighted visitor gets none from hearing the
+     * number twice.
+     *
+     * They are words rather than bare icons for the reason `CartButton`
+     * records: a control whose only label is an `aria-label` is unlabelled to
+     * everyone who can see it. A basket glyph is nearly universal and survives
+     * alone on a phone; "Checkout" is a step in a process and does not.
+     */
+    headerCart: "Shopping cart",
+    headerCheckout: "Checkout",
     emptyTitle: "Your cart is empty",
     emptyBody:
       "Add products from the catalogue and they will collect here, so you can send us several at once instead of one at a time.",
@@ -475,8 +611,19 @@ export const en = {
      */
     noAccountNeeded:
       "No account, no sign-up, no password. Send your cart and we reply — you never have to register to order.",
+    /**
+     * ⚠️ Faces forwards. It opened "No payment is taken on this site", and §8a
+     * settled that argument once already: swiss cut the same sentence from the
+     * payment strip with the right question — then what is the shop for? A line
+     * that only says what does not happen is the one thing on a storefront
+     * nobody needs to read, and it was stale as well as negative, describing an
+     * email-and-WhatsApp basket from before checkout existed.
+     *
+     * It now says how ordering works, which discharges the same duty in the
+     * useful direction. Do not restore a sentence that only says no.
+     */
     sendLead:
-      "No payment is taken on this site. Pressing a button below opens your own email or WhatsApp with the cart already written out, and nothing is sent until you press send there.",
+      "Check out in three short steps, or send the cart straight to us on WhatsApp — it opens with everything written out and you press send. Either way we confirm availability first, then send a payment link or bank details.",
     sendByEmail: "Send cart by email",
     sendByWhatsApp: "Send cart on WhatsApp",
     subject: "Product enquiry",
@@ -507,6 +654,25 @@ export const en = {
     freeUnits: "{count} free",
     goToCheckout: "Checkout",
     keepShopping: "Keep shopping",
+
+    /**
+     * The suggestions under the basket.
+     *
+     * ⚠️ Both headings describe HOW the row was picked, and nothing else.
+     *
+     * The obvious wording — "Often bought with these", "Customers also bought",
+     * "Popular right now" — is a claim about what other people have done, and
+     * nothing on this site measures that. There is no order history, no
+     * analytics, not even a cookie (§14 leans on that being true). A row headed
+     * "often bought together" over four products chosen by matching a category
+     * string is an invented fact in the §2 sense, and it is the exact kind that
+     * survives to launch because it reads as ordinary shop furniture.
+     *
+     * These two say what the code actually does. When real order data exists,
+     * the heading may change at the same commit as the ranking and not before.
+     */
+    recommendedHeading: "More in these categories",
+    recommendedEmptyHeading: "Start with these",
   },
 
   /**
@@ -522,7 +688,7 @@ export const en = {
     metaDescription:
       "Complete your order — your details, delivery and how you would like to pay. No account needed.",
     eyebrow: "Checkout",
-    lead: "Three short steps. No account, no password, and nothing is charged here.",
+    lead: "Three short steps, no account and no password. You choose how to pay and we send the payment link with your confirmation.",
 
     noAccount: "No account needed",
     noAccountBody:
@@ -546,7 +712,7 @@ export const en = {
 
     paymentHeading: "How would you like to pay?",
     paymentLead:
-      "Choose a method and we will send a secure payment link with your order confirmation. Nothing is charged on this page.",
+      "Choose a method and we will send a secure payment link with your order confirmation — or bank details, if you would rather transfer.",
 
     reviewHeading: "Check your order",
     reviewDetails: "Your details",

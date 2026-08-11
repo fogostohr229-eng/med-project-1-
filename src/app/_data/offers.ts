@@ -54,6 +54,25 @@ export const MULTIBUY = {
 export const FREE_DELIVERY_THRESHOLD_MINOR = 50000;
 
 /**
+ * What delivery costs UNDER that threshold, in minor units (cents).
+ *
+ * `null` until swiss sets it, and `null` is a real state rather than a gap: the
+ * order overview shows the delivery line either way, because a checkout that
+ * hides the line entirely lets somebody reach the total believing there is no
+ * charge at all. Unset, the line says the amount is confirmed with the order.
+ *
+ * ⚠️ Do NOT put a plausible number here to make the layout look finished. A
+ * delivery charge shown at checkout is a price quoted to a customer (§2), and
+ * "€10.00" invented to fill a row is exactly the kind of number that survives
+ * into a live site because it looked right. The reference swiss supplied shows
+ * €10.00 in this row; that is the one part of it that cannot be built from a
+ * guess.
+ *
+ * Setting it fills the line, the total and the review step at once.
+ */
+export const DELIVERY_FEE_MINOR: number | null = null;
+
+/**
  * The offers shown in the hero carousel, in order.
  *
  * Both are terms swiss has confirmed. The free-delivery figure is not written

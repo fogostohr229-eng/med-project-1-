@@ -96,13 +96,7 @@ export function ThemeToggle() {
       aria-label={label}
       title={label}
       aria-pressed={isDark}
-      className="link-quiet inline-flex items-center justify-center rounded-[var(--radius)] border"
-      style={{
-        minHeight: "2.75rem",
-        minWidth: "2.75rem",
-        borderColor: "var(--border)",
-        backgroundColor: "var(--surface-raised)",
-      }}
+      className="header-action"
     >
       {theme === null ? (
         <span style={{ width: 20, height: 20 }} aria-hidden="true" />

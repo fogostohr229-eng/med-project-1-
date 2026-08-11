@@ -7,9 +7,9 @@ import { CategoryIcon } from "./_components/CategoryIcon";
 import { OfferCarousel } from "./_components/OfferCarousel";
 import { PaymentMethods } from "./_components/PaymentMethods";
 import {
-  catalogue,
   catalogueCategories,
   categorySlug,
+  productsInCategory,
 } from "./_data/catalogue";
 import { copy } from "@/dictionaries";
 
@@ -19,8 +19,25 @@ export const metadata: Metadata = {
 };
 
 export default function Home() {
-  const featured = catalogue().slice(0, 6);
   const categories = catalogueCategories();
+
+  /*
+   * The row under "One from each range": the first product of each of the
+   * first six sections.
+   *
+   * It was `catalogue().slice(0, 6)`, which is the first six rows of the file
+   * — and because the catalogue is grouped by section, all six were variants
+   * of the same medicine. Six near-identical cards is a poor advertisement for
+   * a catalogue of eleven sections, and it made the old heading worse: they
+   * were not "popular", they were merely first.
+   *
+   * Taking one per section shows the breadth on the homepage and matches the
+   * heading exactly, which is the point of §14b — the words over a row say how
+   * the row was chosen.
+   */
+  const featured = categories
+    .slice(0, 6)
+    .flatMap((category) => productsInCategory(category).slice(0, 1));
 
   return (
     <>
@@ -125,7 +142,7 @@ export default function Home() {
       {featured.length > 0 ? (
         <section className="container-page section-y reveal">
           <div className="flex flex-wrap items-baseline justify-between gap-4">
-            <h2 className="text-2xl">{copy.home.popularNow}</h2>
+            <h2 className="text-2xl">{copy.home.oneFromEachRange}</h2>
             <Link
               href={"/products"}
               className="link text-sm font-medium"

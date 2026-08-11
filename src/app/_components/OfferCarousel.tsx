@@ -14,10 +14,21 @@ import { fill } from "@/dictionaries";
  * indexes whichever slide happened to be first; and an offer that rotates away
  * after four seconds is an offer half the visitors never read.
  *
- * This is a scroll-snap row instead. Every offer is in the HTML, all of it is
- * readable, and on a phone it swipes — which is the gesture people actually
- * use. On a wide screen the offers simply sit side by side, because there is
- * room and sliding them would be decoration pretending to be a feature.
+ * Every offer is in the HTML and all of it is readable. On a wide screen they
+ * sit side by side; on a phone they stack.
+ *
+ * ── WHY THEY STACK RATHER THAN SWIPE ─────────────────────────────────────────
+ *
+ * This was a scroll-snap row, on the reasoning that swiping is the gesture
+ * people use on a phone. Looked at, it was the chip lesson from §1a for the
+ * third time: the second card was sliced down the middle at the right edge of
+ * the screen, mid-word, and a sliced card reads as a broken layout rather than
+ * as an invitation to swipe. Nobody swipes something they think is broken.
+ *
+ * Stacking costs a little height and shows both offers whole. Note that
+ * `.scroll-x` is gone with it — `/layout-check` deliberately skips anything
+ * inside one, so the row was exempt from the very measurement that would have
+ * caught this.
  *
  * It also needs no `prefers-reduced-motion` handling, because nothing moves on
  * its own (§13b).
@@ -28,8 +39,8 @@ import { fill } from "@/dictionaries";
  */
 export function OfferCarousel() {
   return (
-    <div className="scroll-x offer-rail -mx-1 px-1 pb-1">
-      <ul className="flex gap-3">
+    <div className="offer-rail">
+      <ul className="flex flex-wrap gap-3">
         {heroOffers.map((offer) => (
           <li key={offer.id} className="offer-slide">
             <Link href={offer.href} className="card offer-card">

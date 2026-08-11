@@ -12,35 +12,26 @@
  * entirely — the correct answer for a site that is not a payment processor.
  */
 
+import { isWebhookConfigured, postToWebhook } from "./webhook";
+
 const WEBHOOK_URL = process.env.ORDER_WEBHOOK_URL ?? "";
 const WEBHOOK_TOKEN = process.env.ORDER_WEBHOOK_TOKEN ?? "";
 
 /** Fails closed, exactly like SITE_INDEXING and NOTIFY_WEBHOOK_URL. */
 export function isOrderConfigured(): boolean {
-  return WEBHOOK_URL.trim().length > 0;
+  return isWebhookConfigured(WEBHOOK_URL);
 }
 
 /** Throws on a non-2xx so the route can answer honestly. */
 export async function sendOrder(order: unknown): Promise<void> {
-  if (!isOrderConfigured()) {
-    throw new Error("ORDER_WEBHOOK_URL is not set");
-  }
-
-  const response = await fetch(WEBHOOK_URL, {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      ...(WEBHOOK_TOKEN ? { Authorization: `Bearer ${WEBHOOK_TOKEN}` } : {}),
-    },
-    body: JSON.stringify({
+  await postToWebhook({
+    url: WEBHOOK_URL,
+    token: WEBHOOK_TOKEN,
+    variableName: "ORDER_WEBHOOK_URL",
+    payload: {
       ...(order as Record<string, unknown>),
       source: "website",
       receivedAt: new Date().toISOString(),
-    }),
-    signal: AbortSignal.timeout(10000),
+    },
   });
-
-  if (!response.ok) {
-    throw new Error(`Order destination returned ${response.status}`);
-  }
 }

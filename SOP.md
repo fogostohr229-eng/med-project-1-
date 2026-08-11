@@ -54,6 +54,17 @@ on a phone is found by the buyer, not by us.
   the same six links fit 768px with room to spare, so it now switches at `md`.
   **Re-measure whenever a nav item is added or removed** — the breakpoint is a
   measurement, not a preference, and it changed the moment the switch went.
+- **A header control counts as a nav item for that measurement.** Adding
+  "Shopping cart" and "Checkout" as worded buttons pushed the actions across
+  the nav at exactly 768px, and "FAQ" and "Contact" disappeared underneath
+  them. The words now wait until 1024px, where all of it has been measured to
+  fit; between 768 and 1024 the pair is two icons.
+- **Something sitting on top of something else is invisible to
+  `/layout-check`.** It measures content wider than the screen, and an overlap
+  makes nothing wider — the header stayed exactly 768px while two links vanished
+  under a button. Nothing but looking at it catches this, which is the whole of
+  §12 in one sentence, and it is why §1a says it removes the excuse for one
+  specific fault rather than replacing the eye.
 
 ### 1a. Measure it, do not only look at it
 
@@ -67,6 +78,23 @@ build without a word.
 page whose content is wider than the screen**, naming the elements responsible.
 Run it after adding a page. `?auto=1` starts it without a click, so it can be
 driven from a script.
+
+**Read its verdict with `--dump-dom`, not `--screenshot`.** The checker writes
+its answer into the page as text, and a screenshot only catches whichever
+moment the clock ran out — every attempt caught it mid-run, reporting "9 of 76"
+as though something had stalled. Warm the routes with `curl` first or the dev
+server compiles each one on demand while the checker waits on it.
+
+```bash
+chromium --headless --disable-gpu --no-sandbox --window-size=1280,2000 \
+  --virtual-time-budget=600000 --dump-dom \
+  "http://localhost:3000/layout-check?auto=1" \
+  | sed -e 's/<script[^>]*>.*<\/script>//g' -e 's/<[^>]*>/ /g' \
+  | tr -s ' ' | grep -o "No page scrolls sideways[^.]*\.\|scrolls sideways at [0-9]*px"
+```
+
+Expect `No page scrolls sideways at any checked width.` Anything else names the
+route and width to go and look at.
 
 It works by measuring the pages in same-origin iframes — no dependency, no
 headless browser, nothing shipped to a visitor. It skips anything inside a
@@ -243,18 +271,125 @@ once with `light-dark()` so there is no separate dark-mode block to keep in sync
 **Only exception:** outside brand colours (WhatsApp green, Signal blue), which are
 still declared as tokens and used for nothing else.
 
-## 8. Pictures are drawn in code
+## 8. Pictures
 
-**Rule.** Artwork is original SVG. No stock photography, no licensed icon sets, no
-external image requests.
+**Rule.** Where a design calls for a photograph, ship a photograph. Drawn SVG is
+for marks, icons and diagrams — the things that genuinely are drawings.
 
-**Why.** No licence risk on a commercial site, nothing a content policy can block,
-no extra requests, and each drawing re-tints itself in dark mode. Also: a
-photograph of a medicine pack that does not exist would be a claim about a
-product.
+**Superseded 2026-08-09.** This section used to say all artwork was original SVG,
+and every reason it gave was true: no licence risk, nothing a content policy can
+block, no extra request, and a drawing re-tints itself in dark mode. It was still
+wrong, because it optimised the wrong thing. A demo exists so a design can be
+judged, and a drawing cannot show what a photograph will do to a card — how much
+weight it pulls against the text, how much of the card it should take, whether
+the price still reads first. swiss asked for pictures three times before this was
+heard. Do not re-derive the drawn-artwork argument; it has been had.
 
-Real photographs drop in later without a redesign — `.media-tile` keeps the same
-frame and ratio either way, so adding them cannot reflow a grid.
+### 8c. A photograph goes in whole, and the layout bends to fit it
+
+**Rule.** Where a photograph appears, the frame is shaped like the photograph
+and shows the subject entire. Give the picture the full width of whatever
+carries it, put it first, and let the text follow.
+
+**Why.** A drawing can be authored to fit any slot it is given, so a drawn
+placeholder never tests the layout. A photograph is the opposite: the product
+card here had a third-width picture column beside the text, and a landscape
+photograph cropped into it showed a piece of a bottle cap and no product at
+all. It read as an image that had failed to load. swiss called the card
+unprofessional, which is the whole verdict a demo exists to avoid.
+
+**So, in order:**
+
+- **The frame matches the file.** These are 4:3, so the card frame is 4:3 and
+  `object-cover` has nothing left to trim. A mismatch is where the crop damage
+  happens.
+- **A placeholder must be a composed shot, not a detail.** Every crop contains
+  at least one whole object with room around it. No product photographer
+  delivers a fragment, so a fragment cannot stand in for one.
+- **Cut every crop from one retouched master.** Then a thing removed for a
+  reason cannot survive in one forgotten corner of one crop.
+- **The lead picture on a page is never lazy-loaded.** Lazy is right for a
+  dozen cards below the fold and wrong for the one image somebody came to look
+  at — it paints an empty box exactly where the subject should be. Its `sizes`
+  is measured too: a stale one fetches a picture a third of the size it paints
+  and upscales it.
+- **Judge a set of crops as a set.** Six crops looked at one at a time all
+  passed; laid out as one contact sheet, three of them were plainly cutting the
+  bottle in half at the frame edge. A prop may run off the edge — a glass, a
+  leaf, a towel — but the subject may not. The contact-sheet snippet is in
+  `_data/demo-photos.ts`; run it after any recut.
+
+**The eager/lazy prop changed name.** `priority` is deprecated as of Next 16.
+It is not inert once deprecated — it leaves the tag with no loading hint at
+all, and the dev server prints a line asking for `loading="eager"` on every
+request of the page. The replacements, from
+`node_modules/next/dist/docs/01-app/03-api-reference/02-components/image.md`:
+
+| Want | Use |
+| --- | --- |
+| The one LCP image above the fold | `preload` |
+| Eager, but not the LCP element | `loading="eager"` / `fetchPriority="high"` |
+| Everything below the fold | `loading="lazy"` (the default) |
+
+`preload` must not be combined with the other two — the docs say they supersede
+it rather than reinforce it.
+
+**Deleting a picture's cache after replacing the file.** Next stores optimised
+copies keyed by path, so replacing a file at the same path serves the old
+picture through a rebuild and a restart.
+
+```bash
+rm -rf .next/dev/cache/images   # then restart the server
+```
+
+**Check the path before trusting the command.** This used to say
+`.next/cache/images`, which in the current version does not exist — so the
+command deleted nothing, silently, and a recut photograph went on being served
+at its old bytes through two restarts while it was being screenshotted and
+judged. A clear cache is worth verifying rather than assuming:
+
+```bash
+find .next -type d -name images          # where it actually is
+curl -s -o /dev/null -w '%{size_download}\n' \
+  "http://localhost:3000/_next/image?url=%2Fdemo%2Fproduct-05.jpg&w=828&q=75"
+```
+
+A byte count identical to the one before the recut means it is still cached.
+
+**Placeholder photography is fine, and must be labelled.** It lives in
+`_data/demo-photos.ts`, is picked by a hash of the slug so it never changes under
+a returning visitor (§9), and is kept OFF the product record — `Product.image`
+feeds structured data, so a placeholder there would publish a picture of one
+thing as a picture of another, which is the invented fact §2 forbids.
+
+**Still true, and not negotiable:**
+
+- No stock library, no licensed icon set, no external image host. Placeholders
+  are cut from something swiss supplied.
+- Nothing printed on a pack in a picture may make a claim. A carton reading
+  "Health you can trust" is §2 in a photograph, and gets retouched out before it
+  ships.
+- Real photographs drop in later without a redesign — `.media-tile` keeps the
+  frame and the ratio either way, so swapping them cannot reflow a grid.
+
+## 8b. Build what the reference shows
+
+**Rule.** When swiss supplies a reference — a screenshot, a mockup, a link, a
+photograph — build that, as shown. Not an interpretation of it, not the idea
+behind it. If part of it cannot ship, build the rest exactly and say which part
+and why.
+
+**Why.** A reference is the specification. Substituting something "equivalent"
+throws away the one unambiguous statement of what was wanted and replaces it
+with a guess, and the gap is never discovered until it is shown to a client.
+Every hour spent defending the substitution is an hour not spent building.
+
+**This applies to every page, present and future** — the catalogue, the blog, and
+anything asked for later — without being restated each time.
+
+**Where a rule genuinely blocks the reference** (§2 on invented facts, §8a on
+trust marks), the conflict is worth one plain sentence at the time. Then build
+everything the rule does not block.
 
 ## 9. Never use `Math.random()` or `new Date()` in a render
 
@@ -315,6 +450,25 @@ chromium --headless --disable-gpu --no-sandbox --hide-scrollbars \
 - Headless reports `hover: none`, so `@media (hover: hover)` rules never apply.
   A hover state cannot be screenshotted directly — relax the query temporarily,
   check, then revert.
+- **A missing photograph in one screenshot is not a bug yet — take it again.**
+  Image loading races the virtual clock, and the race is lost more often at
+  `--force-device-scale-factor=2` than at 1. The same page at the same width
+  gave a photograph on one run and an empty frame on the next three. Before
+  believing a blank frame, run it four times, and check the picture at another
+  scale factor. Sample the pixel rather than squinting at the image:
+
+  ```bash
+  python3 -c "
+  from PIL import Image
+  im = Image.open('shot.png').convert('RGB'); w, h = im.size
+  print(im.getpixel((int(w * 0.5), int(h * 0.30))))"
+  ```
+
+  What is worth chasing is a difference that holds still: a frame blank on
+  every run, or blank at one width and filled at another. Two real faults were
+  found underneath this one — a deprecated prop and a stale image cache — and
+  both were confirmed by something other than the screenshot that suggested
+  them. Confirm off the screenshot before changing code for it.
 
 **Why.** Four real bugs on this site were invisible in the code and obvious in a
 screenshot: icons rendering 0px wide, a button label leaking through a clipped
@@ -424,6 +578,28 @@ invented answer to "how long does delivery take" is a published promise under
 the client's name, and a legal page that looks complete but carries invented
 registration details is worse than one that says plainly it is not ready.
 
+### 14b. A recommendation may only be labelled with what it actually knows
+
+**Rule.** The heading over a row of suggested products describes **how the row
+was chosen**. Never how other people behaved.
+
+"Often bought with these", "Customers also bought", "Frequently bought
+together", "Popular right now", "Trending" — every one of them is a claim about
+other people's orders, and this site measures nothing. There is no order
+history, no analytics and no cookie, which §14 relies on being true when the
+privacy page says so. A row headed "often bought together" over four products
+picked by matching a category string is an invented fact (§2), and a
+particularly easy one to miss because it reads as ordinary shop furniture
+rather than as a claim.
+
+The basket's rows say **"More in these categories"** and **"Start with these"**,
+which is exactly what the code does. When real order data exists, the heading
+changes in the same commit as the ranking — not before it.
+
+**The same trap, elsewhere:** a "bestseller" badge, a star rating with no
+reviews behind it, "500+ happy customers", "selling fast". If nothing in the
+repo can produce the number, the words do not go on the page.
+
 **So:** questions about the catalogue, prescription marking, what an enquiry is,
 and what is stored in the browser — yes, all verifiable in the code. Questions
 about delivery times, delivery costs, payment, returns or refunds — **not until
@@ -468,6 +644,17 @@ one that has quietly gone out of date is worse than boilerplate.
 **Every form gets a honeypot.** An off-screen field, out of the tab order and
 hidden from assistive technology, answered with a 200 so a bot learns nothing.
 
+**A form that is off must name a route that is actually open.** "Use the email
+address above" is only help if there is an email address above. On the contact
+page there was not: `siteFacts.contact` is still TODO, so the section it pointed
+at read "contact details are being finalised", and on a phone that section is
+*below* the form anyway. Failing closed is the easy half; the hard half is that
+the fallback has to be real. Both the not-connected notice and the send-failed
+error now name the WhatsApp and Signal buttons, which are fixed to the corner of
+every page and have working numbers — the one route open in every state. If a
+fallback is ever pointed back at the written details, it becomes conditional on
+those details existing.
+
 ## 8a. Someone else's trust mark is never drawn in code
 
 §8 says artwork is original SVG. This is the corollary: a mark that exists to
@@ -475,16 +662,68 @@ certify a relationship — a payment scheme, a certification body, a regulator �
 may only be shown by someone who actually holds that relationship, and each of
 them issues the official files to those who do.
 
-So iDEAL, Bancontact, the card schemes, Google Pay and the coin logos are set as
-**names in type**, inside the site's own pill, until the merchant accounts
-exist. It costs nothing visually and it is honest. Drawing a lookalike would put
-a certification on the site that no one has granted — the same fault as the EU
-common pharmacy logo in §2a, which is the standing exception that proves this
-rule rather than an argument against it.
+So iDEAL, Bancontact, the card schemes and Google Pay are set as **names in
+type**, inside the site's own pill, until the merchant accounts exist. It costs
+nothing visually and it is honest. Drawing a lookalike would put a certification
+on the site that no one has granted — the same fault as the EU common pharmacy
+logo in §2a, which is the standing exception that proves this rule rather than
+an argument against it.
 
-A payment strip also needs a line saying what it does NOT mean. On a site that
-takes no payment, a row of method badges reads as "you can pay here"; the
-footnote under it says payment is arranged at confirmation.
+### The test, since "is it a logo" was the wrong question
+
+This rule first swept up the coin logos with the card schemes, and that was
+wrong — it was reading "famous mark" where the rule says "certification". Ask
+instead:
+
+> **Does the mark say something about US? Or does it only name a thing?**
+
+- **Says something about us** — Visa, Mastercard, Maestro, Google Pay, iDEAL,
+  Bancontact, the EU common logo, a pharmacy register, a certification body.
+  There is an organisation that accepts members, it issues the artwork on
+  acceptance, and displaying it unaccepted is a false claim. **Never drawn.**
+- **Only names a thing** — Bitcoin, Ethereum. No organisation accepts
+  merchants, so there is no relationship to misstate, and both marks were put
+  out for free use. Drawing one says "this currency", exactly as the word does.
+  **May be drawn** — they are in `_components/CoinIcons.tsx`.
+- **Names a thing, but somebody owns the picture** — Tether/USDT, and most of
+  the other four hundred. Nothing is certified, but the mark is a company's
+  property, so it stays as letters in the note. WhatsApp sits just inside the
+  line and is drawn, because the site already draws it to say which app a
+  message opens in, which is naming a destination rather than claiming an
+  endorsement.
+
+The point of writing this down: swiss asked twice for the crypto logos, and the
+first answer was a rule applied by reflex rather than by its reason. A rule
+whose reason has not been re-read is how a defensible position turns into an
+excuse.
+
+A payment strip also needs a line saying **when** payment happens. On a site
+that takes no payment at the click of a button, a row of method badges reads as
+"type your card in here"; the footnote under it says payment is arranged at
+confirmation.
+
+**Write that line forward, never as an apology.** It used to end "Nothing is
+charged on this website", and swiss cut it with the right question: then what
+is the shop for? Every word was true and the sentence still did damage, because
+a line about what does not happen is the one thing on a storefront nobody needs
+to read. It now says how paying works — a secure link with the confirmation, or
+bank details for a transfer — which discharges the same duty facing forwards.
+Do not restore a sentence that only says no.
+
+**The glyph may show the kind of payment; it may never be the scheme's mark.**
+swiss asked for logos and this is the half that ships: `PaymentIcon` draws a
+card, a phone, a coin, a bank in our own line weight, with the scheme's name in
+text beside it. Naming a scheme in type has never been the problem — putting up
+its badge is, because the badge means *this merchant has been accepted by us*.
+Official artwork arrives with the merchant account and drops into that one
+file. The row is already sized for it.
+
+**Two methods need no merchant account and should be in every such row.** A
+bank transfer needs an IBAN, and arranging payment over WhatsApp needs a phone
+number. They are the entries that are true on day one, which is why they are
+there and not buried. WhatsApp Pay is a different, specific product that does
+not operate in this market — the label says "Arrange it in chat" for that
+reason, and must not be shortened into a claim.
 
 ## 15. Deployment
 
@@ -542,6 +781,25 @@ Kept so nothing has to be repeated. Newest last.
 | 2026-08-09 | Remove the prescription and availability filters | Built — badges stay, filters gone |
 | 2026-08-09 | Build the blog page to the reference design | Built — hero, grid, sidebar, load more |
 | 2026-08-09 | No text spilling out of boxes, now or on future pages | §1a — `/layout-check` measures every route |
+| 2026-08-09 | Push the code to GitHub | §14b — SSH key, `git push` |
+| 2026-08-09 | Build a reference exactly as given, not an interpretation | §8b |
+| 2026-08-09 | Put real pictures on the product cards so they can be judged | §8 — `_data/demo-photos.ts` |
+| 2026-08-09 | Same for the blog, and for every page asked for later | §8b |
+| 2026-08-09 | The card must show the full picture first, then everything else | §8c — picture on top, full width, 4:3 |
+| 2026-08-09 | Restart the server after a change so it can be looked at | §11 — and clear the image cache with it |
+| 2026-08-10 | Carry on from where the photography work stopped | §8c — crops recut, `priority` replaced, cache path corrected |
+| 2026-08-10 | The article cards are not up to the mark | §6, §8c — one photo-card primitive, picture flush to the card edge |
+| 2026-08-10 | Put logos on the payment methods | §8a — our own glyphs for the kind of payment; scheme marks still await the accounts |
+| 2026-08-10 | Drop "nothing is charged on this website" | §8a — the footnote says when payment happens, facing forwards |
+| 2026-08-10 | Add IBAN and WhatsApp as ways to pay | §8a — the two that need no merchant account |
+| 2026-08-10 | The crypto logos are still missing | §8a — BTC, ETH and USDT drawn; the test is certification, not fame |
+| 2026-08-10 | Build a proper checkout, to the reference | Built — order overview first, method rows with marks |
+| 2026-08-10 | Show related product cards in the basket, like Amazon | §14b — `lib/recommend.ts`, headed by how they are chosen |
+| 2026-08-10 | Put a count on the basket in the header | Already built — `CartIndicator`, verified with a real basket |
+| 2026-08-10 | A way to go straight to checkout from the header | Built — `CheckoutLink` beside the basket, both worded |
+| 2026-08-10 | Build a working contact form on the contact page | §14a — `ContactForm`, `/api/contact`, `CONTACT_WEBHOOK_URL`; privacy page updated in the same change |
+| 2026-08-11 | Carry on from where the contact form stopped | Types, lint and build pass; form checked at 390px and 1280px, light and dark; the misdirecting fallback fixed (§14a) |
+| 2026-08-11 | Push to GitHub, then deploy on Vercel | §14b, §15 — `git push` needs swiss to run it or approve it |
 
 ## Communication
 

@@ -36,6 +36,7 @@ export default function PrivacyPage() {
       sections={[
         { heading: p.summaryHeading, body: p.summaryBody },
         { heading: p.storedHeading, body: p.storedBody, items: [...p.storedItems] },
+        { heading: p.contactFormHeading, body: p.contactFormBody },
         { heading: p.notifyHeading, body: p.notifyBody },
         { heading: p.thirdPartyHeading, body: p.thirdPartyBody },
         { heading: p.hostingHeading, body: p.hostingBody },

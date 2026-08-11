@@ -25,6 +25,8 @@
  * outside it, and nothing in the UI, has to change.
  */
 
+import { isWebhookConfigured, postToWebhook } from "./webhook";
+
 /** Where subscriptions are POSTed. Unset means the feature is off. */
 const WEBHOOK_URL = process.env.NOTIFY_WEBHOOK_URL ?? "";
 
@@ -38,7 +40,7 @@ const WEBHOOK_TOKEN = process.env.NOTIFY_WEBHOOK_TOKEN ?? "";
  * off, and off means the form tells the truth about it.
  */
 export function isNotifyConfigured(): boolean {
-  return WEBHOOK_URL.trim().length > 0;
+  return isWebhookConfigured(WEBHOOK_URL);
 }
 
 export type NotifySignup = {
@@ -75,17 +77,11 @@ export function isPlausibleEmail(value: string): boolean {
  * reporting success for a POST that was rejected.
  */
 export async function sendNotifySignup(signup: NotifySignup): Promise<void> {
-  if (!isNotifyConfigured()) {
-    throw new Error("NOTIFY_WEBHOOK_URL is not set");
-  }
-
-  const response = await fetch(WEBHOOK_URL, {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      ...(WEBHOOK_TOKEN ? { Authorization: `Bearer ${WEBHOOK_TOKEN}` } : {}),
-    },
-    body: JSON.stringify({
+  await postToWebhook({
+    url: WEBHOOK_URL,
+    token: WEBHOOK_TOKEN,
+    variableName: "NOTIFY_WEBHOOK_URL",
+    payload: {
       email: signup.email,
       slug: signup.slug,
       productName: signup.productName,
@@ -96,12 +92,6 @@ export async function sendNotifySignup(signup: NotifySignup): Promise<void> {
       consent: signup.marketingOptIn ? ["restock", "marketing"] : ["restock"],
       source: "website",
       receivedAt: new Date().toISOString(),
-    }),
-    // A slow provider must not hold a request open indefinitely.
-    signal: AbortSignal.timeout(8000),
+    },
   });
-
-  if (!response.ok) {
-    throw new Error(`Notify destination returned ${response.status}`);
-  }
 }

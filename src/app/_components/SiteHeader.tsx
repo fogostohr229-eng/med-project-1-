@@ -3,6 +3,7 @@ import { siteFacts } from "@/lib/site-facts";
 import { NavLinks } from "./NavLinks";
 import { ThemeToggle } from "./ThemeToggle";
 import { CartIndicator } from "./CartIndicator";
+import { CheckoutLink } from "./CheckoutLink";
 import { MobileNav } from "./MobileNav";
 import { copy } from "@/dictionaries";
 
@@ -49,6 +50,7 @@ export function SiteHeader() {
 
           <div className="flex shrink-0 items-center gap-2">
             <CartIndicator />
+            <CheckoutLink />
             <ThemeToggle />
             <MobileNav />
           </div>

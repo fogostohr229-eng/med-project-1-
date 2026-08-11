@@ -123,7 +123,7 @@ export default async function ProductPage({
           */}
           <div className="mt-8 grid gap-10 lg:grid-cols-2 lg:gap-14">
             <div>
-              <ProductMedia product={product} />
+              <ProductMedia product={product} lead />
             </div>
 
             <div className="flex flex-col">
