@@ -735,6 +735,63 @@ reason, and must not be shortened into a claim.
   `SITE_INDEXING` unset until launch.
 - Both are read at **build** time, so changing either needs a redeploy.
 
+**Live demo:** https://med-project-1.vercel.app — deployed 2026-08-11 from
+`main`, which Vercel now rebuilds on every push. `SITE_INDEXING` is unset, so
+`robots.txt` is `Disallow: /` and every page carries `noindex` (§4). Verified on
+the live URL, not assumed.
+
+**`SITE_URL` is not optional the moment a link is shared.** It was unset on the
+first deploy, so `SITE_URL` fell back to `http://localhost:3000` and every
+canonical tag and `og:image` on the public site pointed at a machine nobody else
+can reach. Nothing is indexed, so Google is unharmed — but the link preview is:
+sending the demo to a client in WhatsApp, Slack or email showed a card with no
+picture, on a site whose whole purpose is being looked at. Set it with the first
+deploy, not before launch, and **redeploy after setting it** — it is baked in at
+build time, so saving the variable alone changes nothing.
+
+**Set on the live deployment, or deliberately not:**
+
+| Variable | State | Effect while unset |
+|---|---|---|
+| `SITE_URL` | **set this** | canonicals and link previews point at localhost |
+| `SITE_INDEXING` | unset, on purpose | whole site `noindex` — keep until swiss says otherwise (§4) |
+| `CONTACT_WEBHOOK_URL` | unset | contact form says it is not connected, and refuses (§14a) |
+| `NOTIFY_WEBHOOK_URL` | unset | back-in-stock form says it is not connected |
+| `ORDER_WEBHOOK_URL` | unset | checkout cannot submit an order |
+
+## 15a. When a CLI cannot log in, drive a browser — but never sign in as swiss
+
+Some steps (Vercel's first deploy) need a logged-in session and no token. The
+CLI hangs on an interactive prompt, and reading the cookie database out of
+swiss's everyday Chrome profile is both refused by the permission classifier and
+the wrong thing to do. Do not work around either.
+
+What works: launch a **throwaway** profile on the real display with a debug port,
+and let swiss sign in in the window he can see.
+
+```bash
+DISPLAY=:0 setsid nohup chromium \
+  --user-data-dir="$SCRATCH/chrome-profile" \
+  --remote-debugging-port=9222 \
+  --no-first-run --no-default-browser-check \
+  --new-window "https://vercel.com/login" > chrome.log 2>&1 < /dev/null &
+```
+
+Then drive it over the DevTools Protocol. Node 22 has a global `WebSocket`, so
+this needs no packages — `scratchpad/cdp.js` does `url`, `goto`, `shot`, `eval`
+and `text` in about eighty lines.
+
+- **Passwords and 2FA codes are his to type.** Never ask for a one-time code:
+  it rotates within seconds, so storing it is useless as well as unwise.
+- Poll `http://127.0.0.1:9222/json/list` to follow the sign-in. Expect it to
+  pass through Google and GitHub before Vercel.
+- The browser may exit mid-flow — a failed passkey killed it once. An empty
+  target list means it is gone, not that the page is blank; relaunch.
+
+**The better ending is not needing the browser again.** Connecting the GitHub
+repo to the Vercel project makes every push deploy itself, which removes this
+whole procedure from the loop. Prefer it to a stored token.
+
 ---
 
 ## Log of instructions received
@@ -799,7 +856,8 @@ Kept so nothing has to be repeated. Newest last.
 | 2026-08-10 | A way to go straight to checkout from the header | Built — `CheckoutLink` beside the basket, both worded |
 | 2026-08-10 | Build a working contact form on the contact page | §14a — `ContactForm`, `/api/contact`, `CONTACT_WEBHOOK_URL`; privacy page updated in the same change |
 | 2026-08-11 | Carry on from where the contact form stopped | Types, lint and build pass; form checked at 390px and 1280px, light and dark; the misdirecting fallback fixed (§14a) |
-| 2026-08-11 | Push to GitHub, then deploy on Vercel | §14b, §15 — `git push` needs swiss to run it or approve it |
+| 2026-08-11 | Push to GitHub, then deploy on Vercel | §15 — pushed to `main`; swiss connected the Vercel project, so pushes now deploy themselves |
+| 2026-08-11 | Do it via Chromium when a CLI cannot log in | §15a — a throwaway profile with a debug port, and swiss signs in himself |
 
 ## Communication
 
