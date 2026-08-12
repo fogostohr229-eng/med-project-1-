@@ -24,7 +24,6 @@ export const en = {
     mainNav: "Main",
     footerNav: "Footer",
     allRightsReserved: "All rights reserved.",
-    prescriptionRequired: "Prescription required",
     product: "product",
     products: "products",
     breadcrumb: "Breadcrumb",
@@ -71,7 +70,7 @@ export const en = {
    */
   payments: {
     heading: "Ways to pay",
-    lead: "Choose at checkout. We send a secure payment link with your order confirmation.",
+    lead: "Pay with crypto on the website, or send your cart to arrange another method by WhatsApp or email.",
     ideal: "iDEAL",
     bancontact: "Bancontact",
     card: "Card",
@@ -94,7 +93,7 @@ export const en = {
      * flinch. Do not restore a sentence that only says no.
      */
     footnote:
-      "Pick a method now and pay when we confirm your order — we send a secure payment link, or bank details if you would rather transfer.",
+      "Crypto is the only payment accepted through this website. For iDEAL, Bancontact or bank transfer, send your cart by WhatsApp or email and we will arrange the next steps with you.",
   },
 
   /**
@@ -143,17 +142,18 @@ export const en = {
    * the client.
    */
   categories: {
-    "pain-relief": "Pain relief",
-    "nerve-pain": "Nerve pain",
-    "muscle-joint": "Muscle & joint",
-    "sleep-calm": "Sleep & calm",
-    "erectile-dysfunction": "Erectile dysfunction",
     antibiotics: "Antibiotics",
-    parasites: "Parasite treatment",
-    "mental-health": "Mental health",
-    diabetes: "Diabetes care",
-    weight: "Weight management",
-    "heart-health": "Heart health",
+    antiparasitic: "Antiparasitic",
+    "muscle-and-joint": "Muscle & Joint",
+    "pain-relief": "Pain Relief",
+    "nerve-pain": "Nerve Pain",
+    "anxiety-and-sleep": "Anxiety & Sleep",
+    "wakefulness-and-focus": "Wakefulness & Focus",
+    "adhd-and-focus": "ADHD & Focus",
+    "mental-health": "Mental Health",
+    "erectile-health": "Erectile Health",
+    "weight-management": "Weight Management",
+    "diabetes-and-metabolic-health": "Diabetes & Metabolic Health",
   },
 
   home: {
@@ -169,12 +169,12 @@ export const en = {
     eyebrow: "Medicines & health products",
     heroTitle: "Everything you need, in one place",
     heroLead:
-      "We bring the ranges of the medicine companies we work with together on one site, so you can find what you need without going to a pharmacy in person.",
+      "We bring medicine and wellness ranges together on one site, so you can browse product details without going to a pharmacy in person.",
     /** Short reassurances under the hero buttons. Nothing here is a promise
         about delivery, price or stock — those need swiss's confirmation. */
     assurances: [
       "Information straight from the manufacturer",
-      "Prescription items clearly marked",
+      "Strength and pack size on every listing",
       "One catalogue, many companies",
     ],
     browseProducts: "Browse products",
@@ -214,9 +214,9 @@ export const en = {
      * page with its own anchor, so the description matches what loads.
      */
     metaDescription:
-      "The full catalogue by category — pain relief, nerve pain, muscle and joint, sleep, erectile dysfunction, antibiotics, mental health, diabetes, weight management and heart health.",
+      "The full catalogue across 12 medicine and metabolic-health categories, with pack details, article numbers, availability and prices.",
     eyebrow: "Browse",
-    lead: "Medicines and health products from the companies we work with, in one place — so you can find what you need without a trip to the pharmacy.",
+    lead: "Medicines and health products in one place — so you can browse the catalogue without a trip to the pharmacy.",
     categoriesNav: "Categories",
     viewAllInCategory: "View all →",
     /** {category} and {count} are replaced at render time. Written from what is
@@ -232,7 +232,7 @@ export const en = {
     searchPlaceholder: "Product, company or what it is for",
     filterAll: "All categories",
     /*
-     * The prescription and availability filters were removed on purpose. A
+     * The availability filter was removed on purpose. A
      * filter that hides sold-out lines hides that the shop stocks them at all,
      * and the "email me when it's back" button only works if the sold-out
      * product is visible. The badges stay; the filters went.
@@ -250,7 +250,7 @@ export const en = {
   faq: {
     title: "Frequently asked questions",
     metaDescription:
-      "How the catalogue works, what prescription marking means, and how to send an enquiry.",
+      "How the catalogue works, what the listings tell you, and how to send an enquiry.",
     eyebrow: "Help",
     lead: "How the catalogue works, and what to expect when you get in touch.",
     stillStuck: "Not answered here?",
@@ -329,15 +329,12 @@ export const en = {
         "The terms that apply to using this website and sending an enquiry.",
       eyebrow: "Legal",
       lead: "What using this site does and does not commit either of us to.",
-      enquiryHeading: "No payment is taken here",
+      enquiryHeading: "Payments and order requests",
       enquiryBody:
-        "This site takes no payment. Sending your cart is a request to order; it reserves nothing, charges nothing and forms no contract on its own. An order exists only once we have confirmed availability, price and delivery with you directly.",
+        "Crypto is the only payment accepted through this website. For iDEAL, Bancontact or bank transfer, sending your cart by WhatsApp or email is a request to order; it reserves nothing and forms no contract on its own. An order exists only once we have confirmed availability, price and delivery with you directly.",
       productHeading: "Product information",
       productBody:
         "Product details are supplied by the manufacturer and reproduced as published. They are not medical advice and are no substitute for a pharmacist or a doctor. Always read the packaging and the leaflet supplied with a product.",
-      prescriptionHeading: "Prescription items",
-      prescriptionBody:
-        "Items marked as requiring a prescription can only be supplied against a valid one. Marking is taken from the manufacturer's classification.",
       availabilityHeading: "Availability and pricing",
       availabilityBody:
         "The catalogue may be incomplete or out of date, and a listing is not an offer to sell. Prices shown include no delivery cost.",
@@ -357,7 +354,7 @@ export const en = {
     whatWeCarry: "What we carry",
     /** {count} is replaced at render time. */
     whatWeCarryLead:
-      "The catalogue covers {count} categories, from everyday essentials to items that need a prescription.",
+      "The catalogue covers {count} categories, from everyday essentials to the more specialist ranges.",
     companyDetails: "Company details",
     propositions: [
       {
@@ -369,8 +366,8 @@ export const en = {
         body: "Product details come from the companies that make them — strength, pack size and description as the manufacturer publishes them, not rewritten.",
       },
       {
-        title: "Clear about prescriptions",
-        body: "Items that need a prescription are marked as such on the listing itself, so nobody gets to the end of an order before finding out.",
+        title: "Clear about stock",
+        body: "Availability is shown on the listing itself, so nobody gets to the end of an order before finding out that something is not on the shelf.",
       },
       {
         title: "Built for the companies too",
@@ -491,17 +488,12 @@ export const en = {
     labels: {
       company: "Manufacturer",
       strength: "Strength and form",
+      packType: "Pack type",
       packSize: "Pack size",
       sku: "Article number",
       availability: "Availability",
       category: "Category",
-      prescription: "Prescription",
     },
-    prescriptionYes: "Required",
-    prescriptionNo: "Not required",
-    /** Shown on prescription items. States the rule; makes no medical claim. */
-    prescriptionNotice:
-      "This item needs a valid prescription. We will ask for it before an order is completed.",
     sourceNotice:
       "Product information is supplied by the manufacturer and reproduced as published.",
     addToCart: "Add to cart",
@@ -623,7 +615,7 @@ export const en = {
      * useful direction. Do not restore a sentence that only says no.
      */
     sendLead:
-      "Check out in three short steps, or send the cart straight to us on WhatsApp — it opens with everything written out and you press send. Either way we confirm availability first, then send a payment link or bank details.",
+      "Use website checkout for crypto payment. For iDEAL, Bancontact or bank transfer, send the cart by WhatsApp or email so we can confirm availability and arrange payment with you.",
     sendByEmail: "Send cart by email",
     sendByWhatsApp: "Send cart on WhatsApp",
     subject: "Product enquiry",
@@ -633,7 +625,7 @@ export const en = {
       "No contact address is set yet, so there is nothing to send to. Add an email address or WhatsApp number and this section starts working.",
     /** Honest label: this is a demo list, not an order. */
     notAnOrder:
-      "Sending your cart is a request, not a completed order. Nothing is reserved, charged or dispatched until we confirm it with you.",
+      "Sending your cart by WhatsApp or email is a request, not a completed order. Nothing is reserved or dispatched until we confirm it with you.",
 
     /** Quantity stepper. Each control says which product it belongs to. */
     increase: "Increase quantity of {name}",
@@ -688,7 +680,7 @@ export const en = {
     metaDescription:
       "Complete your order — your details, delivery and how you would like to pay. No account needed.",
     eyebrow: "Checkout",
-    lead: "Three short steps, no account and no password. You choose how to pay and we send the payment link with your confirmation.",
+    lead: "Three short steps, no account and no password. Website checkout is available for crypto payments.",
 
     noAccount: "No account needed",
     noAccountBody:
@@ -710,9 +702,9 @@ export const en = {
     countryLabel: "Country",
     notesLabel: "Anything we should know? Optional.",
 
-    paymentHeading: "How would you like to pay?",
+    paymentHeading: "Pay with crypto",
     paymentLead:
-      "Choose a method and we will send a secure payment link with your order confirmation — or bank details, if you would rather transfer.",
+      "Crypto is the only payment accepted through this website. To use iDEAL, Bancontact or bank transfer, return to your cart and send it by WhatsApp or email.",
 
     reviewHeading: "Check your order",
     reviewDetails: "Your details",
@@ -733,7 +725,7 @@ export const en = {
 
     doneHeading: "Order received",
     doneBody:
-      "Thank you. We will confirm availability, the final total including delivery, and send a secure payment link. Nothing has been charged.",
+      "Thank you. Your crypto checkout request has reached us. We will confirm availability, the final total including delivery, and the secure crypto payment instructions.",
     doneReference: "Keep this page open, or take a screenshot of your order.",
     doneBrowse: "Back to the catalogue",
 

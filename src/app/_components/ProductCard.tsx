@@ -76,7 +76,9 @@ export function ProductCard({
         {/* The manufacturer, above the name and in the accent — it is the first
             thing a returning customer scans for, and it is the one line that
             says this catalogue carries many companies. */}
-        <p className="product-brand">{product.company}</p>
+        {product.company ? (
+          <p className="product-brand">{product.company}</p>
+        ) : null}
 
         <Heading className="mt-1 text-base leading-snug">
           <Link href={href} className="link-quiet" style={{ color: "var(--text)" }}>
@@ -99,15 +101,10 @@ export function ProductCard({
 
         {/* Anything that changes what you can DO with the product, rather than
             what it is. Kept apart from the fact chips above on purpose. */}
-        {hasMultibuy(product.slug) ||
-        product.stock === "out" ||
-        product.prescriptionRequired ? (
+        {hasMultibuy(product.slug) || product.stock === "out" ? (
           <div className="mt-3 flex flex-wrap items-center gap-2">
             {hasMultibuy(product.slug) ? <OfferBadge /> : null}
             {product.stock === "out" ? <StockBadge stock="out" /> : null}
-            {product.prescriptionRequired ? (
-              <p className="pill">{copy.common.prescriptionRequired}</p>
-            ) : null}
           </div>
         ) : null}
 
@@ -123,7 +120,7 @@ export function ProductCard({
               email fields in a grid would be seventy-eight duplicate forms. */}
           {product.stock === "out" ? (
             <Link href={`${href}#notify`} className="btn btn-secondary btn-small">
-              {copy.product.notify.cardCta}
+              {copy.product.notify.submit}
             </Link>
           ) : (
             <CartButton slug={product.slug} showBuyNow={false} />

@@ -1,0 +1,10 @@
+.page { padding: 2rem 0 4rem; background: var(--bg); }
+.page :global(.container-page) { max-width: 90rem; }
+.header { display: grid; grid-template-columns: auto 1fr auto; gap: 1rem; align-items: center; margin-top: 1.2rem; padding-bottom: 1.4rem; border-bottom: 1px solid var(--border); }
+.header > span { display: grid; width: 3.3rem; height: 3.3rem; place-items: center; border-radius: 50%; background: var(--accent-quiet); color: var(--accent); }
+.header svg { width: 1.65rem; height: 1.65rem; fill: none; stroke: currentColor; stroke-width: 1.65; stroke-linecap: round; stroke-linejoin: round; }
+.header h1 { font-family: Georgia, serif; font-size: clamp(2rem, 4vw, 3rem); line-height: 1; }
+.header p { margin-top: .3rem; color: var(--text-muted); font-size: .76rem; }
+.header aside { display: flex; min-width: 17rem; align-items: center; gap: .75rem; padding: .85rem 1rem; border-radius: .6rem; background: #eef9f7; }
+.header aside svg { color: var(--accent); }.header aside strong,.header aside small { display: block; }.header aside strong { font-size: .72rem; }.header aside small { margin-top: .16rem; color: var(--text-subtle); font-size: .58rem; }
+@media(max-width:767px){.page{padding-top:1.25rem}.header{grid-template-columns:auto 1fr}.header aside{grid-column:1/-1;min-width:0}.header>span{width:2.8rem;height:2.8rem}}

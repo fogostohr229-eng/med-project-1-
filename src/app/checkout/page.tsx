@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
-import { PageHeader } from "../_components/PageHeader";
+import { Breadcrumbs } from "../_components/Breadcrumbs";
 import { CheckoutFlow } from "../_components/CheckoutFlow";
 import { catalogue } from "../_data/catalogue";
 import { isOrderConfigured } from "@/lib/order";
 import { copy } from "@/dictionaries";
+import styles from "./checkout.module.css";
 
 export const metadata: Metadata = {
   title: copy.checkout.title,
@@ -23,24 +24,15 @@ export const metadata: Metadata = {
  */
 export default function CheckoutPage() {
   return (
-    <>
-      <PageHeader
-        crumbs={[
-          { href: "/", label: copy.nav.home },
-          { href: "/cart", label: copy.cart.title },
-          { label: copy.checkout.title },
-        ]}
-        eyebrow={copy.checkout.eyebrow}
-        title={copy.checkout.title}
-        lead={copy.checkout.lead}
-      />
-
-      <div className="container-page pt-8 pb-20 sm:pt-12">
+    <div className={styles.page}>
+      <div className="container-page">
+        <Breadcrumbs crumbs={[{ href: "/", label: copy.nav.home }, { href: "/cart", label: copy.cart.title }, { label: copy.checkout.title }]} label={copy.common.breadcrumb} />
+        <header><h1>{copy.checkout.title}</h1><p>{copy.checkout.lead}</p></header>
         <CheckoutFlow
           catalogue={catalogue()}
           configured={isOrderConfigured()}
         />
       </div>
-    </>
+    </div>
   );
 }

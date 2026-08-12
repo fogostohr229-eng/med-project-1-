@@ -10,7 +10,7 @@ import {
   subscribeCart,
 } from "@/lib/cart";
 import { EmptyState } from "./EmptyState";
-import { CategoryIcon } from "./CategoryIcon";
+import { ProductMedia } from "./ProductMedia";
 import { QuantityStepper } from "./QuantityStepper";
 import { OrderSummary } from "./OrderSummary";
 import { OfferBadge } from "./OfferBadge";
@@ -20,8 +20,10 @@ import { hasMultibuy } from "../_data/offers";
 import { calculateBasket } from "@/lib/pricing";
 import { recommendedForBasket } from "@/lib/recommend";
 import { ProductCard } from "./ProductCard";
+import { WhatsAppIcon } from "./MessagingIcons";
 import { copy, fill } from "@/dictionaries";
 import { formatPrice } from "@/lib/format";
+import styles from "./CartList.module.css";
 
 /**
  * The basket.
@@ -122,26 +124,14 @@ export function CartList({
 
   return (
     <>
-      <div className="grid gap-12 lg:grid-cols-[1.4fr_1fr] lg:gap-16">
-      <section>
-        <div className="flex flex-wrap items-center justify-between gap-4">
-          <h2 className="text-2xl">{copy.cart.itemsHeading}</h2>
-          <button type="button" onClick={clearCart} className="btn btn-ghost">
-            {copy.cart.clearAll}
-          </button>
-        </div>
-
-        <ul className="mt-6 flex flex-col gap-4">
+      <div className={styles.layout}>
+      <section className={styles.itemsPanel}>
+        <div className={styles.tableHead}><span>Product</span><span>Price</span><span>Quantity</span><span>Total</span></div>
+        <ul className={styles.itemList}>
           {totals.lines.map((line) => (
-            <li key={line.product.slug}>
-              <div className="card flex flex-wrap items-start gap-4 sm:flex-nowrap">
-                {line.product.category ? (
-                  <span className="icon-badge shrink-0">
-                    <CategoryIcon category={line.product.category} />
-                  </span>
-                ) : null}
-
-                <div className="min-w-0 flex-1">
+            <li key={line.product.slug} className={styles.itemRow}>
+                <Link href={`/products/${line.product.slug}`} className={styles.productImage}><ProductMedia product={line.product} /></Link>
+                <div className={styles.productInfo}>
                   <Link
                     href={`/products/${line.product.slug}`}
                     className="link font-semibold"
@@ -172,27 +162,12 @@ export function CartList({
                         })}
                       </p>
                     ) : null}
-
-                    {line.product.prescriptionRequired ? (
-                      <p className="pill">
-                        {copy.common.prescriptionRequired}
-                      </p>
-                    ) : null}
                   </div>
 
-                  <div className="mt-4">
-                    <QuantityStepper
-                      slug={line.product.slug}
-                      name={line.product.name}
-                      quantity={line.quantity}
-                    />
-                  </div>
                 </div>
-
-                <div className="flex shrink-0 flex-col items-end gap-2">
-                  <p className="font-semibold whitespace-nowrap">
-                    {formatPrice(line.lineTotalMinor)}
-                  </p>
+                <p className={styles.unitPrice}>{line.product.priceMinor != null ? formatPrice(line.product.priceMinor) : "—"}</p>
+                <div className={styles.quantity}><QuantityStepper slug={line.product.slug} name={line.product.name} quantity={line.quantity} /></div>
+                <div className={styles.lineTotal}><p>{formatPrice(line.lineTotalMinor)}</p>
                   <button
                     type="button"
                     onClick={() => removeFromCart(line.product.slug)}
@@ -201,34 +176,28 @@ export function CartList({
                     {copy.cart.remove}
                   </button>
                 </div>
-              </div>
             </li>
           ))}
         </ul>
-
-        <div className="mt-8">
-          <Link href="/products" className="link text-sm font-medium">
-            {copy.cart.keepShopping}
-          </Link>
-        </div>
+        <div className={styles.itemActions}><Link href="/products">← {copy.cart.keepShopping}</Link><button type="button" onClick={clearCart}>{copy.cart.clearAll}</button></div>
+        <Assurances />
       </section>
 
-      <section className="flex flex-col gap-8">
-        <OrderSummary totals={totals} />
+      <aside className={styles.sidebar}>
+        <div className={styles.summary}><OrderSummary totals={totals} />
+          <Link href="/checkout" className="btn btn-primary">{copy.cart.goToCheckout} →</Link>
+          <PaymentMethods heading={false} />
+        </div>
 
-        <div>
-          <h2 className="text-2xl">{copy.cart.sendHeading}</h2>
+        <div className={styles.sendPanel}>
+          <h2>{copy.cart.sendHeading}</h2>
 
           {/* Said at the checkout, where every other site stops you and asks
               you to register. It renders whether or not a contact route is
               configured, because it is true of the site either way. */}
           <p className="mt-3 font-medium">{copy.cart.noAccountNeeded}</p>
 
-          <div className="mt-6 flex flex-col gap-3">
-            <Link href="/checkout" className="btn btn-primary">
-              {copy.cart.goToCheckout}
-            </Link>
-
+          <div className={styles.sendButtons}>
             {mailHref ? (
               <a href={mailHref} className="btn btn-secondary">
                 {copy.cart.sendByEmail}
@@ -241,6 +210,7 @@ export function CartList({
                 rel="noopener noreferrer"
                 className="btn btn-secondary"
               >
+                <WhatsAppIcon size={18} />
                 {copy.cart.sendByWhatsApp}
               </a>
             ) : null}
@@ -258,9 +228,8 @@ export function CartList({
             {copy.cart.notAnOrder}
           </p>
         </div>
-
-        <PaymentMethods heading={false} />
-      </section>
+        <div className={styles.safePanel}><span>♢</span><p><strong>Safe &amp; secure</strong><small>Your information is treated with care throughout.</small></p></div>
+      </aside>
       </div>
 
       <Recommendations
@@ -269,6 +238,10 @@ export function CartList({
       />
     </>
   );
+}
+
+function Assurances() {
+  return <section className={styles.assurances} aria-label="Shopping assurances"><div><span>♢</span><p><strong>100% genuine</strong><small>Clear product information</small></p></div><div><span>▣</span><p><strong>Discreet packaging</strong><small>Plain and secure</small></p></div><div><span>▱</span><p><strong>Worldwide delivery</strong><small>Careful fulfilment</small></p></div></section>;
 }
 
 /**
@@ -293,8 +266,8 @@ function Recommendations({
   if (products.length === 0) return null;
 
   return (
-    <section className="mt-16 border-t pt-12" style={{ borderColor: "var(--border)" }}>
-      <h2 className="text-2xl">{heading}</h2>
+    <section className={styles.recommendations}>
+      <div className={styles.recommendationHead}><h2>{heading}</h2><Link href="/products">View all products →</Link></div>
 
       <div className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
         {products.map((product) => (

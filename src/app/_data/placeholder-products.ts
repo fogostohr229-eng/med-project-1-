@@ -10,10 +10,10 @@ import type { CategoryKey, Product, StockState } from "./products";
  * dosage, an indication or a treatment claim about anything real.
  *
  * The SHAPE is deliberately real: the same pack strings a Dutch wholesaler
- * writes ("3 strips × 10 tabs = 30 tabs"), seven-digit article numbers, three
- * availability states and a prescription flag. That is what makes this a
- * genuine scale test — the grid, the search, the category anchors, the filters
- * and the stock badges are all exercised against 78 rows rather than 18.
+ * writes ("3 strips × 10 tabs = 30 tabs"), seven-digit article numbers and
+ * three availability states. That is what makes this a genuine scale test —
+ * the grid, the search, the category anchors, the filters and the stock badges
+ * are all exercised against 78 rows rather than 18.
  *
  * ── WHY THE ARTICLE NUMBERS ARE NOT COPIED ───────────────────────────────────
  *
@@ -53,8 +53,6 @@ type Draft = {
   priceMinor: number;
   category: CategoryKey;
   usage: string;
-  /** Omitted means false. */
-  rx?: boolean;
 };
 
 /**
@@ -71,14 +69,13 @@ const item = (draft: Draft): Product => ({
   sku: draft.sku,
   stock: draft.stock,
   priceMinor: draft.priceMinor,
-  prescriptionRequired: draft.rx ?? false,
   category: draft.category,
   usage: draft.usage,
   listed: true,
 });
 
 export const placeholderProducts: Product[] = [
-  // ── Pain relief (12) ───────────────────────────────────────────────────────
+  // ── Pain relief (12) ──────────────────────────────────────────────────────
   item({
     slug: "algexin-500",
     name: "Algexin",
@@ -224,7 +221,7 @@ export const placeholderProducts: Product[] = [
     usage: "A combination tablet for headache with tiredness.",
   }),
 
-  // ── Nerve pain (4) — prescription only ─────────────────────────────────────
+  // ── Nerve pain (4) ────────────────────────────────────────────────────────
   item({
     slug: "neurovex-75",
     name: "Neurovex 75 mg",
@@ -235,8 +232,7 @@ export const placeholderProducts: Product[] = [
     stock: "in",
     priceMinor: 2290,
     category: "nerve-pain",
-    usage: "A prescribed capsule for burning or shooting nerve pain.",
-    rx: true,
+    usage: "A capsule for burning or shooting nerve pain.",
   }),
   item({
     slug: "neurovex-150",
@@ -248,8 +244,7 @@ export const placeholderProducts: Product[] = [
     stock: "low",
     priceMinor: 2790,
     category: "nerve-pain",
-    usage: "The middle strength of the same prescribed capsule.",
-    rx: true,
+    usage: "The middle strength of the same capsule.",
   }),
   item({
     slug: "neurovex-300",
@@ -261,8 +256,7 @@ export const placeholderProducts: Product[] = [
     stock: "out",
     priceMinor: 3290,
     category: "nerve-pain",
-    usage: "The highest strength, prescribed once a dose is established.",
-    rx: true,
+    usage: "The highest strength, used once a dose is established.",
   }),
   item({
     slug: "gabalin-300",
@@ -274,11 +268,10 @@ export const placeholderProducts: Product[] = [
     stock: "in",
     priceMinor: 2450,
     category: "nerve-pain",
-    usage: "A prescribed alternative taken three times a day.",
-    rx: true,
+    usage: "An alternative taken three times a day.",
   }),
 
-  // ── Muscle & joint (6) ─────────────────────────────────────────────────────
+  // ── Muscle & joint (6) ────────────────────────────────────────────────────
   item({
     slug: "myolax-10",
     name: "Myolax 10 mg",
@@ -288,9 +281,8 @@ export const placeholderProducts: Product[] = [
     sku: "SKU-2189312",
     stock: "low",
     priceMinor: 1690,
-    category: "muscle-joint",
-    usage: "A prescribed muscle relaxant for spasm and stiffness.",
-    rx: true,
+    category: "muscle-and-joint",
+    usage: "A muscle relaxant for spasm and stiffness.",
   }),
   item({
     slug: "myolax-25",
@@ -301,9 +293,8 @@ export const placeholderProducts: Product[] = [
     sku: "SKU-2194065",
     stock: "out",
     priceMinor: 1990,
-    category: "muscle-joint",
-    usage: "The higher strength of the same prescribed relaxant.",
-    rx: true,
+    category: "muscle-and-joint",
+    usage: "The higher strength of the same relaxant.",
   }),
   item({
     slug: "flexaride",
@@ -314,7 +305,7 @@ export const placeholderProducts: Product[] = [
     sku: "SKU-2123055",
     stock: "in",
     priceMinor: 1049,
-    category: "muscle-joint",
+    category: "muscle-and-joint",
     usage: "A topical gel for joint and muscle discomfort.",
   }),
   item({
@@ -326,7 +317,7 @@ export const placeholderProducts: Product[] = [
     sku: "SKU-2131748",
     stock: "in",
     priceMinor: 1449,
-    category: "muscle-joint",
+    category: "muscle-and-joint",
     usage: "The same gel at double strength, in a larger tube.",
   }),
   item({
@@ -338,9 +329,8 @@ export const placeholderProducts: Product[] = [
     sku: "SKU-2140913",
     stock: "low",
     priceMinor: 2290,
-    category: "muscle-joint",
-    usage: "The highest strength of the same prescribed relaxant.",
-    rx: true,
+    category: "muscle-and-joint",
+    usage: "The highest strength of the same relaxant.",
   }),
   item({
     slug: "kinemol",
@@ -351,11 +341,11 @@ export const placeholderProducts: Product[] = [
     sku: "SKU-2168337",
     stock: "in",
     priceMinor: 1249,
-    category: "muscle-joint",
+    category: "muscle-and-joint",
     usage: "A cooling spray for the first hours after a knock or a sprain.",
   }),
 
-  // ── Sleep & calm (10) ──────────────────────────────────────────────────────
+  // ── Sleep & calm (10) ─────────────────────────────────────────────────────
   // Herbal and low-dose lines only. This is the shelf a sedative range would
   // sit on, and it deliberately does not carry one.
   item({
@@ -367,7 +357,7 @@ export const placeholderProducts: Product[] = [
     sku: "SKU-2116883",
     stock: "in",
     priceMinor: 1249,
-    category: "sleep-calm",
+    category: "anxiety-and-sleep",
     usage: "A low-dose melatonin tablet, often used after travelling.",
   }),
   item({
@@ -379,7 +369,7 @@ export const placeholderProducts: Product[] = [
     sku: "SKU-2120947",
     stock: "in",
     priceMinor: 1449,
-    category: "sleep-calm",
+    category: "anxiety-and-sleep",
     usage: "The middle strength, for a body clock that has shifted.",
   }),
   item({
@@ -391,7 +381,7 @@ export const placeholderProducts: Product[] = [
     sku: "SKU-2137051",
     stock: "low",
     priceMinor: 1690,
-    category: "sleep-calm",
+    category: "anxiety-and-sleep",
     usage: "Released slowly through the night rather than all at once.",
   }),
   item({
@@ -403,7 +393,7 @@ export const placeholderProducts: Product[] = [
     sku: "SKU-2196530",
     stock: "in",
     priceMinor: 1349,
-    category: "sleep-calm",
+    category: "anxiety-and-sleep",
     usage: "A herbal tablet taken an hour before bed.",
   }),
   item({
@@ -415,7 +405,7 @@ export const placeholderProducts: Product[] = [
     sku: "SKU-2104297",
     stock: "low",
     priceMinor: 1699,
-    category: "sleep-calm",
+    category: "anxiety-and-sleep",
     usage: "The larger pack, for a longer run of restless nights.",
   }),
   item({
@@ -427,7 +417,7 @@ export const placeholderProducts: Product[] = [
     sku: "SKU-2143628",
     stock: "out",
     priceMinor: 1849,
-    category: "sleep-calm",
+    category: "anxiety-and-sleep",
     usage: "A stronger herbal blend for people who wake in the night.",
   }),
   item({
@@ -439,7 +429,7 @@ export const placeholderProducts: Product[] = [
     sku: "SKU-2129714",
     stock: "in",
     priceMinor: 1449,
-    category: "sleep-calm",
+    category: "anxiety-and-sleep",
     usage: "A daytime herbal capsule for periods of stress.",
   }),
   item({
@@ -451,7 +441,7 @@ export const placeholderProducts: Product[] = [
     sku: "SKU-2152386",
     stock: "in",
     priceMinor: 1590,
-    category: "sleep-calm",
+    category: "anxiety-and-sleep",
     usage: "A nightly supplement for tense muscles and broken sleep.",
   }),
   item({
@@ -463,7 +453,7 @@ export const placeholderProducts: Product[] = [
     sku: "SKU-2138026",
     stock: "in",
     priceMinor: 649,
-    category: "sleep-calm",
+    category: "anxiety-and-sleep",
     usage: "A caffeine-free evening infusion of chamomile and lime flower.",
   }),
   item({
@@ -475,11 +465,11 @@ export const placeholderProducts: Product[] = [
     sku: "SKU-2142958",
     stock: "unknown",
     priceMinor: 899,
-    category: "sleep-calm",
+    category: "anxiety-and-sleep",
     usage: "A lavender oil roll-on for wrists and pillow at bedtime.",
   }),
 
-  // ── Erectile dysfunction (13) ──────────────────────────────────────────────
+  // ── Erectile dysfunction (13) ─────────────────────────────────────────────
   item({
     slug: "vireo-25",
     name: "Vireo 25 mg",
@@ -489,9 +479,8 @@ export const placeholderProducts: Product[] = [
     sku: "SKU-2146501",
     stock: "in",
     priceMinor: 1990,
-    category: "erectile-dysfunction",
-    usage: "The starting strength of a prescribed treatment.",
-    rx: true,
+    category: "erectile-health",
+    usage: "The starting strength of the tablet.",
   }),
   item({
     slug: "vireo-50",
@@ -502,9 +491,8 @@ export const placeholderProducts: Product[] = [
     sku: "SKU-2151607",
     stock: "in",
     priceMinor: 2450,
-    category: "erectile-dysfunction",
-    usage: "A prescribed tablet for erectile dysfunction.",
-    rx: true,
+    category: "erectile-health",
+    usage: "A tablet for erectile dysfunction.",
   }),
   item({
     slug: "vireo-100",
@@ -515,9 +503,8 @@ export const placeholderProducts: Product[] = [
     sku: "SKU-2164839",
     stock: "low",
     priceMinor: 3950,
-    category: "erectile-dysfunction",
-    usage: "The higher strength of the same prescribed tablet.",
-    rx: true,
+    category: "erectile-health",
+    usage: "The higher strength of the same tablet.",
   }),
   item({
     slug: "vireo-chewable",
@@ -528,9 +515,8 @@ export const placeholderProducts: Product[] = [
     sku: "SKU-2173942",
     stock: "out",
     priceMinor: 2690,
-    category: "erectile-dysfunction",
+    category: "erectile-health",
     usage: "A chewable form, taken without water.",
-    rx: true,
   }),
   item({
     slug: "vireo-oral-jelly",
@@ -541,9 +527,8 @@ export const placeholderProducts: Product[] = [
     sku: "SKU-2182176",
     stock: "low",
     priceMinor: 3490,
-    category: "erectile-dysfunction",
+    category: "erectile-health",
     usage: "A single-dose jelly sachet for people who dislike tablets.",
-    rx: true,
   }),
   item({
     slug: "tadeva-5",
@@ -554,9 +539,8 @@ export const placeholderProducts: Product[] = [
     sku: "SKU-2190458",
     stock: "in",
     priceMinor: 3150,
-    category: "erectile-dysfunction",
-    usage: "A low daily strength, prescribed for continuous use.",
-    rx: true,
+    category: "erectile-health",
+    usage: "A low daily strength for continuous use.",
   }),
   item({
     slug: "tadeva-10",
@@ -567,9 +551,8 @@ export const placeholderProducts: Product[] = [
     sku: "SKU-2198703",
     stock: "in",
     priceMinor: 2590,
-    category: "erectile-dysfunction",
-    usage: "The middle strength of the same prescribed tablet.",
-    rx: true,
+    category: "erectile-health",
+    usage: "The middle strength of the same tablet.",
   }),
   item({
     slug: "tadeva-20",
@@ -580,9 +563,8 @@ export const placeholderProducts: Product[] = [
     sku: "SKU-2172445",
     stock: "out",
     priceMinor: 2890,
-    category: "erectile-dysfunction",
-    usage: "A longer-acting prescribed alternative, taken less often.",
-    rx: true,
+    category: "erectile-health",
+    usage: "A longer-acting alternative, taken less often.",
   }),
   item({
     slug: "duovireo-160",
@@ -593,9 +575,8 @@ export const placeholderProducts: Product[] = [
     sku: "SKU-2105938",
     stock: "low",
     priceMinor: 4290,
-    category: "erectile-dysfunction",
-    usage: "A prescribed combination tablet for two problems at once.",
-    rx: true,
+    category: "erectile-health",
+    usage: "A combination tablet for two problems at once.",
   }),
   item({
     slug: "lovena-100",
@@ -606,9 +587,8 @@ export const placeholderProducts: Product[] = [
     sku: "SKU-2117264",
     stock: "out",
     priceMinor: 3390,
-    category: "erectile-dysfunction",
-    usage: "A prescribed treatment for arousal difficulty in women.",
-    rx: true,
+    category: "erectile-health",
+    usage: "A treatment for arousal difficulty in women.",
   }),
   item({
     slug: "endura-spray",
@@ -619,7 +599,7 @@ export const placeholderProducts: Product[] = [
     sku: "SKU-2101563",
     stock: "low",
     priceMinor: 1799,
-    category: "erectile-dysfunction",
+    category: "erectile-health",
     usage: "A topical spray for premature ejaculation.",
   }),
   item({
@@ -631,7 +611,7 @@ export const placeholderProducts: Product[] = [
     sku: "SKU-2183071",
     stock: "in",
     priceMinor: 1099,
-    category: "erectile-dysfunction",
+    category: "erectile-health",
     usage: "A water-based lubricant, fragrance-free and condom-safe.",
   }),
   item({
@@ -643,11 +623,11 @@ export const placeholderProducts: Product[] = [
     sku: "SKU-2199218",
     stock: "in",
     priceMinor: 999,
-    category: "erectile-dysfunction",
+    category: "erectile-health",
     usage: "CE-marked latex condoms in a resealable box.",
   }),
 
-  // ── Antibiotics (8) — prescription only ────────────────────────────────────
+  // ── Antibiotics (8) ───────────────────────────────────────────────────────
   item({
     slug: "amoxivex-250",
     name: "Amoxivex 250 mg",
@@ -658,8 +638,7 @@ export const placeholderProducts: Product[] = [
     stock: "in",
     priceMinor: 990,
     category: "antibiotics",
-    usage: "A prescribed penicillin-class antibiotic, children's strength.",
-    rx: true,
+    usage: "A penicillin-class antibiotic, children's strength.",
   }),
   item({
     slug: "amoxivex-500",
@@ -671,8 +650,7 @@ export const placeholderProducts: Product[] = [
     stock: "low",
     priceMinor: 1250,
     category: "antibiotics",
-    usage: "A prescribed penicillin-class antibiotic.",
-    rx: true,
+    usage: "A penicillin-class antibiotic.",
   }),
   item({
     slug: "azithreon-250",
@@ -684,8 +662,7 @@ export const placeholderProducts: Product[] = [
     stock: "in",
     priceMinor: 1190,
     category: "antibiotics",
-    usage: "A prescribed short-course antibiotic, lower strength.",
-    rx: true,
+    usage: "A short-course antibiotic, lower strength.",
   }),
   item({
     slug: "azithreon-500",
@@ -697,8 +674,7 @@ export const placeholderProducts: Product[] = [
     stock: "low",
     priceMinor: 1490,
     category: "antibiotics",
-    usage: "A prescribed short-course antibiotic.",
-    rx: true,
+    usage: "A short-course antibiotic.",
   }),
   item({
     slug: "doxaline-100",
@@ -710,8 +686,7 @@ export const placeholderProducts: Product[] = [
     stock: "in",
     priceMinor: 1390,
     category: "antibiotics",
-    usage: "A prescribed tetracycline-class antibiotic.",
-    rx: true,
+    usage: "A tetracycline-class antibiotic.",
   }),
   item({
     slug: "cefurex-250",
@@ -723,8 +698,7 @@ export const placeholderProducts: Product[] = [
     stock: "out",
     priceMinor: 1750,
     category: "antibiotics",
-    usage: "A prescribed cephalosporin-class antibiotic.",
-    rx: true,
+    usage: "A cephalosporin-class antibiotic.",
   }),
   item({
     slug: "clarivex-500",
@@ -736,8 +710,7 @@ export const placeholderProducts: Product[] = [
     stock: "low",
     priceMinor: 1650,
     category: "antibiotics",
-    usage: "A prescribed macrolide antibiotic taken twice a day.",
-    rx: true,
+    usage: "A macrolide antibiotic taken twice a day.",
   }),
   item({
     slug: "nitrofex-100",
@@ -749,11 +722,10 @@ export const placeholderProducts: Product[] = [
     stock: "in",
     priceMinor: 1180,
     category: "antibiotics",
-    usage: "A prescribed antibiotic used for urinary infections.",
-    rx: true,
+    usage: "An antibiotic used for urinary infections.",
   }),
 
-  // ── Parasite treatment (3) — prescription only ─────────────────────────────
+  // ── Parasite treatment (3) ────────────────────────────────────────────────
   item({
     slug: "vermectil-6",
     name: "Vermectil 6 mg",
@@ -763,9 +735,8 @@ export const placeholderProducts: Product[] = [
     sku: "SKU-2161752",
     stock: "in",
     priceMinor: 1890,
-    category: "parasites",
-    usage: "A prescribed single-course treatment for parasitic infection.",
-    rx: true,
+    category: "antiparasitic",
+    usage: "A single-course treatment for parasitic infection.",
   }),
   item({
     slug: "vermectil-12",
@@ -776,9 +747,8 @@ export const placeholderProducts: Product[] = [
     sku: "SKU-2175019",
     stock: "low",
     priceMinor: 2490,
-    category: "parasites",
-    usage: "The higher strength of the same prescribed treatment.",
-    rx: true,
+    category: "antiparasitic",
+    usage: "The higher strength of the same treatment.",
   }),
   item({
     slug: "helminox-400",
@@ -789,12 +759,11 @@ export const placeholderProducts: Product[] = [
     sku: "SKU-2187364",
     stock: "out",
     priceMinor: 1290,
-    category: "parasites",
-    usage: "A prescribed chewable tablet for intestinal worms.",
-    rx: true,
+    category: "antiparasitic",
+    usage: "A chewable tablet for intestinal worms.",
   }),
 
-  // ── Mental health (6) — prescription only ──────────────────────────────────
+  // ── Mental health (6) ─────────────────────────────────────────────────────
   item({
     slug: "quietal-25",
     name: "Quietal 25 mg",
@@ -805,8 +774,7 @@ export const placeholderProducts: Product[] = [
     stock: "in",
     priceMinor: 1790,
     category: "mental-health",
-    usage: "A prescribed tablet, at the strength treatment usually starts.",
-    rx: true,
+    usage: "A tablet, at the strength treatment usually starts.",
   }),
   item({
     slug: "quietal-100",
@@ -818,8 +786,7 @@ export const placeholderProducts: Product[] = [
     stock: "low",
     priceMinor: 2190,
     category: "mental-health",
-    usage: "The next strength up, prescribed as a dose is established.",
-    rx: true,
+    usage: "The next strength up, used as a dose is established.",
   }),
   item({
     slug: "quietal-200",
@@ -831,8 +798,7 @@ export const placeholderProducts: Product[] = [
     stock: "low",
     priceMinor: 2590,
     category: "mental-health",
-    usage: "A maintenance strength of the same prescribed tablet.",
-    rx: true,
+    usage: "A maintenance strength of the same tablet.",
   }),
   item({
     slug: "quietal-300",
@@ -845,7 +811,6 @@ export const placeholderProducts: Product[] = [
     priceMinor: 2990,
     category: "mental-health",
     usage: "Released over the day, so it is taken once rather than twice.",
-    rx: true,
   }),
   item({
     slug: "serenol-20",
@@ -857,8 +822,7 @@ export const placeholderProducts: Product[] = [
     stock: "in",
     priceMinor: 1650,
     category: "mental-health",
-    usage: "A prescribed daily tablet for low mood and anxiety.",
-    rx: true,
+    usage: "A daily tablet for low mood and anxiety.",
   }),
   item({
     slug: "moodrin-50",
@@ -870,11 +834,10 @@ export const placeholderProducts: Product[] = [
     stock: "in",
     priceMinor: 1890,
     category: "mental-health",
-    usage: "A prescribed alternative taken once in the morning.",
-    rx: true,
+    usage: "An alternative taken once in the morning.",
   }),
 
-  // ── Diabetes care (8) ──────────────────────────────────────────────────────
+  // ── Diabetes care (8) ─────────────────────────────────────────────────────
   item({
     slug: "glucostat",
     name: "Glucostat",
@@ -884,9 +847,8 @@ export const placeholderProducts: Product[] = [
     sku: "SKU-2155940",
     stock: "in",
     priceMinor: 2150,
-    category: "diabetes",
-    usage: "A prescribed tablet used to help control blood sugar.",
-    rx: true,
+    category: "diabetes-and-metabolic-health",
+    usage: "A tablet used to help control blood sugar.",
   }),
   item({
     slug: "glucostat-1000",
@@ -897,9 +859,8 @@ export const placeholderProducts: Product[] = [
     sku: "SKU-2162713",
     stock: "in",
     priceMinor: 2490,
-    category: "diabetes",
-    usage: "The higher strength of the same prescribed tablet.",
-    rx: true,
+    category: "diabetes-and-metabolic-health",
+    usage: "The higher strength of the same tablet.",
   }),
   item({
     slug: "glucostat-xr",
@@ -910,9 +871,8 @@ export const placeholderProducts: Product[] = [
     sku: "SKU-2171862",
     stock: "low",
     priceMinor: 2790,
-    category: "diabetes",
-    usage: "A prescribed once-daily version, released over the day.",
-    rx: true,
+    category: "diabetes-and-metabolic-health",
+    usage: "A once-daily version, released over the day.",
   }),
   item({
     slug: "glycaden-5",
@@ -923,9 +883,8 @@ export const placeholderProducts: Product[] = [
     sku: "SKU-2180394",
     stock: "in",
     priceMinor: 3150,
-    category: "diabetes",
-    usage: "A prescribed tablet taken alongside Glucostat when needed.",
-    rx: true,
+    category: "diabetes-and-metabolic-health",
+    usage: "A tablet taken alongside Glucostat when needed.",
   }),
   item({
     slug: "glycaden-10",
@@ -936,9 +895,8 @@ export const placeholderProducts: Product[] = [
     sku: "SKU-2195187",
     stock: "low",
     priceMinor: 3590,
-    category: "diabetes",
-    usage: "The higher strength of the same prescribed tablet.",
-    rx: true,
+    category: "diabetes-and-metabolic-health",
+    usage: "The higher strength of the same tablet.",
   }),
   item({
     slug: "insulyn-pen",
@@ -949,9 +907,8 @@ export const placeholderProducts: Product[] = [
     sku: "SKU-2197156",
     stock: "out",
     priceMinor: 4850,
-    category: "diabetes",
-    usage: "A prescribed pre-filled insulin pen, refrigerated in transit.",
-    rx: true,
+    category: "diabetes-and-metabolic-health",
+    usage: "A pre-filled insulin pen, refrigerated in transit.",
   }),
   item({
     slug: "glucotest-strips",
@@ -962,7 +919,7 @@ export const placeholderProducts: Product[] = [
     sku: "SKU-2106482",
     stock: "in",
     priceMinor: 1990,
-    category: "diabetes",
+    category: "diabetes-and-metabolic-health",
     usage: "Blood glucose test strips for the Glucotest meter.",
   }),
   item({
@@ -974,11 +931,11 @@ export const placeholderProducts: Product[] = [
     sku: "SKU-2112937",
     stock: "in",
     priceMinor: 899,
-    category: "diabetes",
+    category: "diabetes-and-metabolic-health",
     usage: "Fine-gauge sterile lancets for everyday finger testing.",
   }),
 
-  // ── Weight management (5) — prescription only ──────────────────────────────
+  // ── Weight management (5) ─────────────────────────────────────────────────
   item({
     slug: "slendex-2-5",
     name: "Slendex 2.5 mg",
@@ -988,9 +945,8 @@ export const placeholderProducts: Product[] = [
     sku: "SKU-2126018",
     stock: "out",
     priceMinor: 12900,
-    category: "weight",
-    usage: "A prescribed weekly injection, at the starting dose.",
-    rx: true,
+    category: "weight-management",
+    usage: "A weekly injection, at the starting dose.",
   }),
   item({
     slug: "slendex-5",
@@ -1001,9 +957,8 @@ export const placeholderProducts: Product[] = [
     sku: "SKU-2139742",
     stock: "low",
     priceMinor: 14900,
-    category: "weight",
-    usage: "The next dose up, prescribed after the first month.",
-    rx: true,
+    category: "weight-management",
+    usage: "The next dose up, after the first month.",
   }),
   item({
     slug: "slendex-7-5",
@@ -1014,9 +969,8 @@ export const placeholderProducts: Product[] = [
     sku: "SKU-2147903",
     stock: "low",
     priceMinor: 16900,
-    category: "weight",
-    usage: "A maintenance dose of the same prescribed injection.",
-    rx: true,
+    category: "weight-management",
+    usage: "A maintenance dose of the same injection.",
   }),
   item({
     slug: "lipovex-05",
@@ -1027,9 +981,8 @@ export const placeholderProducts: Product[] = [
     sku: "SKU-2159286",
     stock: "in",
     priceMinor: 9900,
-    category: "weight",
-    usage: "A prescribed weekly injection from a different family.",
-    rx: true,
+    category: "weight-management",
+    usage: "A weekly injection from a different family.",
   }),
   item({
     slug: "lipovex-1",
@@ -1040,12 +993,11 @@ export const placeholderProducts: Product[] = [
     sku: "SKU-2166375",
     stock: "out",
     priceMinor: 11900,
-    category: "weight",
-    usage: "The higher dose of the same prescribed injection.",
-    rx: true,
+    category: "weight-management",
+    usage: "The higher dose of the same injection.",
   }),
 
-  // ── Heart health (3) — prescription only ───────────────────────────────────
+  // ── Heart health (3) ──────────────────────────────────────────────────────
   item({
     slug: "cardiovex",
     name: "Cardiovex",
@@ -1055,9 +1007,8 @@ export const placeholderProducts: Product[] = [
     sku: "SKU-2167551",
     stock: "in",
     priceMinor: 2450,
-    category: "heart-health",
-    usage: "A once-daily tablet prescribed to help manage blood pressure.",
-    rx: true,
+    category: "diabetes-and-metabolic-health",
+    usage: "A once-daily tablet used to help manage blood pressure.",
   }),
   item({
     slug: "cardiovex-10",
@@ -1068,9 +1019,8 @@ export const placeholderProducts: Product[] = [
     sku: "SKU-2176108",
     stock: "in",
     priceMinor: 2750,
-    category: "heart-health",
-    usage: "The higher strength of the same prescribed tablet.",
-    rx: true,
+    category: "diabetes-and-metabolic-health",
+    usage: "The higher strength of the same tablet.",
   }),
   item({
     slug: "lipiden-20",
@@ -1081,8 +1031,7 @@ export const placeholderProducts: Product[] = [
     sku: "SKU-2185472",
     stock: "low",
     priceMinor: 2190,
-    category: "heart-health",
-    usage: "A prescribed tablet used to lower cholesterol.",
-    rx: true,
+    category: "diabetes-and-metabolic-health",
+    usage: "A tablet used to lower cholesterol.",
   }),
 ];

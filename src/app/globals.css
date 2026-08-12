@@ -213,6 +213,18 @@
     color: var(--text);
   }
 
+  /* Search is a premium interaction everywhere, not a plain browser field.
+     Page-level shells provide the border, glow and icon treatment; this keeps
+     the input itself consistent across catalogue, blog and support pages. */
+  input[type="search"] {
+    color: var(--text);
+    caret-color: var(--accent);
+  }
+
+  input[type="search"]::placeholder {
+    color: color-mix(in srgb, var(--text-subtle) 82%, transparent);
+  }
+
   /* Media never overflows its container. */
   img,
   svg,
@@ -347,7 +359,7 @@
   }
 
   /* --- Pill: a small labelled chip ------------------------------------- */
-  /* Used for category chips, the prescription flag, and jump links. One
+  /* Used for category chips, the offer and stock badges, and jump links. One
      definition — these were three near-identical inline blocks before. */
 
   /* --- Header actions: the basket and the checkout link --------------- */
@@ -430,8 +442,11 @@
     .header-action-primary:hover {
       background-color: var(--accent-hover);
       color: var(--accent-contrast);
-      box-shadow: var(--shadow);
-      transform: translateY(-1px);
+      box-shadow:
+        0 0 0 1px color-mix(in srgb, var(--accent) 28%, transparent),
+        0 11px 26px color-mix(in srgb, var(--accent) 32%, transparent),
+        0 0 22px color-mix(in srgb, var(--accent) 15%, transparent);
+      transform: translateY(-2px);
     }
   }
 
@@ -868,15 +883,23 @@
     letter-spacing: -0.005em;
     text-decoration: none;
     cursor: pointer;
+    box-shadow:
+      0 7px 18px rgb(6 47 58 / 0.12),
+      0 2px 5px rgb(6 47 58 / 0.08),
+      inset 0 1px 0 rgb(255 255 255 / 0.22);
     transition:
       background-color 150ms ease,
       border-color 150ms ease,
       color 150ms ease,
+      box-shadow 150ms ease,
       transform 150ms ease;
   }
 
   .btn:active {
     transform: translateY(1px);
+    box-shadow:
+      0 2px 5px rgb(6 47 58 / 0.12),
+      inset 0 1px 2px rgb(0 0 0 / 0.08);
   }
 
   .btn:disabled,
@@ -884,6 +907,7 @@
     opacity: 0.55;
     cursor: not-allowed;
     transform: none;
+    box-shadow: none;
   }
 
   .btn-primary {
@@ -893,6 +917,13 @@
 
   .btn-primary:hover:not(:disabled) {
     background-color: var(--accent-hover);
+    box-shadow:
+      0 0 0 1px color-mix(in srgb, var(--accent) 34%, transparent),
+      0 12px 28px color-mix(in srgb, var(--accent) 34%, transparent),
+      0 0 24px color-mix(in srgb, var(--accent) 18%, transparent),
+      0 3px 7px rgb(6 47 58 / 0.12),
+      inset 0 1px 0 rgb(255 255 255 / 0.28);
+    transform: translateY(-2px);
   }
 
   .btn-secondary {
@@ -903,7 +934,15 @@
 
   .btn-secondary:hover:not(:disabled) {
     background-color: var(--surface);
-    border-color: var(--text-subtle);
+    border-color: var(--accent);
+    color: var(--accent);
+    box-shadow:
+      0 0 0 1px color-mix(in srgb, var(--accent) 22%, transparent),
+      0 11px 26px color-mix(in srgb, var(--accent) 22%, transparent),
+      0 0 20px color-mix(in srgb, var(--accent) 12%, transparent),
+      0 3px 6px rgb(6 47 58 / 0.08),
+      inset 0 1px 0 rgb(255 255 255 / 0.34);
+    transform: translateY(-2px);
   }
 
   .btn-ghost {
@@ -913,7 +952,11 @@
 
   .btn-ghost:hover:not(:disabled) {
     background-color: var(--surface);
-    color: var(--text);
+    color: var(--accent);
+    box-shadow:
+      0 9px 22px color-mix(in srgb, var(--accent) 18%, transparent),
+      0 0 18px color-mix(in srgb, var(--accent) 9%, transparent);
+    transform: translateY(-2px);
   }
 
   /* --- Card ------------------------------------------------------------ */

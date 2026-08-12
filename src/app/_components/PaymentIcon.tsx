@@ -1,4 +1,4 @@
-import { BitcoinIcon, EthereumIcon, TetherIcon } from "./CoinIcons";
+import { BitcoinIcon, EthereumIcon, TetherIcon, UsdcIcon, BnbIcon, SolanaIcon, XrpIcon } from "./CoinIcons";
 import { WhatsAppIcon } from "./MessagingIcons";
 
 /**
@@ -73,6 +73,10 @@ export function PaymentIcon({
         <BitcoinIcon size={size} />
         <EthereumIcon size={size} />
         <TetherIcon size={size} />
+        <UsdcIcon size={size} />
+        <BnbIcon size={size} />
+        <SolanaIcon size={size} />
+        <XrpIcon size={size} />
       </span>
     );
   }

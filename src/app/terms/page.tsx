@@ -11,8 +11,7 @@ export const metadata: Metadata = {
 
 /**
  * These terms describe the arrangement the site actually offers: an enquiry is
- * not an order, product information comes from manufacturers, prescription
- * items need a prescription.
+ * not an order, and product information comes from the manufacturers.
  *
  * ⚠️ They are NOT a substitute for legal advice, and they deliberately make no
  * statement about delivery, payment, cancellation or returns — swiss has not set
@@ -31,7 +30,6 @@ export default function TermsPage() {
       sections={[
         { heading: t.enquiryHeading, body: t.enquiryBody },
         { heading: t.productHeading, body: t.productBody },
-        { heading: t.prescriptionHeading, body: t.prescriptionBody },
         { heading: t.availabilityHeading, body: t.availabilityBody },
         { heading: t.liabilityHeading, body: t.liabilityBody },
       ]}

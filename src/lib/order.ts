@@ -6,10 +6,9 @@
  * or a plain inbox — and an unset URL means the feature is OFF and says so,
  * rather than accepting an order it cannot deliver.
  *
- * ⚠️ THIS DOES NOT TAKE PAYMENT and must not be extended to. The customer picks
- * a method at checkout and a payment link follows with the confirmation. Card
- * details never touch this server, which is what keeps it out of PCI scope
- * entirely — the correct answer for a site that is not a payment processor.
+ * The website checkout accepts crypto only. This webhook submits the order and
+ * selected crypto method; a payment provider or wallet flow remains separate.
+ * Card details never touch this server.
  */
 
 import { isWebhookConfigured, postToWebhook } from "./webhook";

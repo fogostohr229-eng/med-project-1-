@@ -1,12 +1,11 @@
 "use client";
 
-import Link from "next/link";
 import { useMemo, useState } from "react";
 import { ProductCard } from "./ProductCard";
-import { CategoryIcon } from "./CategoryIcon";
 import { EmptyState } from "./EmptyState";
 import type { CategoryKey, Product } from "../_data/products";
 import { copy, fill } from "@/dictionaries";
+import styles from "./ProductBrowser.module.css";
 
 /**
  * Search and category browsing over the catalogue.
@@ -19,15 +18,14 @@ import { copy, fill } from "@/dictionaries";
  *
  * Only once a search or category is active does it switch to a flat list.
  *
- * ── WHY THERE IS NO PRESCRIPTION OR AVAILABILITY FILTER ──────────────────────
+ * ── WHY THERE IS NO AVAILABILITY FILTER ──────────────────────────────────────
  *
- * Both existed and were removed deliberately. A filter that hides sold-out
+ * It existed and was removed deliberately. A filter that hides sold-out
  * lines hides the fact that the shop stocks them at all — the visitor concludes
  * the product is not sold here and leaves, rather than seeing it, seeing that
  * it is temporarily out, and leaving an address. The "email me when it's back"
  * button only earns its keep if the sold-out product is visible in the first
- * place. Same for prescription items: hiding them loses the customer who came
- * looking for exactly that.
+ * place.
  *
  * The badges stay. Labelling what something is helps; removing it from view
  * does not.
@@ -61,7 +59,16 @@ export function ProductBrowser({
 }) {
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState<CategoryKey | "all">("all");
-  const filtering = query.trim() !== "" || category !== "all";
+  const [company, setCompany] = useState("all");
+  const [sort, setSort] = useState("featured");
+  const [page, setPage] = useState(1);
+  const pageSize = 16;
+  const filtering = query.trim() !== "" || category !== "all" || company !== "all";
+
+  const companies = useMemo(
+    () => Array.from(new Set(products.map((product) => product.company).filter(Boolean) as string[])).sort(),
+    [products],
+  );
 
   // Each product's searchable text, built once rather than on every keystroke.
   const haystacks = useMemo(() => {
@@ -85,31 +92,51 @@ export function ProductBrowser({
   }, [products]);
 
   const matches = useMemo(() => {
-    if (!filtering) return products;
     const needle = normalise(query.trim());
 
-    return products.filter((product) => {
+    const filtered = products.filter((product) => {
       if (category !== "all" && product.category !== category) return false;
+      if (company !== "all" && product.company !== company) return false;
       if (needle && !(haystacks.get(product.slug) ?? "").includes(needle)) {
         return false;
       }
       return true;
     });
-  }, [products, filtering, query, category, haystacks]);
+
+    return filtered.sort((a, b) => {
+      if (sort === "price-low") return (a.priceMinor ?? Infinity) - (b.priceMinor ?? Infinity);
+      if (sort === "price-high") return (b.priceMinor ?? -1) - (a.priceMinor ?? -1);
+      if (sort === "name") return a.name.localeCompare(b.name);
+      return 0;
+    });
+  }, [products, query, category, company, sort, haystacks]);
 
   function clear() {
     setQuery("");
     setCategory("all");
+    setCompany("all");
+    setPage(1);
+  }
+
+  const pageCount = Math.ceil(matches.length / pageSize);
+  const currentPage = Math.min(page, Math.max(pageCount, 1));
+
+  function goToPage(nextPage: number) {
+    setPage(Math.min(Math.max(nextPage, 1), pageCount));
+    document.getElementById("products-results")?.scrollIntoView({ behavior: "smooth", block: "start" });
   }
 
   return (
-    <>
-      <div className="flex flex-col gap-5">
-        <div>
-          <label className="field-label" htmlFor="product-search">
-            {copy.products.searchLabel}
-          </label>
-          <div className="field-shell">
+    <div className={styles.browser}>
+      <aside className={styles.filters}>
+        <div className={styles.filterHeading}>
+          <h2>Filters</h2>
+          {filtering ? <button type="button" onClick={clear}>Clear all</button> : null}
+        </div>
+
+        <div className={styles.filterGroup}>
+          <label htmlFor="product-search">Search products</label>
+          <div className={styles.search}>
             <svg
               viewBox="0 0 24 24"
               width="18"
@@ -129,149 +156,84 @@ export function ProductBrowser({
               id="product-search"
               type="search"
               value={query}
-              onChange={(e) => setQuery(e.target.value)}
+              onChange={(e) => { setQuery(e.target.value); setPage(1); }}
               placeholder={copy.products.searchPlaceholder}
               autoComplete="off"
             />
           </div>
         </div>
 
-        {/*
-          Category chips. These filter; the anchor links to each section still
-          exist in the grouped view below.
+        <fieldset className={styles.filterGroup}>
+          <legend>Categories</legend>
+          <label className={styles.check}><input type="radio" name="category" checked={category === "all"} onChange={() => { setCategory("all"); setPage(1); }} />All medicines <span>{products.length}</span></label>
+          {categories.map((key) => {
+            const count = products.filter((product) => product.category === key).length;
+            return <label id={key} className={styles.check} key={key}><input type="radio" name="category" checked={category === key} onChange={() => { setCategory(key); setPage(1); }} />{copy.categories[key]} <span>{count}</span></label>;
+          })}
+        </fieldset>
 
-          They WRAP rather than scroll sideways. As a `.scroll-x` row the last
-          chip was sliced through the middle of a word at the edge of the
-          screen, which reads as a broken layout rather than as "there is more
-          this way" — and with eleven sections there was always a sliced one.
-          Wrapping costs two rows on a phone and clips nothing. This is the same
-          lesson §1 already records about the navigation.
-        */}
-        <div>
-          <div
-            className="flex flex-wrap gap-2"
-            role="group"
-            aria-label={copy.products.categoriesNav}
-          >
-            <button
-              type="button"
-              onClick={() => setCategory("all")}
-              aria-pressed={category === "all"}
-              className={category === "all" ? "pill pill-accent" : "pill"}
-            >
-              {copy.products.filterAll}
-            </button>
+        <fieldset className={styles.filterGroup}>
+          <legend>Company</legend>
+          <label className={styles.check}><input type="radio" name="company" checked={company === "all"} onChange={() => { setCompany("all"); setPage(1); }} />All companies</label>
+          {companies.slice(0, 6).map((name) => <label className={styles.check} key={name}><input type="radio" name="company" checked={company === name} onChange={() => { setCompany(name); setPage(1); }} />{name}</label>)}
+        </fieldset>
 
-            {categories.map((key) => (
-              <button
-                key={key}
-                type="button"
-                onClick={() => setCategory(key)}
-                aria-pressed={category === key}
-                className={category === key ? "pill pill-accent" : "pill"}
-              >
-                <CategoryIcon category={key} size={18} />
-                {copy.categories[key]}
-              </button>
-            ))}
-          </div>
+        <button type="button" className={styles.apply} onClick={() => document.getElementById("products-results")?.scrollIntoView({ behavior: "smooth", block: "start" })}>Apply filters</button>
+      </aside>
+
+      <section id="products-results" className={styles.results}>
+        <div className={styles.toolbar}>
+          <p aria-live="polite">
+            {matches.length === 1 ? copy.products.resultOne : fill(copy.products.resultCount, { count: matches.length })}
+          </p>
+          <label>Sort by:
+            <select value={sort} onChange={(event) => { setSort(event.target.value); setPage(1); }}>
+              <option value="featured">Featured</option>
+              <option value="price-low">Price: low to high</option>
+              <option value="price-high">Price: high to low</option>
+              <option value="name">Name</option>
+            </select>
+          </label>
         </div>
 
-        {filtering ? (
-          <div>
-            <button type="button" onClick={clear} className="btn btn-ghost">
-              {copy.products.clearFilters}
-            </button>
-          </div>
-        ) : null}
-      </div>
-
-      {/* A live region: typing changes the count, and someone using a screen
-          reader needs to hear that without hunting for it. */}
-      <p
-        className="mt-6 text-sm"
-        style={{ color: "var(--text-subtle)" }}
-        aria-live="polite"
-      >
-        {matches.length === 1
-          ? copy.products.resultOne
-          : fill(copy.products.resultCount, { count: matches.length })}
-      </p>
-
-      {filtering ? (
-        matches.length === 0 ? (
-          <div className="mt-8">
+        {matches.length === 0 ? (
+          <div className={styles.empty}>
             <EmptyState
               title={copy.products.noResultsTitle}
               body={copy.products.noResultsBody}
             />
-            <div className="mt-8">
-              <button type="button" onClick={clear} className="btn btn-primary">
-                {copy.products.clearFilters}
-              </button>
-            </div>
+            <button type="button" onClick={clear} className="btn btn-primary">{copy.products.clearFilters}</button>
           </div>
         ) : (
-          <ul className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-            {matches.map((product) => (
+          <>
+          <ul className={styles.grid}>
+            {matches.slice((currentPage - 1) * pageSize, currentPage * pageSize).map((product) => (
               <li key={product.slug}>
                 <ProductCard product={product} />
               </li>
             ))}
           </ul>
-        )
-      ) : (
-        <div className="mt-10 flex flex-col gap-16">
-          {categories.map((key) => {
-            const inCategory = products.filter((p) => p.category === key);
-            if (inCategory.length === 0) return null;
-
-            return (
-              <section key={key} id={key} className="reveal scroll-mt-28">
-                <div className="flex items-center justify-between gap-4">
-                  <div className="flex min-w-0 items-center gap-3.5">
-                    <span className="icon-badge shrink-0">
-                      <CategoryIcon category={key} />
-                    </span>
-                    <h2 className="min-w-0 hyphens-auto break-words text-2xl">
-                      {copy.categories[key]}
-                    </h2>
-                  </div>
-                  <div className="flex shrink-0 items-center gap-3">
-                    <p
-                      className="hidden text-sm sm:block"
-                      style={{ color: "var(--text-subtle)" }}
-                    >
-                      {inCategory.length}{" "}
-                      {inCategory.length === 1
-                        ? copy.common.product
-                        : copy.common.products}
-                    </p>
-
-                    {/* A real route, not a filter state. A section someone can
-                        link to and a search engine can rank is worth more than
-                        a chip that only exists once JavaScript has run (§13). */}
-                    <Link
-                      href={`/products/category/${key}`}
-                      className="btn btn-secondary btn-small"
-                    >
-                      {copy.products.viewAllInCategory}
-                    </Link>
-                  </div>
-                </div>
-
-                <ul className="mt-7 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-                  {inCategory.map((product) => (
-                    <li key={product.slug}>
-                      <ProductCard product={product} />
-                    </li>
-                  ))}
-                </ul>
-              </section>
-            );
-          })}
-        </div>
-      )}
-    </>
+          {pageCount > 1 ? (
+            <nav className={styles.pagination} aria-label="Product pages">
+              <button type="button" onClick={() => goToPage(currentPage - 1)} disabled={currentPage === 1} aria-label="Previous page">‹</button>
+              {Array.from({ length: pageCount }, (_, index) => index + 1).map((pageNumber) => (
+                <button
+                  type="button"
+                  key={pageNumber}
+                  className={pageNumber === currentPage ? styles.activePage : undefined}
+                  onClick={() => goToPage(pageNumber)}
+                  aria-label={`Page ${pageNumber}`}
+                  aria-current={pageNumber === currentPage ? "page" : undefined}
+                >
+                  {pageNumber}
+                </button>
+              ))}
+              <button type="button" onClick={() => goToPage(currentPage + 1)} disabled={currentPage === pageCount} aria-label="Next page">›</button>
+            </nav>
+          ) : null}
+          </>
+        )}
+      </section>
+    </div>
   );
 }

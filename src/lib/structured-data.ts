@@ -135,15 +135,10 @@ export function productSchema(product: Product) {
       sku: product.sku,
       offers: offer,
     }),
-    brand: { "@type": "Brand", name: product.company },
+    brand: product.company
+      ? { "@type": "Brand", name: product.company }
+      : undefined,
     url: url(`/products/${product.slug}`),
-    // Whether a prescription is needed is a real, checkable property, so it is
-    // safe to state — and it is the single most useful thing to state here.
-    additionalProperty: {
-      "@type": "PropertyValue",
-      name: "prescriptionRequired",
-      value: product.prescriptionRequired,
-    },
     isRelatedTo: { "@id": `${SITE_URL}/#organization` },
   };
 }

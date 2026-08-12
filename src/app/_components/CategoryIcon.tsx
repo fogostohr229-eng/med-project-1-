@@ -39,7 +39,7 @@ const paths: Record<CategoryKey, React.ReactNode> = {
   ),
 
   // A dumbbell.
-  "muscle-joint": (
+  "muscle-and-joint": (
     <>
       <path d="M8 12h8" />
       <path d="M6.6 8.8v6.4M17.4 8.8v6.4" />
@@ -48,7 +48,7 @@ const paths: Record<CategoryKey, React.ReactNode> = {
   ),
 
   // A crescent moon with a small star — night, not a specific sedative.
-  "sleep-calm": (
+  "anxiety-and-sleep": (
     <>
       <path d="M19.4 14.6A7.6 7.6 0 0 1 9.4 4.6a7.8 7.8 0 1 0 10 10z" />
       <path d="M15.4 4.4l.7 1.7 1.7.7-1.7.7-.7 1.7-.7-1.7-1.7-.7 1.7-.7z" />
@@ -57,7 +57,7 @@ const paths: Record<CategoryKey, React.ReactNode> = {
 
   // Two overlapping rings — a partnership. The least literal mark that still
   // reads as this section: nothing anatomical, nothing suggestive.
-  "erectile-dysfunction": (
+  "erectile-health": (
     <>
       <circle cx="8.8" cy="14.4" r="5.2" />
       <circle cx="15.2" cy="9.6" r="5.2" />
@@ -73,7 +73,7 @@ const paths: Record<CategoryKey, React.ReactNode> = {
   ),
 
   // A magnifier over a plain circle — something small, found.
-  parasites: (
+  antiparasitic: (
     <>
       <circle cx="10.6" cy="10.6" r="6.4" />
       <path d="M15.4 15.4 20.4 20.4" />
@@ -90,7 +90,7 @@ const paths: Record<CategoryKey, React.ReactNode> = {
   ),
 
   // A drop beside a measuring scale.
-  diabetes: (
+  "diabetes-and-metabolic-health": (
     <>
       <path d="M9.4 3.6s4.2 4.6 4.2 7.5a4.2 4.2 0 1 1-8.4 0c0-2.9 4.2-7.5 4.2-7.5z" />
       <path d="M18.4 5.5v13M16.6 8.4h3.6M16.6 12h3.6M16.6 15.6h3.6" />
@@ -98,7 +98,7 @@ const paths: Record<CategoryKey, React.ReactNode> = {
   ),
 
   // A dial with its needle swung low — a scale reading, abstracted.
-  weight: (
+  "weight-management": (
     <>
       <path d="M3.6 17.4a8.4 8.4 0 1 1 16.8 0z" />
       <path d="M12 17.4 8.6 10.6" />
@@ -106,10 +106,19 @@ const paths: Record<CategoryKey, React.ReactNode> = {
   ),
 
   // Heart with a pulse line through it.
-  "heart-health": (
+  "wakefulness-and-focus": (
     <>
       <path d="M12 20.2s-7.6-4.7-7.6-9.6A4.3 4.3 0 0 1 12 7.7a4.3 4.3 0 0 1 7.6 2.9c0 4.9-7.6 9.6-7.6 9.6z" />
       <path d="M7.4 12.6h2.4l1-1.8 1.4 3 1.1-2.1h3.3" />
+    </>
+  ),
+
+  // A target with two converging lines — sustained attention and direction.
+  "adhd-and-focus": (
+    <>
+      <circle cx="12" cy="12" r="7.5" />
+      <circle cx="12" cy="12" r="2.5" />
+      <path d="M3.5 5.5 8 10M20.5 5.5 16 10" />
     </>
   ),
 };

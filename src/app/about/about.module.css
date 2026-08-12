@@ -1,0 +1,73 @@
+.page { padding: 1.25rem 0 4rem; background: var(--bg); }
+.page :global(.container-page) { max-width: 90rem; }
+.hero { position: relative; isolation: isolate; overflow: hidden; min-height: 31rem; border: 1px solid var(--border); border-radius: .8rem; background: #eef8f7; }
+.hero::after { content: ""; position: absolute; z-index: -1; inset: 0; background: linear-gradient(90deg, rgb(244 251 250 / .99) 0%, rgb(244 251 250 / .96) 38%, rgb(244 251 250 / .25) 65%, transparent 82%); }
+.heroImage { z-index: -2; object-fit: cover; }
+.heroCopy { display: flex; width: 51%; min-height: 31rem; flex-direction: column; justify-content: center; padding: 3rem 3.5rem 2.2rem; }
+.heroCopy h1 { margin-top: 1.2rem; font-family: Georgia, serif; font-size: clamp(2.8rem, 5vw, 4.4rem); line-height: .98; text-transform: capitalize; }
+.tagline { margin-top: .65rem; color: var(--accent); font-family: Georgia, serif; font-size: 1.35rem; }
+.lead { max-width: 34rem; margin-top: 1rem; color: var(--text-muted); font-size: .94rem; line-height: 1.7; }
+.heroPoints { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .9rem; margin-top: 2.6rem; }
+.heroPoints > div { min-width: 0; text-align: center; }
+.heroPoints span, .commitmentGrid article > span { display: grid; width: 2.75rem; height: 2.75rem; margin: 0 auto .65rem; place-items: center; border: 1px solid color-mix(in srgb, var(--accent) 18%, white); border-radius: 50%; background: white; color: var(--accent); }
+.heroPoints svg, .commitmentGrid svg, .metrics svg { width: 1.4rem; height: 1.4rem; fill: none; stroke: currentColor; stroke-width: 1.65; stroke-linecap: round; stroke-linejoin: round; }
+.heroPoints strong { display: block; font-size: .76rem; line-height: 1.3; }
+.heroPoints small { display: block; margin: .25rem auto 0; max-width: 9rem; color: var(--text-subtle); font-size: .63rem; line-height: 1.45; }
+.story { display: grid; grid-template-columns: .95fr 1.05fr; gap: 3rem; align-items: center; padding: 2.5rem 3.5rem; }
+.storyImage { position: relative; overflow: hidden; min-height: 24rem; border-radius: .7rem; box-shadow: var(--shadow-sm); }
+.storyImage img { object-fit: cover; }
+.eyebrow { display: block; color: var(--accent); font-size: .68rem; font-weight: 750; letter-spacing: .11em; text-transform: uppercase; }
+.storyCopy { max-width: 37rem; }
+.storyCopy h2, .commitmentBand h2, .testimonials h2 { margin-top: .35rem; font-family: Georgia, serif; font-size: clamp(1.7rem, 3vw, 2.35rem); line-height: 1.1; }
+.storyCopy p { margin-top: .9rem; color: var(--text-muted); font-size: .9rem; line-height: 1.7; }
+.storyCopy :global(.btn) { margin-top: 1.2rem; min-height: 2.65rem; padding: .55rem 1rem; font-size: .76rem; }
+.commitmentBand { padding: 2.5rem 0; border-top: 1px solid #dcefed; border-bottom: 1px solid #dcefed; background: linear-gradient(180deg, #f0fbfa, #e7f8f6); }
+.commitmentGrid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: .7rem; margin-top: 1.35rem; }
+.commitmentGrid article { min-height: 10.5rem; padding: 1.25rem .9rem; border: 1px solid rgb(6 88 82 / .09); border-radius: .65rem; background: rgb(255 255 255 / .88); box-shadow: 0 7px 20px rgb(6 47 58 / .06); text-align: center; }
+.commitmentGrid h3 { font-size: .84rem; }
+.commitmentGrid p { margin-top: .5rem; color: var(--text-subtle); font-size: .68rem; line-height: 1.55; }
+.metrics { display: grid; grid-template-columns: 1.8fr repeat(3, 1fr); align-items: center; margin-top: 1.35rem; padding: 1rem 1.35rem; border-radius: .65rem; background: linear-gradient(115deg, #08675f, #004b50); color: white; box-shadow: 0 12px 28px rgb(6 47 58 / .18); }
+.metrics > div { display: flex; min-width: 0; align-items: center; justify-content: center; gap: .7rem; padding: .15rem 1rem; border-left: 1px solid rgb(255 255 255 / .2); }
+.metrics .metricsIntro { justify-content: flex-start; padding-left: 0; border-left: 0; }
+.metrics svg { width: 1.6rem; height: 1.6rem; flex: none; color: #b6eee8; }
+.metrics strong, .metrics small { display: block; }
+.metrics strong { font-size: .82rem; }
+.metrics small { margin-top: .16rem; color: rgb(255 255 255 / .76); font-size: .61rem; line-height: 1.4; }
+.testimonials { padding-top: 2.6rem; }
+.testimonialGrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; margin-top: 1.2rem; }
+.testimonialGrid figure { position: relative; min-height: 10.5rem; padding: 1.25rem; border: 1px solid var(--border); border-radius: .65rem; background: var(--surface-raised); box-shadow: var(--shadow-sm); }
+.stars { color: #14a89a; font-size: .78rem; letter-spacing: .1em; }
+.testimonialGrid blockquote { margin-top: .65rem; color: var(--text-muted); font-size: .79rem; line-height: 1.65; }
+.testimonialGrid figcaption { display: flex; align-items: center; gap: .55rem; margin-top: 1rem; }
+.testimonialGrid figcaption span { display: grid; width: 1.8rem; height: 1.8rem; place-items: center; border-radius: 50%; background: var(--accent-quiet); color: var(--accent); font-size: .62rem; font-weight: 800; }
+.testimonialGrid figcaption strong { font-size: .72rem; }
+@media (max-width: 1000px) {
+  .heroCopy { width: 61%; }
+  .commitmentGrid { grid-template-columns: repeat(3, 1fr); }
+  .metrics { grid-template-columns: 1.5fr repeat(3, 1fr); }
+}
+@media (max-width: 767px) {
+  .page { padding-top: 0; }
+  .page > :global(.container-page) { padding-inline: 0; }
+  .hero { min-height: 44rem; border-radius: 0; }
+  .heroImage { object-position: 66% bottom; }
+  .hero::after { background: linear-gradient(180deg, rgb(244 251 250 / .99) 0%, rgb(244 251 250 / .95) 52%, rgb(244 251 250 / .18) 78%, transparent); }
+  .heroCopy { width: 100%; min-height: 44rem; justify-content: flex-start; padding: 2rem 1.25rem; }
+  .heroPoints { grid-template-columns: 1fr 1fr; max-width: 22rem; margin-top: 1.5rem; }
+  .story { grid-template-columns: 1fr; gap: 1.7rem; padding: 2rem 1.25rem; }
+  .storyImage { min-height: 18rem; }
+  .commitmentBand { padding-inline: 1.25rem; }
+  .commitmentGrid { grid-template-columns: 1fr 1fr; }
+  .commitmentGrid article:last-child { grid-column: 1 / -1; }
+  .metrics { grid-template-columns: 1fr 1fr; }
+  .metrics .metricsIntro { grid-column: 1 / -1; padding: 0 0 .8rem; border-bottom: 1px solid rgb(255 255 255 / .2); }
+  .metrics > div { padding: .7rem; border-left: 0; }
+  .testimonials { padding-inline: 1.25rem; }
+  .testimonialGrid { grid-template-columns: 1fr; }
+}
+@media (max-width: 430px) {
+  .commitmentGrid { grid-template-columns: 1fr; }
+  .commitmentGrid article:last-child { grid-column: auto; }
+  .metrics { grid-template-columns: 1fr; }
+  .metrics .metricsIntro { grid-column: auto; }
+}

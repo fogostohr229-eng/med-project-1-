@@ -16,10 +16,21 @@ export function SiteFooter() {
 
   return (
     <footer
-      className="mt-auto border-t"
-      style={{ borderColor: "var(--border)", backgroundColor: "var(--surface)" }}
+      className="mt-auto border-t bg-[#062f3a] text-white"
+      style={{ borderColor: "rgb(255 255 255 / .12)" }}
     >
       <div className="container-page py-10">
+        <div className="mb-8 grid gap-8 border-b border-white/10 pb-8 md:grid-cols-[1.3fr_2fr]">
+          <div>
+            <p className="flex items-center gap-2 text-lg font-semibold text-white"><span className="grid h-8 w-8 place-items-center rounded-lg bg-teal-400 text-[#062f3a]">+</span>{siteFacts.name}</p>
+            <p className="mt-3 max-w-sm text-sm leading-6 text-white/60">{siteFacts.tagline}</p>
+          </div>
+          <div className="grid grid-cols-2 gap-6 text-sm sm:grid-cols-3">
+            <div><p className="mb-2 font-semibold text-white">Shop</p><Link className="text-white/60 hover:text-white" href="/products">All products</Link></div>
+            <div><p className="mb-2 font-semibold text-white">Customer care</p><Link className="text-white/60 hover:text-white" href="/faq">FAQ &amp; support</Link></div>
+            <div><p className="mb-2 font-semibold text-white">Company</p><Link className="text-white/60 hover:text-white" href="/about">About us</Link></div>
+          </div>
+        </div>
         {/*
           Page links and legal links share ONE row and wrap together, so the
           footer reads as a single line of links rather than two stacked rows
@@ -32,7 +43,7 @@ export function SiteFooter() {
         */}
         <nav
           aria-label={copy.common.footerNav}
-          className="mb-6 flex flex-wrap items-center gap-x-5 gap-y-0"
+          className="mb-6 flex flex-wrap items-center gap-x-5 gap-y-0 [&_a]:text-white/65 [&_a:hover]:text-white"
         >
           <NavLinks variant="footer" />
 
@@ -59,9 +70,9 @@ export function SiteFooter() {
 
         <div
           className="flex flex-col gap-3 border-t pt-6 sm:flex-row sm:items-center sm:justify-between"
-          style={{ borderColor: "var(--border)" }}
+          style={{ borderColor: "rgb(255 255 255 / .12)" }}
         >
-          <p className="text-sm" style={{ color: "var(--text-muted)" }}>
+          <p className="text-sm text-white/50">
             © {currentYear()} {legal}. {copy.common.allRightsReserved}
           </p>
 

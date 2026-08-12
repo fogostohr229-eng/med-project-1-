@@ -60,8 +60,8 @@ export async function generateMetadata({
       product.content?.metaDescription ??
       fill(copy.product.metaDescription, {
         name: product.name,
-        company: product.company,
-        strength: product.strength,
+        company: product.company ?? "",
+        strength: product.strength ?? "",
         packSize: product.packSize ?? "",
       }),
     alternates: { canonical: `/products/${slug}` },
@@ -86,6 +86,7 @@ export default async function ProductPage({
   const specs = [
     { label: copy.product.labels.company, value: product.company },
     { label: copy.product.labels.strength, value: product.strength },
+    { label: copy.product.labels.packType, value: product.packType },
     { label: copy.product.labels.packSize, value: product.packSize },
     { label: copy.product.labels.sku, value: product.sku },
     {
@@ -95,12 +96,6 @@ export default async function ProductPage({
     {
       label: copy.product.labels.category,
       value: product.category ? copy.categories[product.category] : "",
-    },
-    {
-      label: copy.product.labels.prescription,
-      value: product.prescriptionRequired
-        ? copy.product.prescriptionYes
-        : copy.product.prescriptionNo,
     },
   ].filter((row) => row.value);
 
@@ -139,9 +134,11 @@ export default async function ProductPage({
 
               <h1 className="mt-5 text-3xl sm:text-4xl">{product.name}</h1>
 
-              <p className="mt-2" style={{ color: "var(--text-subtle)" }}>
-                {product.company}
-              </p>
+              {product.company ? (
+                <p className="mt-2" style={{ color: "var(--text-subtle)" }}>
+                  {product.company}
+                </p>
+              ) : null}
 
               {/* Price and availability together, above the buttons. It is
                   also in the specification table below, but a shopper decides
@@ -196,12 +193,6 @@ export default async function ProductPage({
                   </Link>
                 </div>
               )}
-
-              {product.prescriptionRequired ? (
-                <p className="notice mt-6">
-                  {copy.product.prescriptionNotice}
-                </p>
-              ) : null}
             </div>
           </div>
         </div>

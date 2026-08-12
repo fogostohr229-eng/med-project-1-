@@ -6,8 +6,8 @@
  * ⚠️ EVERY ANSWER HERE MUST BE TRUE OF THE SITE AS IT ACTUALLY IS.
  *
  * These questions are deliberately about how the site works — the catalogue,
- * the prescription marking, what sending a cart does, what is stored in the browser.
- * All of that is verifiable by reading the code.
+ * what a listing tells you, what sending a cart does, what is stored in the
+ * browser. All of that is verifiable by reading the code.
  *
  * There are deliberately NO questions about delivery times, delivery costs,
  * payment methods, returns or refunds. Those are business policies swiss has not
@@ -28,11 +28,6 @@ export const faqs: FaqItem[] = [
     answer: "It brings the ranges of several medicine companies together in one catalogue, so you can look in one place instead of checking each company separately. You can browse everything, see what each product is and what it costs, and ask us about anything.",
   },
   {
-    id: "prescription-marking",
-    question: "What does “prescription required” mean on a listing?",
-    answer: "It means that item can only be supplied against a valid prescription. The marking comes from the manufacturer's own classification, and it is shown on the listing itself so you find out while you are browsing rather than at the end of an order.",
-  },
-  {
     id: "where-info-comes-from",
     question: "Where does the product information come from?",
     answer: "From the company that makes the product, reproduced as they publish it rather than rewritten by us. It is not medical advice and does not replace a pharmacist or a doctor — always read the packaging and the leaflet that comes with a product.",
@@ -40,7 +35,7 @@ export const faqs: FaqItem[] = [
   {
     id: "what-happens-when-i-order",
     question: "What happens when I send my cart?",
-    answer: "No payment is taken on this site. Pressing send opens your own email app or WhatsApp with your cart already written out, so you can see exactly what is going and change it first. We reply with availability and the next steps — nothing is reserved, charged or dispatched until that is agreed with you.",
+    answer: "Crypto is the only payment accepted through this website. For iDEAL, Bancontact or bank transfer, send your cart by email or WhatsApp with everything already written out. We then confirm availability and arrange the next steps with you.",
   },
   {
     id: "do-i-need-an-account",

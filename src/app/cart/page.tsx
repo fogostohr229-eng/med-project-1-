@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
-import { PageHeader } from "../_components/PageHeader";
+import { Breadcrumbs } from "../_components/Breadcrumbs";
 import { CartList } from "../_components/CartList";
 import { catalogue } from "../_data/catalogue";
 import { isTodo, siteFacts } from "@/lib/site-facts";
 import { copy } from "@/dictionaries";
+import styles from "./cart.module.css";
 
 
 export const metadata: Metadata = {
@@ -26,18 +27,14 @@ export default function CartPage() {
     : siteFacts.contact.whatsapp;
 
   return (
-    <>
-      <PageHeader
-        crumbs={[
-          { href: "/", label: copy.nav.home },
-          { label: copy.cart.title },
-        ]}
-        eyebrow={copy.cart.eyebrow}
-        title={copy.cart.title}
-        lead={copy.cart.lead}
-      />
-
-      <div className="container-page pt-8 pb-20 sm:pt-12">
+    <div className={styles.page}>
+      <div className="container-page">
+        <Breadcrumbs crumbs={[{ href: "/", label: copy.nav.home }, { label: copy.cart.title }]} label={copy.common.breadcrumb} />
+        <header className={styles.header}>
+          <span><svg viewBox="0 0 24 24"><path d="M4 7h16l-1.3 11a2 2 0 0 1-2 2H7.3a2 2 0 0 1-2-2zM9 7V5.5a3 3 0 0 1 6 0V7" /></svg></span>
+          <div><h1>{copy.cart.title}</h1><p>{copy.cart.lead}</p></div>
+          <aside><svg viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 4.6-2.9 8-7 10-4.1-2-7-5.4-7-10V6z" /><path d="M9 12l2 2 4-5" /></svg><p><strong>Secure &amp; private</strong><small>Your details are handled with care.</small></p></aside>
+        </header>
         <CartList
           catalogue={catalogue()}
          
@@ -45,6 +42,6 @@ export default function CartPage() {
           whatsapp={whatsapp}
         />
       </div>
-    </>
+    </div>
   );
 }

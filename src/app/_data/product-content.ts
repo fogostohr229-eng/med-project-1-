@@ -44,11 +44,11 @@ import type { ProductContent } from "./products";
  */
 export const productContent: Record<string, ProductContent> = {
   "algexin-500": {
-    metaDescription: "Algexin 500 mg tablets from Northwind Labs — everyday relief from headache, toothache and muscular aches. Pack of 16, no prescription needed.",
+    metaDescription: "Algexin 500 mg tablets from Northwind Labs — everyday relief from headache, toothache and muscular aches. Pack of 16.",
 
     overview: [
         "Algexin is an everyday painkiller in a 500 mg tablet, made by Northwind Labs. It is intended for the ordinary aches most people reach for something for: a headache that will not shift, a sore tooth before a dental appointment, or stiffness after a long day on your feet.",
-        "Each pack holds 16 tablets, which is the size most households keep in a drawer rather than a bulk pack that sits unused past its date. No prescription is needed, so it can be ordered directly.",
+        "Each pack holds 16 tablets, which is the size most households keep in a drawer rather than a bulk pack that sits unused past its date.",
         "If you are unsure whether Algexin suits you — particularly if you already take other medicines — ask a pharmacist before starting. Read the leaflet inside the pack before use.",
       ],
 
@@ -63,10 +63,6 @@ export const productContent: Record<string, ProductContent> = {
     howToUse: "Adults and children over 12: one tablet with water, up to three times a day, leaving at least four hours between doses. Do not take more than three tablets in 24 hours. Do not use for more than three days in a row without asking a pharmacist or doctor.",
 
     faq: [
-      {
-        question: "Do I need a prescription for Algexin?",
-        answer: "No. Algexin 500 mg is available without a prescription and is marked as such on this page. Items that do need one are labelled “Prescription required” on the listing itself.",
-      },
       {
         question: "What is the difference between Algexin and Algexin Forte?",
         answer: "Algexin is 500 mg in a pack of 16. Algexin Forte is 1000 mg in a pack of 8, intended for more persistent aches. Both are made by Northwind Labs. Do not take the two together.",

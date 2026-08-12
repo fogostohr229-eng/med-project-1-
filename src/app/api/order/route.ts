@@ -14,9 +14,9 @@ import { isOrderConfigured, sendOrder } from "@/lib/order";
  * - 503 — no destination configured, so nothing was submitted.
  * - 502 — the destination rejected it.
  *
- * NOTE: this endpoint does not take payment and must never be extended to. Card
- * details do not belong on a server that is not PCI-scoped; when a real
- * payment provider is added it issues its own hosted link or session.
+ * NOTE: website checkout is crypto-only. This endpoint submits the order; any
+ * crypto transfer or hosted wallet flow remains separate. Card details never
+ * belong on this server.
  */
 export const dynamic = "force-dynamic";
 
@@ -55,7 +55,7 @@ export async function POST(request: Request) {
     return NextResponse.json({ ok: false, reason: "invalid" }, { status: 400 });
   }
 
-  if (typeof data.payment !== "string" || data.payment === "") {
+  if (data.payment !== "crypto") {
     return NextResponse.json({ ok: false, reason: "payment" }, { status: 400 });
   }
 

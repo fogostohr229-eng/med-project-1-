@@ -225,7 +225,7 @@ export default function StylePreview() {
 
       <Section
         title="Pills"
-        note="One chip for three jobs: category labels, the prescription flag, and the jump links on the products page. All three used to be separate blocks of inline style, which is how they drifted apart."
+        note="One chip for three jobs: category labels, the offer and stock badges, and the jump links on the products page. All three used to be separate blocks of inline style, which is how they drifted apart."
       >
         <div className="flex flex-wrap items-center gap-2">
           <span className="pill">Plain label</span>

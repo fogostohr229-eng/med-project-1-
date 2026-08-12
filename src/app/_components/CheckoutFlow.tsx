@@ -10,22 +10,31 @@ import {
 } from "@/lib/cart";
 import { EmptyState } from "./EmptyState";
 import { OrderSummary } from "./OrderSummary";
-import { PAYMENT_METHODS, paymentLabel } from "../_data/payment-methods";
+import { ONLINE_PAYMENT_METHODS, paymentLabel } from "../_data/payment-methods";
 import { PaymentIcon } from "./PaymentIcon";
+import { WhatsAppIcon } from "./MessagingIcons";
+import { ProductMedia } from "./ProductMedia";
 import type { Product } from "../_data/products";
 import { calculateBasket } from "@/lib/pricing";
 import { formatPrice } from "@/lib/format";
 import { copy, fill } from "@/dictionaries";
+import { CALLING_CODES, countryFlag } from "../_data/calling-codes";
+import styles from "./CheckoutFlow.module.css";
+
+function ContactMethodIcon({ method }: { method: Details["preferredContact"] }) {
+  if (method === "whatsapp") return <WhatsAppIcon size={17} />;
+  if (method === "email") return <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5.5" width="17" height="13" rx="1.5"/><path d="m4.5 7 7.5 5.5L19.5 7"/></svg>;
+  return <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.2 3.5 10 7.8 8.2 10a15.5 15.5 0 0 0 5.8 5.8l2.2-1.8 4.3 2.8-.8 3.2c-.25.9-1.1 1.5-2 1.4C10 20.5 3.5 14 2.6 6.3c-.1-.9.5-1.75 1.4-2z"/></svg>;
+}
 
 /**
  * Checkout — details, payment method, review.
  *
  * ── WHAT THIS DOES AND DOES NOT DO ───────────────────────────────────────────
  *
- * It does NOT take payment. There is no payment integration on this site, so
- * "Place order" submits the order and the customer is told a secure payment
- * link follows with the confirmation. Every string says that, the terms page
- * says it, and the summary never shows a delivery charge nobody has set.
+ * Website checkout is crypto-only. "Place order" submits the order for the
+ * crypto payment flow; iDEAL, Bancontact and bank transfer are arranged only
+ * after the cart is sent by WhatsApp or email.
  *
  * A checkout that displayed card fields and a "Pay now" button would be
  * pretending to take money it cannot take — which is worse than having no
@@ -50,7 +59,9 @@ type Step = "details" | "payment" | "review";
 type Details = {
   name: string;
   email: string;
+  dialCode: string;
   phone: string;
+  preferredContact: "whatsapp" | "email" | "phone";
   address: string;
   postcode: string;
   city: string;
@@ -61,7 +72,9 @@ type Details = {
 const EMPTY_DETAILS: Details = {
   name: "",
   email: "",
+  dialCode: "NL|+31",
   phone: "",
+  preferredContact: "whatsapp",
   address: "",
   postcode: "",
   city: "",
@@ -133,6 +146,9 @@ export function CheckoutFlow({
   }
 
   const totals = calculateBasket(resolved);
+  const selectedCallingCountry = CALLING_CODES.find(
+    (country) => `${country.iso}|${country.dial}` === details.dialCode,
+  ) ?? CALLING_CODES.find((country) => country.iso === "NL")!;
 
   function set(field: keyof Details, value: string) {
     setDetails((current) => ({ ...current, [field]: value }));
@@ -193,7 +209,6 @@ export function CheckoutFlow({
             quantity: line.quantity,
             freeQuantity: line.freeQuantity,
             lineTotalMinor: line.lineTotalMinor,
-            prescriptionRequired: line.product.prescriptionRequired,
           })),
           subtotalMinor: totals.subtotalMinor,
           discountMinor: totals.discountMinor,
@@ -219,23 +234,18 @@ export function CheckoutFlow({
     }
   }
 
-  const fields: [keyof Details, string, string, boolean][] = [
-    ["name", copy.checkout.nameLabel, "name", true],
-    ["email", copy.checkout.emailLabel, "email", true],
-    ["phone", copy.checkout.phoneLabel, "tel", false],
-    ["address", copy.checkout.addressLabel, "street-address", true],
-    ["postcode", copy.checkout.postcodeLabel, "postal-code", true],
-    ["city", copy.checkout.cityLabel, "address-level2", true],
-    ["country", copy.checkout.countryLabel, "country-name", true],
-  ];
+  function field(field: keyof Details, label: string, autoComplete: string, required = true, wide = false) {
+    return <div className={wide ? styles.wideField : undefined}><label className="field-label" htmlFor={`co-${field}`}>{label}{required ? <span className={styles.required}> *</span> : null}</label><div className="field-shell"><input id={`co-${field}`} type={field === "email" ? "email" : field === "phone" ? "tel" : "text"} autoComplete={autoComplete} required={required} value={details[field]} onChange={(e) => set(field, e.target.value)} /></div></div>;
+  }
 
   return (
-    <div className="grid gap-12 lg:grid-cols-[1.4fr_1fr] lg:gap-16">
-      <div>
+    <>
+    <div className={styles.layout}>
+      <div className={styles.main}>
         {/* Progress. Plain text rather than a decorative bar: it says which of
             three steps you are on, which is the only thing a progress
             indicator is for. */}
-        <ol className="flex flex-wrap gap-2" aria-label={copy.checkout.title}>
+        <ol className={styles.steps} aria-label={copy.checkout.title}>
           {(
             [
               ["details", copy.checkout.steps.details],
@@ -245,15 +255,15 @@ export function CheckoutFlow({
           ).map(([key, label], index) => (
             <li
               key={key}
-              className={step === key ? "pill pill-accent" : "pill"}
+              className={step === key ? styles.activeStep : undefined}
               aria-current={step === key ? "step" : undefined}
             >
-              {index + 1}. {label}
+              <span>{index + 1}</span>{label}
             </li>
           ))}
         </ol>
 
-        <div className="card mt-6">
+        <div className={styles.guestNote}>
           <p className="font-semibold">{copy.checkout.noAccount}</p>
           <p className="mt-2 text-sm" style={{ color: "var(--text-muted)" }}>
             {copy.checkout.noAccountBody}
@@ -265,32 +275,31 @@ export function CheckoutFlow({
         ) : null}
 
         {step === "details" ? (
-          <section className="mt-8">
-            <h2 className="text-2xl">{copy.checkout.detailsHeading}</h2>
-
-            <div className="mt-6 grid gap-5 sm:grid-cols-2">
-              {fields.map(([field, label, autoComplete, required]) => (
-                <div
-                  key={field}
-                  className={field === "address" ? "sm:col-span-2" : undefined}
-                >
-                  <label className="field-label" htmlFor={`co-${field}`}>
-                    {label}
-                  </label>
-                  <div className="field-shell">
-                    <input
-                      id={`co-${field}`}
-                      type={field === "email" ? "email" : "text"}
-                      autoComplete={autoComplete}
-                      required={required}
-                      value={details[field]}
-                      onChange={(e) => set(field, e.target.value)}
-                    />
+          <section className={styles.formSection}>
+            <div className={styles.detailGroup}><div className={styles.groupHeading}><span>1</span><div><h2>Contact information</h2><p>We’ll use this information to contact you about your order.</p></div></div><div className={styles.fields}>
+              {field("name", copy.checkout.nameLabel, "name")}{field("email", copy.checkout.emailLabel, "email")}
+              <div>
+                <label className="field-label" htmlFor="co-phone">Phone / WhatsApp <span className={styles.required}>*</span></label>
+                <div className={styles.phoneControl}>
+                  <div className={styles.dialCodeBox}>
+                    <span className={styles.selectedDial} aria-hidden="true">{countryFlag(selectedCallingCountry.iso)} <b>{selectedCallingCountry.dial}</b><i>⌄</i></span>
+                    <select aria-label="Country calling code" value={details.dialCode} onChange={(event) => set("dialCode", event.target.value)}>
+                      {CALLING_CODES.map((country) => <option key={country.iso} value={`${country.iso}|${country.dial}`}>{countryFlag(country.iso)} {country.name} ({country.dial})</option>)}
+                    </select>
                   </div>
+                  <div className="field-shell"><input id="co-phone" type="tel" autoComplete="tel-national" required value={details.phone} placeholder="612 345 678" onChange={(event) => set("phone", event.target.value)} /></div>
                 </div>
-              ))}
-
-              <div className="sm:col-span-2">
+              </div>
+              <fieldset className={styles.contactMethod}>
+                <legend>Preferred contact method <span className={styles.required}>*</span></legend>
+                <div>
+                  {([['whatsapp','WhatsApp'],['email','Email'],['phone','Phone']] as const).map(([value,label]) => <label key={value} className={details.preferredContact === value ? styles.selectedContact : undefined}><input type="radio" name="preferred-contact" value={value} checked={details.preferredContact === value} onChange={() => set("preferredContact", value)} /><span><ContactMethodIcon method={value} /></span>{label}</label>)}
+                </div>
+              </fieldset>
+            </div></div>
+            <div className={styles.detailGroup}><div className={styles.groupHeading}><span>2</span><div><h2>Delivery details</h2><p>Where should we send your order?</p></div></div><div className={styles.fields}>{field("country", copy.checkout.countryLabel, "country-name")}{field("city", copy.checkout.cityLabel, "address-level2")}{field("address", copy.checkout.addressLabel, "street-address", true, true)}{field("postcode", copy.checkout.postcodeLabel, "postal-code")}</div></div>
+            <div className={styles.detailGroup}><div className={styles.groupHeading}><span>3</span><div><h2>Additional information</h2><p>Add any notes or special requests for your order.</p></div></div><div className={styles.fields}>
+              <div className={styles.wideField}>
                 <label className="field-label" htmlFor="co-notes">
                   {copy.checkout.notesLabel}
                 </label>
@@ -303,7 +312,9 @@ export function CheckoutFlow({
                   />
                 </div>
               </div>
-            </div>
+            </div></div>
+
+            <section className={styles.formAssurances}><div><span>♢</span><p><strong>Secure &amp; private</strong><small>Your details are protected.</small></p></div><div><span>◷</span><p><strong>Clear response</strong><small>Helpful order updates.</small></p></div><div><span>▣</span><p><strong>Discreet packaging</strong><small>Plain and secure.</small></p></div><div><span>♧</span><p><strong>Expert support</strong><small>Here when you need help.</small></p></div></section>
 
             {error ? (
               <p
@@ -331,8 +342,8 @@ export function CheckoutFlow({
         ) : null}
 
         {step === "payment" ? (
-          <section className="mt-8">
-            <h2 className="text-2xl">{copy.checkout.paymentHeading}</h2>
+          <section className={styles.formSection}>
+            <h2><span>2</span>{copy.checkout.paymentHeading}</h2>
             <p
               className="prose-measure mt-2 text-sm"
               style={{ color: "var(--text-muted)" }}
@@ -354,7 +365,7 @@ export function CheckoutFlow({
             <fieldset className="mt-6">
               <legend className="sr-only">{copy.checkout.paymentHeading}</legend>
               <div className="method-list">
-                {PAYMENT_METHODS.map((method) => (
+                {ONLINE_PAYMENT_METHODS.map((method) => (
                   <label
                     key={method.key}
                     className="method-row"
@@ -428,8 +439,8 @@ export function CheckoutFlow({
         ) : null}
 
         {step === "review" ? (
-          <section className="mt-8">
-            <h2 className="text-2xl">{copy.checkout.reviewHeading}</h2>
+          <section className={styles.formSection}>
+            <h2><span>3</span>{copy.checkout.reviewHeading}</h2>
 
             <div className="mt-6 grid gap-4 sm:grid-cols-2">
               <div className="card">
@@ -547,9 +558,18 @@ export function CheckoutFlow({
        * above the payment choice, and it is right — the number is the thing
        * being agreed to.
        */}
-      <div className="order-first lg:sticky lg:top-28 lg:order-none lg:self-start">
-        <OrderSummary totals={totals} />
-      </div>
+      <aside className={styles.sidebar}>
+        <section className={styles.orderCard}><div className={styles.orderTitle}><h2>{copy.cart.summaryHeading}</h2><span>{totals.lines.length} items</span></div>
+          <ul>{totals.lines.map((line)=><li key={line.product.slug}><div className={styles.thumb}><ProductMedia product={line.product} /></div><p><strong>{line.product.name}</strong><small>{line.quantity} × {formatPrice(line.product.priceMinor ?? 0)}</small></p><b>{formatPrice(line.lineTotalMinor)}</b></li>)}</ul>
+          <OrderSummary totals={totals} />
+        </section>
+        <section className={styles.offerCard}><h2>Current offers</h2><div><span>♙</span><p><strong>Buy 4 boxes, get 1 free</strong><small>Eligible products update automatically</small></p><b>›</b></div><div><span>▱</span><p><strong>Free delivery over €500</strong><small>Progress is shown in your summary</small></p><b>›</b></div></section>
+        <section className={styles.paymentCard}><h2>Website payment</h2><div className={styles.cryptoOption}><span className={styles.cryptoMark}><PaymentIcon glyph="coin" size={26} /></span><p><strong>Crypto</strong><small>BTC, ETH, USDT and 400+ more</small></p><span className={styles.onlineBadge}>Online</span></div><p>For iDEAL, Bancontact or bank transfer, send your cart from the cart page by WhatsApp or email.</p></section>
+        <section className={styles.security}><span>♢</span><p><strong>Safe &amp; secure</strong><small>Your information is handled carefully throughout checkout.</small></p></section>
+      </aside>
     </div>
+    <section className={styles.paymentNotice}><div className={styles.paymentNoticeIntro}><span>◎</span><p><strong>How website payment works</strong><small>Checkout on this website is available for crypto. We confirm stock and the final delivery total before providing the secure crypto payment instructions.</small></p></div><ul><li>Crypto is the only website payment</li><li>Stock and delivery are confirmed first</li><li>Other methods use WhatsApp or email</li><li>Your details stay private</li></ul></section>
+    <section className={styles.submitBand}><div><span>➤</span><p><strong>{step === "review" ? "Ready to submit your order?" : "Ready to review your order?"}</strong><small>{step === "details" ? "Complete your details, then continue to crypto payment and review." : step === "payment" ? "Select crypto payment, then review every detail before submitting." : "Review your details and send your crypto checkout request securely."}</small></p></div>{step === "details" ? <button type="button" onClick={goToPayment}>Continue to crypto payment →</button> : step === "payment" ? <button type="button" onClick={goToReview}>Review order →</button> : <button type="button" onClick={placeOrder} disabled={sending || !configured}>{sending ? copy.checkout.placing : "Submit crypto order →"}</button>}<small>♙ Your information is used only to process this order.</small></section>
+    </>
   );
 }

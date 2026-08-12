@@ -29,13 +29,6 @@ export const PAYMENT_METHODS: readonly PaymentMethod[] = [
   { key: "ideal", label: copy.payments.ideal, glyph: "bank" },
   { key: "bancontact", label: copy.payments.bancontact, glyph: "card" },
   {
-    key: "card",
-    label: copy.payments.card,
-    note: copy.payments.cardNote,
-    glyph: "card",
-  },
-  { key: "google-pay", label: copy.payments.googlePay, glyph: "wallet" },
-  {
     key: "crypto",
     label: copy.payments.crypto,
     note: copy.payments.cryptoNote,
@@ -54,6 +47,10 @@ export const PAYMENT_METHODS: readonly PaymentMethod[] = [
     glyph: "chat",
   },
 ];
+
+/** Crypto is the only method completed through the website checkout. */
+export const ONLINE_PAYMENT_METHODS: readonly PaymentMethod[] =
+  PAYMENT_METHODS.filter((method) => method.key === "crypto");
 
 /** The label to show back on the review step, for a stored key. */
 export function paymentLabel(key: string): string | undefined {

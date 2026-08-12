@@ -23,7 +23,7 @@ import { copy } from "@/dictionaries";
  * "Buy now" adds and navigates. It deliberately does NOT claim to take payment,
  * because this site takes none: it lands on the cart, where the checkout section
  * says so plainly. A button that implied a completed purchase would be a lie to
- * a customer, and on prescription medicines a dangerous one.
+ * a customer, and on medicines a dangerous one.
  *
  * Until it hydrates the cart reads as empty, so the button shows "Add to cart" —
  * the honest default, and the same size as the other label, so nothing shifts.

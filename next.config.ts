@@ -10,6 +10,12 @@ import type { NextConfig } from "next";
 const INDEXING_ENABLED = process.env.SITE_INDEXING === "true";
 
 const nextConfig: NextConfig = {
+  // Next 16's default CLI checker can fail to capture `tsc --showConfig` in
+  // this environment. TypeScript 5 still exposes its compiler API, so use the
+  // supported API-based checker for reliable production builds.
+  experimental: {
+    useTypeScriptCli: false,
+  },
   async headers() {
     // Belt and braces alongside robots.txt and the per-page robots meta tag.
     // The header also covers PDFs, images and anything else that is not HTML,

@@ -45,6 +45,10 @@
 const BITCOIN = "#f7931a";
 const ETHEREUM = "#627eea";
 const TETHER = "#26a17b";
+const USDC = "#2775ca";
+const BNB = "#f3ba2f";
+const SOLANA = "#17171f";
+const XRP = "#23292f";
 
 export const BitcoinIcon = ({ size = 20 }: { size?: number }) => (
   <svg
@@ -105,5 +109,29 @@ export const TetherIcon = ({ size = 20 }: { size?: number }) => (
       <path d="M12.2 15.5c-3.1 0-5.6-.62-5.6-1.4s2.5-1.4 5.6-1.4 5.6.62 5.6 1.4-2.5 1.4-5.6 1.4zm0-3.85c-3.75 0-6.8.86-6.8 1.92s3.05 1.92 6.8 1.92 6.8-.86 6.8-1.92-3.05-1.92-6.8-1.92z" />
       <path d="M10.7 10.6h2.6v7.3h-2.6z" />
     </g>
+  </svg>
+);
+
+export const UsdcIcon = ({ size = 20 }: { size?: number }) => (
+  <svg viewBox="0 0 24 24" width={size} height={size} aria-hidden="true" focusable="false">
+    <circle cx="12" cy="12" r="11" fill={USDC}/><path d="M9.2 15.4c.8.55 1.65.8 2.7.8 1.45 0 2.5-.72 2.5-1.75 0-.92-.55-1.42-2.35-1.72-2.45-.4-3.45-1.35-3.45-3 0-1.52 1.2-2.65 3-2.85V5.4h1.25v1.47c.9.12 1.65.42 2.3.9l-.75 1.45a4.2 4.2 0 0 0-2.2-.65c-1.3 0-2.12.48-2.12 1.35 0 .8.55 1.22 2.42 1.55 2.37.42 3.37 1.35 3.37 2.97 0 1.65-1.22 2.85-3.02 3.1v1.42H11.6v-1.37a6 6 0 0 1-3.15-.95z" fill="#fff"/><path d="M6.25 7.2a7.2 7.2 0 0 0 0 9.6M17.75 7.2a7.2 7.2 0 0 1 0 9.6" fill="none" stroke="#fff" strokeWidth="1.2" strokeLinecap="round"/>
+  </svg>
+);
+
+export const BnbIcon = ({ size = 20 }: { size?: number }) => (
+  <svg viewBox="0 0 24 24" width={size} height={size} aria-hidden="true" focusable="false">
+    <circle cx="12" cy="12" r="11" fill={BNB}/><g fill="#fff"><path d="m12 5 2.35 2.35L12 9.7 9.65 7.35zM7.35 9.65 9.7 12l-2.35 2.35L5 12zM16.65 9.65 19 12l-2.35 2.35L14.3 12zM12 14.3l2.35 2.35L12 19l-2.35-2.35zM12 10.05 13.95 12 12 13.95 10.05 12z"/></g>
+  </svg>
+);
+
+export const SolanaIcon = ({ size = 20 }: { size?: number }) => (
+  <svg viewBox="0 0 24 24" width={size} height={size} aria-hidden="true" focusable="false">
+    <defs><linearGradient id="solana-gradient" x1="4" y1="20" x2="20" y2="4" gradientUnits="userSpaceOnUse"><stop stopColor="#00ffa3"/><stop offset="1" stopColor="#dc1fff"/></linearGradient></defs><circle cx="12" cy="12" r="11" fill={SOLANA}/><path d="M7.1 6.8h10.2l-2 2H5.1zm0 8.4h10.2l1.9 2H9.1zm12.1-4.7H9l-2 2h10.2z" fill="url(#solana-gradient)"/>
+  </svg>
+);
+
+export const XrpIcon = ({ size = 20 }: { size?: number }) => (
+  <svg viewBox="0 0 24 24" width={size} height={size} aria-hidden="true" focusable="false">
+    <circle cx="12" cy="12" r="11" fill={XRP}/><path d="M6.2 7h2.15l2.15 2.15a2.12 2.12 0 0 0 3 0L15.65 7h2.15l-3.22 3.22a3.65 3.65 0 0 1-5.16 0zm11.6 10h-2.15l-2.15-2.15a2.12 2.12 0 0 0-3 0L8.35 17H6.2l3.22-3.22a3.65 3.65 0 0 1 5.16 0z" fill="#fff"/>
   </svg>
 );

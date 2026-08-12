@@ -179,9 +179,9 @@ whole rule:
 
 - **Copy the shape.** Pack strings in the wholesaler's own wording
   (`3 strips × 10 tabs = 30 tabs`), seven-digit article numbers, three
-  availability states, a prescription flag. This is what makes a demo a real
-  scale test — 78 rows exercise the grid, the anchors, the search and the
-  filters in a way 18 never will.
+  availability states. This is what makes a demo a real scale test — 78 rows
+  exercise the grid, the anchors, the search and the filters in a way 18 never
+  will.
 - **Never copy the identifiers.** A SKU is a product's fingerprint. Two listings
   with different names and the same SKU are the same item, and anyone holding
   the source list can map one back to the other in a single lookup. Article
@@ -209,6 +209,15 @@ closes later — it is the wrong page. Real online pharmacies put them behind a
 login and a verified prescription, and a demo that wants to show prescription
 handling should show *that*, because the verification flow is the hard part and
 the part a buyer is actually judging.
+
+**On 2026-08-11 swiss asked for the prescription marking to come out entirely,**
+and it did: the `prescriptionRequired` field, the listing badge, the product-page
+row and notice, the terms clause, the FAQ entry, the blog post about it, and the
+structured-data property. A half-marking was the worst of the three options — it
+made a claim about what may be supplied without any flow behind it. The site now
+says nothing about prescriptions in either direction, and the honest version of
+this feature is the verified flow above, built deliberately, not a chip on a
+card. Anything that reintroduces the wording must reintroduce the flow with it.
 
 ## 4. Indexing stays off until swiss says otherwise
 
@@ -600,8 +609,8 @@ changes in the same commit as the ranking — not before it.
 reviews behind it, "500+ happy customers", "selling fast". If nothing in the
 repo can produce the number, the words do not go on the page.
 
-**So:** questions about the catalogue, prescription marking, what an enquiry is,
-and what is stored in the browser — yes, all verifiable in the code. Questions
+**So:** questions about the catalogue, what a listing tells you, what an enquiry
+is, and what is stored in the browser — yes, all verifiable in the code. Questions
 about delivery times, delivery costs, payment, returns or refunds — **not until
 the client sets those policies.**
 
@@ -858,6 +867,7 @@ Kept so nothing has to be repeated. Newest last.
 | 2026-08-11 | Carry on from where the contact form stopped | Types, lint and build pass; form checked at 390px and 1280px, light and dark; the misdirecting fallback fixed (§14a) |
 | 2026-08-11 | Push to GitHub, then deploy on Vercel | §15 — pushed to `main`; swiss connected the Vercel project, so pushes now deploy themselves |
 | 2026-08-11 | Do it via Chromium when a CLI cannot log in | §15a — a throwaway profile with a debug port, and swiss signs in himself |
+| 2026-08-11 | Remove "prescription required" from the site entirely | §3a — flag, badge, notice, filter row, FAQ, terms clause and post all gone; the word does not appear in `src/` |
 
 ## Communication
 

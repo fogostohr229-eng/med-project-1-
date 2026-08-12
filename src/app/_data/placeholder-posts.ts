@@ -12,8 +12,8 @@ import type { Post, PostCategoryKey } from "./posts";
  * a pharmacist, and signed.
  *
  * What these DO cover is verifiable from the code and the packaging: how the
- * catalogue is organised, what the prescription marking means, how to read a
- * pack, what an article number is, what the site stores. Every sentence is
+ * catalogue is organised, how to read a strength line, how to read a pack,
+ * what an article number is, what the site stores. Every sentence is
  * checkable, which is the same rule the FAQ follows (§14).
  *
  * That is not a compromise for the demo — it is what the real blog should open
@@ -58,16 +58,16 @@ export const placeholderPosts: Post[] = [
     ],
   ),
   post(
-    "what-prescription-required-means",
-    "What “prescription required” means here",
-    "The marking on a listing, where it comes from, and what it changes about an order.",
+    "reading-the-strength-line",
+    "What the strength line actually says",
+    "“500 mg tablet” and “500 mg / 30 mg tablet” are not the same shape of thing. Here is how to tell them apart.",
     "2026-08-07",
     "product-guide",
     4,
     [
-      "A listing marked “prescription required” can only be supplied against a valid prescription. The marking comes from the manufacturer's own classification of the product, not from a judgement made here.",
-      "It is shown on the listing itself, while you are still browsing, rather than appearing at the end of an order. Finding out at checkout that something cannot be sent is the most avoidable disappointment in online ordering.",
-      "Everything else about the listing — pack size, article number, availability — reads the same whether or not the marking is there.",
+      "The strength line says two things at once: how much is in one unit, and what that unit is. “500 mg tablet” is a tablet; “120 mg/5 ml suspension” is a liquid measured with the syringe in the box. The unit matters as much as the number, because the two are never interchangeable.",
+      "A line with a slash in it — “500 mg / 30 mg tablet” — is a combination, meaning the unit holds two active ingredients at those two strengths. One number belongs to each. It is not a range and it is not a total.",
+      "The strength is printed exactly as it appears on the pack, and it is one of the fields search covers. Typing a strength is a quick way to narrow a section down when several listings share a name.",
     ],
   ),
   post(
@@ -144,8 +144,8 @@ export const placeholderPosts: Post[] = [
     4,
     [
       "Placing an order is a request. Nothing is reserved, charged or dispatched on the strength of it alone.",
-      "We come back with availability and the final total including delivery. Where a prescription is needed, that is the point at which we ask for it.",
-      "Payment is arranged at confirmation rather than taken on the website, which is why no card details are ever typed into these pages.",
+      "We come back with availability and the final total including delivery, and anything else the order needs settled before it goes out.",
+      "Crypto can be paid through the website. Other methods are arranged after the cart is sent by WhatsApp or email, and no card details are entered on these pages.",
     ],
   ),
   post(
@@ -158,7 +158,7 @@ export const placeholderPosts: Post[] = [
     [
       "Where a product is supplied at more than one strength, each is its own listing with its own article number and its own availability. They are not variants hidden behind a dropdown.",
       "That means one strength can be in stock while another is not, and the page tells you so directly rather than after you have chosen.",
-      "Which strength is appropriate is a question for the prescriber or the pharmacist, and nothing on this site answers it.",
+      "Which strength is appropriate is a question for a doctor or a pharmacist, and nothing on this site answers it.",
     ],
   ),
   post(
